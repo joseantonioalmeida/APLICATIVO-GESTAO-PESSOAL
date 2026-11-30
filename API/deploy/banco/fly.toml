@@ -1,0 +1,31 @@
+# MinhaVida — PostgreSQL 15 no Fly.io, só na rede privada.
+#
+# Sem [http_service] nem [[services]]: nenhuma porta pública. A API acessa
+# por minhavida-db.internal:5432 (rede privada 6PN da organização).
+#
+# Criação (uma vez, a partir desta pasta):
+#   fly apps create minhavida-db
+#   fly volumes create dados_pg --region gru --size 1 -a minhavida-db
+#   fly secrets set POSTGRES_PASSWORD=... -a minhavida-db
+#   fly deploy
+# Backup: fly volumes snapshots (diário, automático) + pg_dump periódico.
+
+app = "minhavida-db"
+primary_region = "gru"
+
+[build]
+  image = "postgres:15-alpine"
+
+[env]
+  POSTGRES_USER = "minhavida"
+  POSTGRES_DB = "db_gestao_pessoal"
+  # Subpasta: a raiz do volume tem lost+found e o initdb recusa pasta não vazia.
+  PGDATA = "/var/lib/postgresql/data/pgdata"
+
+[mounts]
+  source = "dados_pg"
+  destination = "/var/lib/postgresql/data"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

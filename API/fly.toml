@@ -1,0 +1,70 @@
+# MinhaVida — API e processador de lembretes no Fly.io (região São Paulo).
+#
+# Deploy (a partir da pasta API):  fly deploy
+# Segredos (nunca neste arquivo):  fly secrets list
+#   DATABASE_URL, JWT_SEGREDO, GEMINI_API_KEY,
+#   SMTP_USUARIO, SMTP_SENHA, SMTP_REMETENTE
+# O banco é o app separado em deploy/banco/fly.toml (rede privada).
+
+app = "minhavida-api"
+primary_region = "gru"
+
+[build]
+  dockerfile = "Dockerfile"
+
+# Roda uma vez por deploy, numa máquina temporária, antes da nova versão
+# entrar no ar. Se falhar, o deploy é interrompido e a versão antiga fica.
+[deploy]
+  release_command = "alembic upgrade head"
+  strategy = "rolling"
+
+[env]
+  AMBIENTE = "producao"
+  LOG_NIVEL = "INFO"
+  EMAIL_MODO = "smtp"
+  SMTP_HOST = "smtp.gmail.com"
+  SMTP_PORTA = "587"
+  SMTP_SEGURANCA = "starttls"
+  ASSISTENTE_PROVEDOR = "gemini"
+  # 512 MB por máquina: cada hash Argon2 usa 64 MB; 2 simultâneos bastam.
+  ARGON2_MAX_CONCORRENTES = "2"
+  DB_POOL_SIZE = "5"
+  DB_MAX_OVERFLOW = "5"
+
+# Mesma imagem, dois processos (equivalente aos serviços api e lembretes do
+# compose.yaml). Um worker por máquina: a API é assíncrona.
+[processes]
+  app = "uvicorn api_gestao_pessoal.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips=*"
+  lembretes = "python -m api_gestao_pessoal.jobs.processar_lembretes"
+
+# Só o processo app recebe tráfego da internet, sempre por HTTPS.
+[http_service]
+  processes = ["app"]
+  internal_port = 8000
+  force_https = true
+  # Sempre ligada: sem espera na primeira abertura do aplicativo.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 100
+    hard_limit = 200
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/saude/pronto"
+    interval = "15s"
+    timeout = "5s"
+    grace_period = "20s"
+
+[[vm]]
+  processes = ["app"]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+
+[[vm]]
+  processes = ["lembretes"]
+  size = "shared-cpu-1x"
+  memory = "256mb"
