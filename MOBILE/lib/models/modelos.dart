@@ -2,7 +2,13 @@ import 'package:flutter/material.dart';
 
 /// Erro de negócio com mensagem pronta para exibir ao usuário.
 class ErroApp implements Exception {
-  const ErroApp(this.mensagem, {this.campo, this.codigo, this.status});
+  const ErroApp(
+    this.mensagem, {
+    this.campo,
+    this.codigo,
+    this.status,
+    this.detalhes,
+  });
   final String mensagem;
   final String? campo;
 
@@ -11,6 +17,9 @@ class ErroApp implements Exception {
 
   /// Status HTTP, quando o erro veio da API.
   final int? status;
+
+  /// Dados extras do erro (ex.: estado atual da conversa da assistente).
+  final Map<String, dynamic>? detalhes;
   @override
   String toString() => mensagem;
 }
@@ -141,9 +150,20 @@ class Atividade {
   );
 }
 
+/// Lembrete de uma importância. É automático: no dia do compromisso, no
+/// horário dele ou, sem horário, às 09:00 (não há como desativar).
 class Lembrete {
   const Lembrete({required this.diasAntes, required this.horario});
-  final int diasAntes; // 0, 1, 3 ou 7
+
+  /// Regra automática a partir do horário opcional do compromisso.
+  const Lembrete.automatico(int? horarioCompromisso)
+    : diasAntes = 0,
+      horario = horarioCompromisso ?? horarioPadrao;
+
+  /// 09:00, em minutos desde 00:00.
+  static const horarioPadrao = 9 * 60;
+
+  final int diasAntes; // sempre 0 (no dia) na regra atual
   final int horario; // minutos desde 00:00
 }
 
@@ -241,21 +261,61 @@ class Movimentacao {
   bool get receita => tipo == TipoMov.receita;
 }
 
+/// Origem de uma notificação do sino ou de um aviso do aparelho.
+enum TipoAviso { atividade, importancia }
+
+/// Notificação do sino: início de uma atividade ou lembrete de importância.
 class Notificacao {
   const Notificacao({
     required this.id,
-    required this.importanciaId,
+    required this.tipo,
+    required this.referenciaId,
     required this.titulo,
     required this.mensagem,
     required this.geradaEm,
     required this.lida,
+    this.data,
+    this.disponivel = true,
   });
   final String id;
-  final String importanciaId;
+  final TipoAviso tipo;
+
+  /// Id da atividade ou da importância de origem.
+  final String referenciaId;
   final String titulo;
   final String mensagem;
   final DateTime geradaEm;
   final bool lida;
+
+  /// Data da atividade (só em [TipoAviso.atividade]).
+  final DateTime? data;
+
+  /// Falso quando o registro de origem foi excluído.
+  final bool disponivel;
+}
+
+/// Aviso futuro que o aplicativo agenda no aparelho (barra do Android).
+class AvisoAgendado {
+  const AvisoAgendado({
+    required this.chave,
+    required this.tipo,
+    required this.referenciaId,
+    required this.data,
+    required this.titulo,
+    required this.mensagem,
+    required this.quando,
+  });
+
+  /// Identifica a programação; muda quando o aviso é reagendado.
+  final String chave;
+  final TipoAviso tipo;
+  final String referenciaId;
+  final DateTime data;
+  final String titulo;
+  final String mensagem;
+
+  /// Instante do aviso (UTC).
+  final DateTime quando;
 }
 
 // ---------------------------------------------------------------------------
@@ -296,7 +356,6 @@ class ImportanciaForm {
     this.periodicidade = Periodicidade.nenhuma,
     this.dataFinal,
     this.descricao = '',
-    this.lembrete,
   });
   final String nome;
   final String categoria;
@@ -307,7 +366,6 @@ class ImportanciaForm {
   final Periodicidade periodicidade;
   final DateTime? dataFinal;
   final String descricao;
-  final Lembrete? lembrete;
 }
 
 class MovimentacaoForm {
@@ -514,4 +572,65 @@ class ConsultaMov {
   final List<Movimentacao> itens;
   final int total;
   bool get temMais => itens.length < total;
+}
+
+// ======================================================= Assistente de voz
+
+/// Etapa da conversa com a assistente (definida pela API).
+enum EtapaAssistente {
+  coletando,
+  revisao,
+  concluida,
+  cancelada;
+
+  bool get encerrada => this == concluida || this == cancelada;
+}
+
+/// O que a conversa da assistente está cadastrando.
+enum TipoCadastroVoz {
+  atividade('Atividade cadastrada com sucesso'),
+  importancia('Importância cadastrada com sucesso'),
+  receita('Receita cadastrada com sucesso'),
+  despesa('Despesa cadastrada com sucesso');
+
+  const TipoCadastroVoz(this.mensagemSucesso);
+
+  /// Mesma mensagem do formulário manual (6.4.9, 8.5.7, 10.4.4, 11.4.5).
+  final String mensagemSucesso;
+}
+
+/// Estado de uma conversa da assistente após um turno.
+class SessaoAssistente {
+  const SessaoAssistente({
+    required this.id,
+    required this.etapa,
+    required this.versao,
+    required this.mensagem,
+    this.tipo,
+    this.registroId,
+    this.atividadeId,
+    this.data,
+  });
+
+  final String id;
+  final EtapaAssistente etapa;
+
+  /// Turno lido; enviado de volta para que um "sim" valha só para ele.
+  final int versao;
+
+  /// O que a assistente diz agora (pergunta, resumo ou conclusão).
+  final String mensagem;
+
+  /// Tipo do cadastro, quando já definido na conversa.
+  final TipoCadastroVoz? tipo;
+
+  /// Registro gravado (atividade, importância ou movimentação), quando
+  /// [etapa] é concluída.
+  final String? registroId;
+
+  /// Atividade gravada (mantido por compatibilidade; ver [registroId]).
+  final String? atividadeId;
+
+  /// Data já entendida (para abrir a tela certa nesse dia ou mês).
+  final DateTime? data;
 }

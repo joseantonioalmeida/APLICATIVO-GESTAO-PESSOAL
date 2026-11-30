@@ -165,7 +165,8 @@ class _ImportanciasScreenState extends State<ImportanciasScreen> {
         onRefresh: _carregar,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          // Fundo maior: o botão da assistente não cobre o último item.
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,35 +185,41 @@ class _ImportanciasScreenState extends State<ImportanciasScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Material(
-                  color: Cores.primaria,
-                  borderRadius: BorderRadius.circular(22),
-                  child: InkWell(
+                // Nó próprio de botão (senão o leitor funde com o título).
+                Semantics(
+                  container: true,
+                  button: true,
+                  child: Material(
+                    color: Cores.primaria,
                     borderRadius: BorderRadius.circular(22),
-                    onTap: () => abrirFormImportancia(context),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.add,
-                            size: 16,
-                            color: Cores.sobrePrimaria,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Nova\nimportância',
-                            style: Txt.corpoNegrito.copyWith(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(22),
+                      onTap: () => abrirFormImportancia(context),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.add,
+                              size: 16,
                               color: Cores.sobrePrimaria,
-                              fontSize: 14,
-                              height: 1.15,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 6),
+                            Text(
+                              'Nova\nimportância',
+                              semanticsLabel: 'Nova importância',
+                              style: Txt.corpoNegrito.copyWith(
+                                color: Cores.sobrePrimaria,
+                                fontSize: 14,
+                                height: 1.15,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

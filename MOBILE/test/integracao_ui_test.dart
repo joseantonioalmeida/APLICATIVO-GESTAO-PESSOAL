@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/io_client.dart';
 import 'package:minhavida/app.dart';
+import 'package:minhavida/avisos/avisos_aparelho.dart';
 import 'package:minhavida/data/cliente_api.dart';
 import 'package:minhavida/data/repositorio_api.dart';
 import 'package:minhavida/models/modelos.dart';
@@ -79,7 +80,9 @@ void main() {
       repo.sair();
     });
 
-    await t.pumpWidget(MinhaVidaApp(repositorio: repo));
+    await t.pumpWidget(
+      MinhaVidaApp(repositorio: repo, avisosAparelho: AvisosIndisponiveis()),
+    );
     await t.pump(const Duration(milliseconds: 200));
     expect(find.text('Bem-vindo de volta'), findsOneWidget);
 

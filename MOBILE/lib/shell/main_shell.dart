@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../avisos/avisos_aparelho.dart';
+import '../avisos/coordenador_avisos.dart';
+
+import '../screens/assistente/painel_assistente.dart';
 import '../screens/atividades/atividades_screen.dart';
+import '../screens/detalhes.dart';
 import '../screens/financeiro/financeiro_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/importancias/importancias_screen.dart';
@@ -20,21 +25,58 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   Navegacao? _nav;
+  CoordenadorAvisos? _avisos;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final n = AppScope.of(context).navegacao;
+    final escopo = AppScope.of(context);
+    final n = escopo.navegacao;
     if (_nav != n) {
       _nav?.removeListener(_aoMudar);
       _nav = n..addListener(_aoMudar);
+    }
+    if (_avisos != escopo.avisos) {
+      _avisos?.aoTocar = null;
+      _avisos = escopo.avisos;
+      // Depois do primeiro quadro: a navegação já existe para o toque.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _avisos?.aoTocar = _abrirToque;
+        _pedirPermissao();
+      });
     }
   }
 
   @override
   void dispose() {
     _nav?.removeListener(_aoMudar);
+    _avisos?.aoTocar = null;
     super.dispose();
+  }
+
+  /// Notificação do aparelho tocada: abre a atividade ou a importância.
+  void _abrirToque(ToqueAviso toque) {
+    if (!mounted) return;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    abrirAviso(
+      context,
+      tipo: toque.tipo,
+      referenciaId: toque.referenciaId,
+      data: toque.data,
+    );
+  }
+
+  /// 8.5.6: a recusa não impede nada; os lembretes ficam no sino.
+  Future<void> _pedirPermissao() async {
+    final negou = await _avisos?.pedirPermissao() ?? false;
+    if (negou && mounted) {
+      mostrarMensagem(
+        context,
+        'Notificações do aparelho desativadas. Os lembretes continuarão '
+        'disponíveis no sino do aplicativo.',
+      );
+    }
   }
 
   void _aoMudar() {
@@ -62,6 +104,10 @@ class _MainShellState extends State<MainShell> {
               PerfilScreen(),
             ],
           ),
+          // Assistente de voz em todas as abas, menos no Perfil.
+          floatingActionButton: nav.aba == Aba.perfil
+              ? null
+              : const BotaoAssistente(),
           bottomNavigationBar: BarraNavegacao(
             atual: nav.aba,
             onTap: nav.irPara,

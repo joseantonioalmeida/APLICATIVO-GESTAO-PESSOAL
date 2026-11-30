@@ -254,7 +254,8 @@ class _AtividadesScreenState extends State<AtividadesScreen> {
         onRefresh: () => _carregar(preservar: true),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          // Fundo maior: o botão da assistente não cobre o último item.
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
             Row(
               children: [
@@ -464,27 +465,32 @@ class _BotaoNovo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Cores.primaria,
-      borderRadius: BorderRadius.circular(22),
-      child: InkWell(
+    // Nó próprio de botão: sem ele o leitor de tela funde o botão ao título.
+    return Semantics(
+      container: true,
+      button: true,
+      child: Material(
+        color: Cores.primaria,
         borderRadius: BorderRadius.circular(22),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.add, size: 18, color: Cores.sobrePrimaria),
-              const SizedBox(width: 6),
-              Text(
-                texto,
-                style: Txt.corpoNegrito.copyWith(
-                  color: Cores.sobrePrimaria,
-                  fontSize: 14.5,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.add, size: 18, color: Cores.sobrePrimaria),
+                const SizedBox(width: 6),
+                Text(
+                  texto,
+                  style: Txt.corpoNegrito.copyWith(
+                    color: Cores.sobrePrimaria,
+                    fontSize: 14.5,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

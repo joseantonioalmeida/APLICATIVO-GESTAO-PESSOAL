@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'avisos/avisos_aparelho.dart';
+import 'avisos/coordenador_avisos.dart';
 import 'core/theme.dart';
 import 'data/repositorio.dart';
 import 'screens/auth/login_screen.dart';
@@ -9,9 +11,17 @@ import 'state/app_scope.dart';
 
 /// Raiz do aplicativo MinhaVida.
 class MinhaVidaApp extends StatefulWidget {
-  const MinhaVidaApp({super.key, required this.repositorio, this.relogio});
+  const MinhaVidaApp({
+    super.key,
+    required this.repositorio,
+    this.relogio,
+    this.avisosAparelho,
+  });
 
   final Repositorio repositorio;
+
+  /// Notificações do aparelho (padrão: [criarAvisosAparelho]).
+  final AvisosAparelho? avisosAparelho;
 
   /// Fonte de data/hora (permite fixar o "agora" em testes).
   final DateTime Function()? relogio;
@@ -25,6 +35,10 @@ class _MinhaVidaAppState extends State<MinhaVidaApp> {
   final _navegacao = Navegacao();
   final _dados = BarramentoDados();
   late bool _logado = widget.repositorio.usuario != null;
+  late final _avisos = CoordenadorAvisos(
+    repositorio: widget.repositorio,
+    aparelho: widget.avisosAparelho ?? criarAvisosAparelho(),
+  );
 
   @override
   void initState() {
@@ -33,18 +47,32 @@ class _MinhaVidaAppState extends State<MinhaVidaApp> {
     widget.repositorio.aoSessaoExpirada = () {
       if (mounted && _logado) _sair();
     };
+    _dados.addListener(_avisos.dadosMudaram);
+    _avisos.preparar().whenComplete(() {
+      if (mounted && _logado) _avisos.entrar();
+    });
+  }
+
+  @override
+  void dispose() {
+    _dados.removeListener(_avisos.dadosMudaram);
+    _avisos.dispose();
+    super.dispose();
   }
 
   void _entrar() {
     _navigatorKey.currentState?.popUntil((r) => r.isFirst);
     _navegacao.irPara(Aba.inicio);
     setState(() => _logado = true);
+    _avisos.entrar();
   }
 
   void _sair() {
     _navigatorKey.currentState?.popUntil((r) => r.isFirst);
     _dados.mudou();
     setState(() => _logado = false);
+    // Avisos agendados são da conta que saiu.
+    _avisos.sair();
   }
 
   @override
@@ -54,6 +82,7 @@ class _MinhaVidaAppState extends State<MinhaVidaApp> {
       navegacao: _navegacao,
       dados: _dados,
       relogio: widget.relogio ?? DateTime.now,
+      avisos: _avisos,
       aoEntrar: _entrar,
       aoSair: _sair,
       child: MaterialApp(

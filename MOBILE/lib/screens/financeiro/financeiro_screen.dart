@@ -95,7 +95,8 @@ class _FinanceiroScreenState extends State<FinanceiroScreen> {
         onRefresh: () async => escopo.dados.mudou(),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          // Fundo maior: o botão da assistente não cobre o último item.
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
             const Text('Financeiro', style: Txt.tituloTela),
             const SizedBox(height: 10),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../avisos/coordenador_avisos.dart';
 import '../data/repositorio.dart';
 import '../models/modelos.dart';
 
@@ -78,6 +79,7 @@ class AppScope extends InheritedWidget {
     required this.navegacao,
     required this.dados,
     required this.relogio,
+    required this.avisos,
     required this.aoEntrar,
     required this.aoSair,
     required super.child,
@@ -87,6 +89,9 @@ class AppScope extends InheritedWidget {
   final Navegacao navegacao;
   final BarramentoDados dados;
   final DateTime Function() relogio;
+
+  /// Sino (não lidas) e notificações do aparelho.
+  final CoordenadorAvisos avisos;
   final VoidCallback aoEntrar;
   final VoidCallback aoSair;
 
@@ -101,5 +106,7 @@ class AppScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(AppScope old) =>
-      repositorio != old.repositorio || relogio != old.relogio;
+      repositorio != old.repositorio ||
+      relogio != old.relogio ||
+      avisos != old.avisos;
 }

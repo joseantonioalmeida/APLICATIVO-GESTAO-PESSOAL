@@ -31,9 +31,6 @@ class _ImportanciaFormScreenState extends State<ImportanciaFormScreen> {
   int? _horario;
   Periodicidade _repetir = Periodicidade.nenhuma;
   bool _ateData = false;
-  bool _lembrar = false;
-  int _diasAntes = 1;
-  int _horaLembrete = 9 * 60;
 
   final _erros = <String, String?>{};
   String? _erroGeral;
@@ -58,12 +55,6 @@ class _ImportanciaFormScreenState extends State<ImportanciaFormScreen> {
       if (e.temDespesa) _valor.text = Fmt.valorSemSimbolo(e.valorPrevisto);
       _horario = e.horario;
       _descricao.text = e.descricao;
-      final l = e.lembrete;
-      if (l != null) {
-        _lembrar = true;
-        _diasAntes = l.diasAntes;
-        _horaLembrete = l.horario;
-      }
     }
     _assinaturaInicial = _assinatura();
   }
@@ -87,9 +78,6 @@ class _ImportanciaFormScreenState extends State<ImportanciaFormScreen> {
     _ateData,
     _dataFinal.text,
     _descricao.text,
-    _lembrar,
-    _diasAntes,
-    _horaLembrete,
   ].join('|');
 
   bool get _alterado => _assinatura() != _assinaturaInicial;
@@ -146,22 +134,6 @@ class _ImportanciaFormScreenState extends State<ImportanciaFormScreen> {
       }
     }
 
-    Lembrete? lembrete;
-    if (_lembrar) {
-      lembrete = Lembrete(diasAntes: _diasAntes, horario: _horaLembrete);
-      if (data != null) {
-        final quando = DateTime(
-          data.year,
-          data.month,
-          data.day - _diasAntes,
-          _horaLembrete ~/ 60,
-          _horaLembrete % 60,
-        );
-        if (!quando.isAfter(AppScope.of(context).agora)) {
-          erros['lembrete'] = 'O lembrete ficaria no passado. Ajuste o lembrete ou desative-o para salvar';
-        }
-      }
-    }
     // Data passada não impede o cadastro (apenas é informada na tela).
     if (data != null && data.isBefore(hoje)) {
       // sem erro
@@ -184,7 +156,6 @@ class _ImportanciaFormScreenState extends State<ImportanciaFormScreen> {
       periodicidade: _repetir,
       dataFinal: dataFinal,
       descricao: _descricao.text.trim(),
-      lembrete: lembrete,
     );
   }
 
@@ -302,7 +273,6 @@ class _ImportanciaFormScreenState extends State<ImportanciaFormScreen> {
             erro: _erros['data'],
             onChanged: (_) {
               _limpa('data');
-              _limpa('lembrete');
               setState(() {});
             },
           ),
@@ -396,24 +366,7 @@ class _ImportanciaFormScreenState extends State<ImportanciaFormScreen> {
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 16),
-          _CartaoLembrete(
-            ativo: _lembrar,
-            dias: _diasAntes,
-            horario: _horaLembrete,
-            erro: _erros['lembrete'],
-            aoAtivar: (v) => setState(() {
-              _lembrar = v;
-              _erros['lembrete'] = null;
-            }),
-            aoEscolherDias: (d) => setState(() {
-              _diasAntes = d;
-              _erros['lembrete'] = null;
-            }),
-            aoEscolherHorario: (h) => setState(() {
-              _horaLembrete = h;
-              _erros['lembrete'] = null;
-            }),
-          ),
+          _AvisoAutomatico(horario: _horario),
         ],
       ),
     );
@@ -462,129 +415,35 @@ class _OpcaoSimNao extends StatelessWidget {
   }
 }
 
-class _CartaoLembrete extends StatelessWidget {
-  const _CartaoLembrete({
-    required this.ativo,
-    required this.dias,
-    required this.horario,
-    required this.aoAtivar,
-    required this.aoEscolherDias,
-    required this.aoEscolherHorario,
-    this.erro,
-  });
-  final bool ativo;
-  final int dias;
-  final int horario;
-  final String? erro;
-  final ValueChanged<bool> aoAtivar;
-  final ValueChanged<int> aoEscolherDias;
-  final ValueChanged<int> aoEscolherHorario;
-
-  static const _opcoes = [
-    (0, 'No dia'),
-    (1, '1 dia antes'),
-    (3, '3 dias antes'),
-    (7, '7 dias antes'),
-  ];
+/// O lembrete é automático (8.5.6): informa quando o usuário será avisado.
+class _AvisoAutomatico extends StatelessWidget {
+  const _AvisoAutomatico({required this.horario});
+  final int? horario;
 
   @override
   Widget build(BuildContext context) {
-    Widget ficha(int d, String texto) {
-      final sel = d == dias;
-      return GestureDetector(
-        onTap: () => aoEscolherDias(d),
-        child: Container(
-          height: 42,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: sel ? Cores.selecionado : Cores.fundo.withValues(alpha: 0.6),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: sel
-                  ? Cores.primaria.withValues(alpha: 0.6)
-                  : Colors.transparent,
-            ),
-          ),
-          child: Text(
-            texto,
-            style: Txt.corpoNegrito.copyWith(
-              fontSize: 14,
-              color: sel ? Cores.primaria : Cores.textoSuave,
-            ),
-          ),
-        ),
-      );
-    }
-
+    final hora = Fmt.hora(Lembrete.automatico(horario).horario);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Cores.cartao,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: erro != null ? Cores.perigo : Colors.transparent,
-        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Lembrar-me',
-                      style: Txt.corpoNegrito.copyWith(fontSize: 15.5),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Gera uma notificação no aplicativo',
-                      style: Txt.pequeno.copyWith(fontSize: 12.5),
-                    ),
-                  ],
-                ),
-              ),
-              Switch(
-                value: ativo,
-                onChanged: aoAtivar,
-                activeThumbColor: Cores.fundo,
-                activeTrackColor: Cores.primaria,
-                inactiveThumbColor: Cores.textoSuave,
-                inactiveTrackColor: Cores.borda,
-              ),
-            ],
+          const Icon(
+            Icons.notifications_active_outlined,
+            color: Cores.primaria,
+            size: 22,
           ),
-          if (ativo) ...[
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(child: ficha(_opcoes[0].$1, _opcoes[0].$2)),
-                const SizedBox(width: 8),
-                Expanded(child: ficha(_opcoes[1].$1, _opcoes[1].$2)),
-              ],
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Você será avisado no dia do vencimento, às $hora, no '
+              'celular e no sino do aplicativo.',
+              style: Txt.pequeno.copyWith(fontSize: 13),
             ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(child: ficha(_opcoes[2].$1, _opcoes[2].$2)),
-                const SizedBox(width: 8),
-                Expanded(child: ficha(_opcoes[3].$1, _opcoes[3].$2)),
-              ],
-            ),
-            const SizedBox(height: 14),
-            CampoHora(
-              rotulo: 'Horário do lembrete',
-              obrigatorio: true,
-              valor: horario,
-              aoEscolher: aoEscolherHorario,
-            ),
-            const TextoAjuda(
-              'O lembrete ficará disponível nas notificações do aplicativo.',
-            ),
-          ],
-          if (erro != null) TextoAjuda(erro!, erro: true),
+          ),
         ],
       ),
     );

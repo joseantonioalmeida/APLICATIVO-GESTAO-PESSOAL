@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import '../../core/formatadores.dart';
 import '../../core/theme.dart';
 import '../../models/modelos.dart';
-import '../../shell/rotas.dart';
+import '../detalhes.dart';
 import '../../state/app_scope.dart';
 import '../../widgets/comuns.dart';
 
-/// Lista de lembretes gerados para Importâncias (4.1.9).
+/// Notificações do sino: início de atividades e lembretes de importâncias
+/// (4.1.9). Abrir marca como lida, mas não conclui nem paga nada.
 class NotificacoesScreen extends StatelessWidget {
   const NotificacoesScreen({super.key});
 
@@ -54,14 +55,21 @@ class NotificacoesScreen extends StatelessWidget {
                           await escopo.repositorio.marcarNotificacaoLida(n.id);
                           escopo.dados.mudou();
                           if (!ctx.mounted) return;
-                          // Ler não conclui nem paga o compromisso.
-                          await abrirDetalheImportancia(ctx, n.importanciaId);
+                          await abrirAviso(
+                            ctx,
+                            tipo: n.tipo,
+                            referenciaId: n.referenciaId,
+                            data: n.data,
+                            disponivel: n.disponivel,
+                          );
                         },
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const IconeQuadrado(
-                              Icons.notifications_none,
+                            IconeQuadrado(
+                              n.tipo == TipoAviso.atividade
+                                  ? Icons.event_available
+                                  : Icons.notifications_none,
                               cor: Cores.primaria,
                               tamanho: 38,
                             ),

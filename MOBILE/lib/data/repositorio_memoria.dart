@@ -485,7 +485,7 @@ class RepositorioMemoria implements Repositorio {
         serieId: serie,
         numero: serie == null ? null : i + 1,
         periodicidade: f.periodicidade,
-        lembrete: f.lembrete,
+        lembrete: Lembrete.automatico(f.horario),
       );
       _d.importancias.add(imp);
       primeira ??= imp;
@@ -528,7 +528,7 @@ class RepositorioMemoria implements Repositorio {
       i.categoria = f.categoria;
       i.descricao = f.descricao.trim();
       i.horario = f.horario;
-      i.lembrete = f.lembrete;
+      i.lembrete = Lembrete.automatico(f.horario);
       i.temDespesa = f.temDespesa;
       i.valorPrevisto = f.temDespesa ? f.valorPrevisto : 0;
       i.data = DateTime(i.data.year, i.data.month, i.data.day + delta);
@@ -819,46 +819,104 @@ class RepositorioMemoria implements Repositorio {
   }
 
   // ========================================================== Notificações
-  DateTime _momentoLembrete(Importancia i) {
-    final l = i.lembrete!;
-    final dia = DateTime(i.data.year, i.data.month, i.data.day - l.diasAntes);
-    return DateTime(
-      dia.year,
-      dia.month,
-      dia.day,
-      l.horario ~/ 60,
-      l.horario % 60,
-    );
+  // Mesmas regras do servidor: importância no dia (horário dela ou 09:00)
+  // e atividade no horário inicial; nada para concluídas ou excluídas.
+  static DateTime _momento(DateTime dia, int minutos) =>
+      DateTime(dia.year, dia.month, dia.day, minutos ~/ 60, minutos % 60);
+
+  DateTime _momentoLembrete(Importancia i) =>
+      _momento(i.data, (i.lembrete ?? Lembrete.automatico(i.horario)).horario);
+
+  String _mensagemImportancia(Importancia i) {
+    final quando = i.horario == null
+        ? Fmt.data(i.data)
+        : '${Fmt.data(i.data)} às ${Fmt.hora(i.horario!)}';
+    final valor = i.temDespesa
+        ? ' Valor previsto: ${Fmt.moeda(i.valorPrevisto)}.'
+        : '';
+    return '${i.nome} — hoje ($quando).$valor';
   }
+
+  String _mensagemAtividade(Atividade a) =>
+      '${a.nome} — hoje, das ${Fmt.hora(a.inicio)} às ${Fmt.hora(a.fim)}.';
 
   @override
   Future<List<Notificacao>> listarNotificacoes() async {
     final agora = _agora;
     final l = <Notificacao>[];
     for (final i in _d.importancias) {
-      if (i.excluida || i.concluida || i.lembrete == null) continue;
+      if (i.excluida || i.concluida) continue;
       final quando = _momentoLembrete(i);
-      if (quando.isAfter(agora)) continue;
-      final dias = Fmt.diasEntre(_hoje, i.data);
-      final prazo = dias == 0
-          ? 'vence hoje'
-          : dias == 1
-          ? 'vence amanhã'
-          : dias > 1
-          ? 'vence em $dias dias'
-          : 'está atrasada há ${-dias} dias';
+      if (quando.isAfter(agora) || i.data.isBefore(_hoje)) continue;
+      final id = 'n-${i.id}';
       l.add(
         Notificacao(
-          id: 'n-${i.id}',
-          importanciaId: i.id,
-          titulo: i.nome,
-          mensagem: 'Lembrete: $prazo (${Fmt.data(i.data)}).',
+          id: id,
+          tipo: TipoAviso.importancia,
+          referenciaId: i.id,
+          titulo: 'Lembrete: ${i.nome}',
+          mensagem: _mensagemImportancia(i),
           geradaEm: quando,
-          lida: _d.lidas.contains('n-${i.id}'),
+          lida: _d.lidas.contains(id),
+        ),
+      );
+    }
+    for (final a in _d.atividades) {
+      if (a.excluida || a.concluidaEm != null) continue;
+      final quando = _momento(a.data, a.inicio);
+      if (quando.isAfter(agora) || !a.criadoEm.isBefore(quando)) continue;
+      final id = 'n-${a.id}';
+      l.add(
+        Notificacao(
+          id: id,
+          tipo: TipoAviso.atividade,
+          referenciaId: a.id,
+          titulo: 'Hora da atividade: ${a.nome}',
+          mensagem: _mensagemAtividade(a),
+          geradaEm: quando,
+          lida: _d.lidas.contains(id),
+          data: a.data,
         ),
       );
     }
     l.sort((a, b) => b.geradaEm.compareTo(a.geradaEm));
+    return l;
+  }
+
+  @override
+  Future<List<AvisoAgendado>> agendaAvisos() async {
+    final agora = _agora;
+    final ate = agora.add(const Duration(days: 7));
+    bool naJanela(DateTime t) => t.isAfter(agora) && !t.isAfter(ate);
+    final l = <AvisoAgendado>[
+      for (final i in _d.importancias)
+        if (!i.excluida && !i.concluida && naJanela(_momentoLembrete(i)))
+          AvisoAgendado(
+            chave:
+                'importancia:${i.id}:${_momentoLembrete(i).toIso8601String()}',
+            tipo: TipoAviso.importancia,
+            referenciaId: i.id,
+            data: i.data,
+            titulo: 'Lembrete: ${i.nome}',
+            mensagem: _mensagemImportancia(i),
+            quando: _momentoLembrete(i).toUtc(),
+          ),
+      for (final a in _d.atividades)
+        if (!a.excluida &&
+            a.concluidaEm == null &&
+            naJanela(_momento(a.data, a.inicio)))
+          AvisoAgendado(
+            chave:
+                'atividade:${a.id}:${_momento(a.data, a.inicio).toIso8601String()}',
+            tipo: TipoAviso.atividade,
+            referenciaId: a.id,
+            data: a.data,
+            titulo: 'Hora da atividade: ${a.nome}',
+            mensagem: _mensagemAtividade(a),
+            quando: _momento(a.data, a.inicio).toUtc(),
+          ),
+    ];
+    l.sort((a, b) => a.quando.compareTo(b.quando));
     return l;
   }
 
@@ -868,6 +926,26 @@ class RepositorioMemoria implements Repositorio {
 
   @override
   Future<void> marcarNotificacaoLida(String id) async => _d.lidas.add(id);
+
+  // ========================================================== Assistente
+  // A interpretação da fala acontece no servidor (Claude); sem API, avisa.
+  static const _semAssistente = ErroApp(
+    'A assistente de voz precisa do servidor. '
+    'No modo demonstração, use o formulário.',
+    codigo: 'ASSISTENTE_INDISPONIVEL',
+  );
+
+  @override
+  Future<SessaoAssistente> iniciarAssistente() async => throw _semAssistente;
+
+  @override
+  Future<SessaoAssistente> responderAssistente(
+    SessaoAssistente sessao,
+    String texto,
+  ) async => throw _semAssistente;
+
+  @override
+  Future<void> cancelarAssistente(String id) async {}
 
   // =============================================================== Demonstração
   void _semear() {
@@ -1090,7 +1168,6 @@ class RepositorioMemoria implements Repositorio {
       int? valor,
       String desc = '',
       Periodicidade per = Periodicidade.nenhuma,
-      Lembrete? lembrete,
       bool concluida = false,
     }) {
       final i = Importancia(
@@ -1104,7 +1181,7 @@ class RepositorioMemoria implements Repositorio {
         valorPrevisto: valor ?? 0,
         descricao: desc,
         periodicidade: per,
-        lembrete: lembrete,
+        lembrete: Lembrete.automatico(horario),
         concluidaEm: concluida ? _agora : null,
         serieId: per == Periodicidade.nenhuma ? null : _novoId('si'),
         numero: per == Periodicidade.nenhuma ? null : 1,
@@ -1127,7 +1204,6 @@ class RepositorioMemoria implements Repositorio {
       horario: 8 * 60,
       valor: 9990,
       desc: 'Vivo Fibra',
-      lembrete: const Lembrete(diasAntes: 1, horario: 9 * 60),
     );
     imp('Compra do mês', 'Compras', dia(-6), valor: 24530, desc: 'Mercado');
     imp('Aniversário da mãe', 'Pessoal', dia(-13), per: Periodicidade.anual);

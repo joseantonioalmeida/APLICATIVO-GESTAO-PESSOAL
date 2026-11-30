@@ -170,11 +170,13 @@ class ClienteApi {
       campo = (primeiro['campo'] as String?)?.split('.').last;
       mensagem = (primeiro['mensagem'] as String?) ?? mensagem;
     }
+    final detalhes = corpo['detalhes'];
     return ErroApp(
       mensagem,
       campo: campo,
       codigo: corpo['codigo'] as String?,
       status: r.statusCode,
+      detalhes: detalhes is Map<String, dynamic> ? detalhes : null,
     );
   }
 
