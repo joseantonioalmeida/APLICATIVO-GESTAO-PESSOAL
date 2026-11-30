@@ -1,0 +1,2457 @@
+[
+ {
+  "id": "A01",
+  "tipo": "ATIVIDADE",
+  "cobre": [
+   "correcao"
+  ],
+  "turnos": 5,
+  "chamadas": 5,
+  "nao_entendi": 0,
+  "latencia_media_s": 1.1,
+  "latencia_max_s": 1.42,
+  "conversa": [
+   {
+    "pessoa": "Quero estudar matemática amanhã, com prioridade alta.",
+    "assistente": "Posso colocar na categoria Estudo?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Qual é o horário de início e de término?"
+   },
+   {
+    "pessoa": "Vai ser das sete às oito da noite",
+    "assistente": "Estudar matemática amanhã, das 19h às 20h, categoria Estudo, prioridade alta. Posso salvar?"
+   },
+   {
+    "pessoa": "Muda para prioridade média.",
+    "assistente": "Certo. Estudar matemática amanhã, das 19h às 20h, categoria Estudo, prioridade média. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "A02",
+  "tipo": "ATIVIDADE",
+  "cobre": [
+   "data relativa"
+  ],
+  "turnos": 2,
+  "chamadas": 2,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.03,
+  "latencia_max_s": 2.12,
+  "conversa": [
+   {
+    "pessoa": "Reunião com o cliente segunda das duas às três da tarde, prioridade alta",
+    "assistente": "Reunião com o cliente em 30/11/2026 (segunda-feira), das 14h às 15h, categoria Trabalho, prioridade alta. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "A03",
+  "tipo": "ATIVIDADE",
+  "cobre": [
+   "repeticao"
+  ],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 1.78,
+  "latencia_max_s": 3.06,
+  "conversa": [
+   {
+    "pessoa": "Academia toda segunda das seis às sete da manhã",
+    "assistente": "Posso colocar na categoria Saúde?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Qual é a prioridade: baixa, média ou alta?"
+   },
+   {
+    "pessoa": "Média.",
+    "assistente": "Academia em 30/11/2026 (segunda-feira), das 6h às 7h, categoria Saúde, prioridade média, repete toda semana. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "A04",
+  "tipo": "ATIVIDADE",
+  "cobre": [
+   "pergunta a pergunta"
+  ],
+  "turnos": 7,
+  "chamadas": 7,
+  "nao_entendi": 0,
+  "latencia_media_s": 4.83,
+  "latencia_max_s": 7.06,
+  "conversa": [
+   {
+    "pessoa": "Quero cadastrar uma atividade",
+    "assistente": "Qual é o nome da atividade?"
+   },
+   {
+    "pessoa": "Ler um livro",
+    "assistente": "Posso colocar na categoria Lazer?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Qual é a prioridade: baixa, média ou alta?"
+   },
+   {
+    "pessoa": "Baixa.",
+    "assistente": "Para qual dia?"
+   },
+   {
+    "pessoa": "Sábado",
+    "assistente": "Qual é o horário de início e de término?"
+   },
+   {
+    "pessoa": "Das três às cinco da tarde",
+    "assistente": "Ler um livro em 28/11/2026 (sábado), das 15h às 17h, categoria Lazer, prioridade baixa. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "A05",
+  "tipo": "ATIVIDADE",
+  "cobre": [
+   "meia hora"
+  ],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.15,
+  "latencia_max_s": 4.78,
+  "conversa": [
+   {
+    "pessoa": "Estudar inglês hoje das oito e meia às nove e meia da noite",
+    "assistente": "Posso colocar na categoria Estudo?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Qual é a prioridade: baixa, média ou alta?"
+   },
+   {
+    "pessoa": "Média.",
+    "assistente": "Estudar inglês hoje, das 20h30 às 21h30, categoria Estudo, prioridade média. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "A06",
+  "tipo": "ATIVIDADE",
+  "cobre": [
+   "duracao"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 3.05,
+  "latencia_max_s": 5.15,
+  "conversa": [
+   {
+    "pessoa": "Levar o carro na oficina amanhã às nove da manhã por uma hora, prioridade alta",
+    "assistente": "Qual é a categoria? As opções são Estudo, Lazer, Pessoal, Saúde, Trabalho ou Outros."
+   },
+   {
+    "pessoa": "Pessoal.",
+    "assistente": "Levar o carro na oficina amanhã, das 9h às 10h, categoria Pessoal, prioridade alta. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "A07",
+  "tipo": "ATIVIDADE",
+  "cobre": [],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 3.13,
+  "latencia_max_s": 4.83,
+  "conversa": [
+   {
+    "pessoa": "Quero cadastrar uma atividade: dentista dia dois de dezembro das dez às onze",
+    "assistente": "Posso colocar na categoria Saúde?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Qual é a prioridade: baixa, média ou alta?"
+   },
+   {
+    "pessoa": "Alta.",
+    "assistente": "Dentista em 02/12/2026 (quarta-feira), das 10h às 11h, categoria Saúde, prioridade alta. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "A08",
+  "tipo": "ATIVIDADE",
+  "cobre": [],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.19,
+  "latencia_max_s": 3.77,
+  "conversa": [
+   {
+    "pessoa": "Jogar futebol com os amigos sexta das sete às nove da noite",
+    "assistente": "Posso colocar na categoria Lazer?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Qual é a prioridade: baixa, média ou alta?"
+   },
+   {
+    "pessoa": "Baixa.",
+    "assistente": "Jogar futebol com os amigos amanhã, das 19h às 21h, categoria Lazer, prioridade baixa. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "A09",
+  "tipo": "ATIVIDADE",
+  "cobre": [],
+  "turnos": 2,
+  "chamadas": 2,
+  "nao_entendi": 0,
+  "latencia_media_s": 3.21,
+  "latencia_max_s": 4.88,
+  "conversa": [
+   {
+    "pessoa": "Fazer o relatório do trabalho amanhã de manhã, das oito às dez, prioridade alta",
+    "assistente": "Fazer o relatório do trabalho amanhã, das 8h às 10h, categoria Trabalho, prioridade alta. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "A10",
+  "tipo": "ATIVIDADE",
+  "cobre": [
+   "repeticao"
+  ],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 8.05,
+  "latencia_max_s": 13.96,
+  "conversa": [
+   {
+    "pessoa": "Meditar todo dia às sete da manhã por meia hora",
+    "assistente": "Posso colocar na categoria Saúde?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Qual é a prioridade: baixa, média ou alta?"
+   },
+   {
+    "pessoa": "Baixa.",
+    "assistente": "Meditar hoje, das 7h às 7h30, categoria Saúde, prioridade baixa, repete todo dia. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": false,
+  "divergencias": [
+   "data: 2026-11-26 (esperado 2026-11-27)"
+  ],
+  "origem": "interpretação"
+ },
+ {
+  "id": "A11",
+  "tipo": "ATIVIDADE",
+  "cobre": [
+   "data relativa"
+  ],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 1.41,
+  "latencia_max_s": 1.48,
+  "conversa": [
+   {
+    "pessoa": "Estudar pra prova de cálculo depois de amanhã das duas às seis da tarde",
+    "assistente": "Posso colocar na categoria Estudo?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Qual é a prioridade: baixa, média ou alta?"
+   },
+   {
+    "pessoa": "Alta.",
+    "assistente": "Estudar pra prova de cálculo em 28/11/2026 (sábado), das 14h às 18h, categoria Estudo, prioridade alta. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "A12",
+  "tipo": "ATIVIDADE",
+  "cobre": [
+   "correcao"
+  ],
+  "turnos": 5,
+  "chamadas": 5,
+  "nao_entendi": 0,
+  "latencia_media_s": 3.9,
+  "latencia_max_s": 6.42,
+  "conversa": [
+   {
+    "pessoa": "Correr no parque amanhã das seis às sete",
+    "assistente": "Posso colocar na categoria Saúde?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Qual é a prioridade: baixa, média ou alta?"
+   },
+   {
+    "pessoa": "Média.",
+    "assistente": "Correr no parque amanhã, das 6h às 7h, categoria Saúde, prioridade média. Posso salvar?"
+   },
+   {
+    "pessoa": "Na verdade é das seis e meia às sete e meia.",
+    "assistente": "Certo. Correr no parque amanhã, das 6h30 às 7h30, categoria Saúde, prioridade média. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "A13",
+  "tipo": "ATIVIDADE",
+  "cobre": [
+   "cancelamento"
+  ],
+  "turnos": 5,
+  "chamadas": 5,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.57,
+  "latencia_max_s": 3.97,
+  "conversa": [
+   {
+    "pessoa": "Quero lavar a louça hoje às oito da noite",
+    "assistente": "Posso colocar na categoria Pessoal?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Qual é a prioridade: baixa, média ou alta?"
+   },
+   {
+    "pessoa": "Baixa.",
+    "assistente": "E que horas termina?"
+   },
+   {
+    "pessoa": "Oito e meia",
+    "assistente": "Lavar a louça hoje, das 20h às 20h30, categoria Pessoal, prioridade baixa. Posso salvar?"
+   },
+   {
+    "pessoa": "Cancela, deixa pra lá.",
+    "assistente": "Tudo bem, cancelei o cadastro."
+   }
+  ],
+  "ok": true,
+  "origem": null
+ },
+ {
+  "id": "A14",
+  "tipo": "ATIVIDADE",
+  "cobre": [
+   "erro de transcricao"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.87,
+  "latencia_max_s": 5.24,
+  "conversa": [
+   {
+    "pessoa": "estudar fizica amanha das sete as oito da noiti prioridade alta",
+    "assistente": "Posso colocar na categoria Estudo?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Estudar física amanhã, das 19h às 20h, categoria Estudo, prioridade alta. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "A15",
+  "tipo": "ATIVIDADE",
+  "cobre": [
+   "repeticao"
+  ],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.18,
+  "latencia_max_s": 4.89,
+  "conversa": [
+   {
+    "pessoa": "Aula de violão toda quarta das quatro às cinco da tarde",
+    "assistente": "Posso colocar na categoria Lazer?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Qual é a prioridade: baixa, média ou alta?"
+   },
+   {
+    "pessoa": "Média.",
+    "assistente": "Aula de violão em 02/12/2026 (quarta-feira), das 16h às 17h, categoria Lazer, prioridade média, repete toda semana. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "A16",
+  "tipo": "ATIVIDADE",
+  "cobre": [
+   "nome proprio"
+  ],
+  "turnos": 5,
+  "chamadas": 5,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.18,
+  "latencia_max_s": 3.9,
+  "conversa": [
+   {
+    "pessoa": "Ligar para a Mariana amanhã às três da tarde",
+    "assistente": "Posso colocar na categoria Pessoal?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Qual é a prioridade: baixa, média ou alta?"
+   },
+   {
+    "pessoa": "Baixa.",
+    "assistente": "E que horas termina?"
+   },
+   {
+    "pessoa": "Três e quinze",
+    "assistente": "Ligar para a Mariana amanhã, das 15h às 15h15, categoria Pessoal, prioridade baixa. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "A17",
+  "tipo": "ATIVIDADE",
+  "cobre": [
+   "nome proprio"
+  ],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 4.16,
+  "latencia_max_s": 5.77,
+  "conversa": [
+   {
+    "pessoa": "Reunião de pais na escola da Júlia dia 4 das sete às oito da noite",
+    "assistente": "Qual é a categoria? As opções são Estudo, Lazer, Pessoal, Saúde, Trabalho ou Outros."
+   },
+   {
+    "pessoa": "Pessoal.",
+    "assistente": "Qual é a prioridade: baixa, média ou alta?"
+   },
+   {
+    "pessoa": "Alta.",
+    "assistente": "Reunião de pais na escola da Júlia em 04/12/2026 (sexta-feira), das 19h às 20h, categoria Pessoal, prioridade alta. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "A18",
+  "tipo": "ATIVIDADE",
+  "cobre": [
+   "tudo em uma frase"
+  ],
+  "turnos": 2,
+  "chamadas": 2,
+  "nao_entendi": 0,
+  "latencia_media_s": 3.68,
+  "latencia_max_s": 5.89,
+  "conversa": [
+   {
+    "pessoa": "Trabalhar no TCC hoje das 14h às 18h, prioridade alta, categoria estudo",
+    "assistente": "Trabalhar no TCC hoje, das 14h às 18h, categoria Estudo, prioridade alta. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "A19",
+  "tipo": "ATIVIDADE",
+  "cobre": [
+   "correcao"
+  ],
+  "turnos": 5,
+  "chamadas": 5,
+  "nao_entendi": 1,
+  "latencia_media_s": 3.62,
+  "latencia_max_s": 6.34,
+  "conversa": [
+   {
+    "pessoa": "Pintar o quarto sábado das nove ao meio-dia",
+    "assistente": "Posso colocar na categoria Pessoal?"
+   },
+   {
+    "pessoa": "Não, é Lazer.",
+    "assistente": "Qual é a prioridade: baixa, média ou alta?"
+   },
+   {
+    "pessoa": "Baixa.",
+    "assistente": "Pintar o quarto em 28/11/2026 (sábado), das 9h às 12h, categoria Lazer, prioridade baixa. Posso salvar?"
+   },
+   {
+    "pessoa": "Muda a categoria para lazer.",
+    "assistente": "Desculpe, não entendi. Pode repetir ou digitar? Pintar o quarto em 28/11/2026 (sábado), das 9h às 12h, categoria Lazer, prioridade baixa. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "A20",
+  "tipo": "ATIVIDADE",
+  "cobre": [],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 4.45,
+  "latencia_max_s": 6.52,
+  "conversa": [
+   {
+    "pessoa": "Yoga amanhã 7h às 8h",
+    "assistente": "Posso colocar na categoria Saúde?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Qual é a prioridade: baixa, média ou alta?"
+   },
+   {
+    "pessoa": "Baixa.",
+    "assistente": "Yoga amanhã, das 7h às 8h, categoria Saúde, prioridade baixa. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Atividade cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I01",
+  "tipo": "IMPORTANCIA",
+  "cobre": [
+   "centavos"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.7,
+  "latencia_max_s": 4.18,
+  "conversa": [
+   {
+    "pessoa": "Tenho que pagar a internet sexta, noventa e nove e noventa",
+    "assistente": "Posso colocar na categoria Contas?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Pagar a internet amanhã, categoria Contas, despesa prevista de R$ 99,90. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I02",
+  "tipo": "IMPORTANCIA",
+  "cobre": [
+   "trinca do aluguel"
+  ],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 13.56,
+  "latencia_max_s": 37.64,
+  "conversa": [
+   {
+    "pessoa": "Me lembra do aluguel dia dez",
+    "assistente": "Qual é a categoria? As opções são Compras, Contas, Educação, Lazer, Pessoal, Saúde, Veículo ou Outros."
+   },
+   {
+    "pessoa": "Contas.",
+    "assistente": "Qual é o valor previsto?"
+   },
+   {
+    "pessoa": "1500 reais",
+    "assistente": "Aluguel em 10/12/2026 (quinta-feira), categoria Contas, despesa prevista de R$ 1.500,00. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I03",
+  "tipo": "IMPORTANCIA",
+  "cobre": [
+   "lembrete"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.85,
+  "latencia_max_s": 3.71,
+  "conversa": [
+   {
+    "pessoa": "Aniversário da minha mãe dia três de dezembro, me lembra um dia antes",
+    "assistente": "Posso colocar na categoria Pessoal?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Aniversário da minha mãe em 03/12/2026 (quinta-feira), categoria Pessoal, sem despesa, lembrete 1 dia antes às 9h. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I04",
+  "tipo": "IMPORTANCIA",
+  "cobre": [],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 3.94,
+  "latencia_max_s": 8.12,
+  "conversa": [
+   {
+    "pessoa": "Consulta com o cardiologista dia 15 de dezembro às dez da manhã",
+    "assistente": "Posso colocar na categoria Saúde?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Esse compromisso tem um valor a pagar?"
+   },
+   {
+    "pessoa": "Não tem.",
+    "assistente": "Consulta com o cardiologista em 15/12/2026 (terça-feira) às 10h, categoria Saúde, sem despesa. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I05",
+  "tipo": "IMPORTANCIA",
+  "cobre": [
+   "centavos",
+   "ano seguinte"
+  ],
+  "turnos": 2,
+  "chamadas": 2,
+  "nao_entendi": 0,
+  "latencia_media_s": 16.36,
+  "latencia_max_s": 30.27,
+  "conversa": [
+   {
+    "pessoa": "Vencimento do IPVA dia 20 de janeiro, valor de mil duzentos e trinta e quatro reais e cinquenta centavos",
+    "assistente": "Vencimento do IPVA em 20/01/2027 (quarta-feira), categoria Veículo, despesa prevista de R$ 1.234,50. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I06",
+  "tipo": "IMPORTANCIA",
+  "cobre": [
+   "pergunta a pergunta"
+  ],
+  "turnos": 6,
+  "chamadas": 6,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.49,
+  "latencia_max_s": 4.33,
+  "conversa": [
+   {
+    "pessoa": "Quero cadastrar uma importância",
+    "assistente": "Qual é o nome da importância?"
+   },
+   {
+    "pessoa": "Renovar a CNH",
+    "assistente": "Posso colocar na categoria Veículo?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Para qual dia é o compromisso?"
+   },
+   {
+    "pessoa": "Dia 18 de dezembro",
+    "assistente": "Esse compromisso tem um valor a pagar?"
+   },
+   {
+    "pessoa": "Tem, trezentos reais",
+    "assistente": "Renovar a CNH em 18/12/2026 (sexta-feira), categoria Veículo, despesa prevista de R$ 300,00. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I07",
+  "tipo": "IMPORTANCIA",
+  "cobre": [
+   "repeticao"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 3.55,
+  "latencia_max_s": 6.41,
+  "conversa": [
+   {
+    "pessoa": "Pagar a conta de luz todo mês no dia cinco, uns duzentos reais",
+    "assistente": "Posso colocar na categoria Contas?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Conta de luz em 05/12/2026 (sábado), categoria Contas, despesa prevista de R$ 200,00, repete todo mês. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I08",
+  "tipo": "IMPORTANCIA",
+  "cobre": [
+   "lembrete"
+  ],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 11.15,
+  "latencia_max_s": 35.45,
+  "conversa": [
+   {
+    "pessoa": "Matrícula da faculdade dia 8 de dezembro, me lembra três dias antes às oito da noite",
+    "assistente": "Posso colocar na categoria Educação?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Esse compromisso tem um valor a pagar?"
+   },
+   {
+    "pessoa": "Tem sim, quatrocentos e cinquenta reais",
+    "assistente": "Matrícula da faculdade em 08/12/2026 (terça-feira), categoria Educação, despesa prevista de R$ 450,00, lembrete 3 dias antes às 20h. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I09",
+  "tipo": "IMPORTANCIA",
+  "cobre": [],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 1.57,
+  "latencia_max_s": 2.77,
+  "conversa": [
+   {
+    "pessoa": "Comprar o presente de Natal da minha irmã até dia 20",
+    "assistente": "Posso colocar na categoria Compras?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Esse compromisso tem um valor a pagar?"
+   },
+   {
+    "pessoa": "Tem, uns cento e cinquenta",
+    "assistente": "Presente de Natal da irmã em 20/12/2026 (domingo), categoria Compras, despesa prevista de R$ 150,00. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I10",
+  "tipo": "IMPORTANCIA",
+  "cobre": [],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 10.51,
+  "latencia_max_s": 27.49,
+  "conversa": [
+   {
+    "pessoa": "Revisão do carro dia 12 de dezembro às oito da manhã, custa quinhentos reais",
+    "assistente": "Posso colocar na categoria Veículo?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Revisão do carro em 12/12/2026 (sábado) às 8h, categoria Veículo, despesa prevista de R$ 500,00. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I11",
+  "tipo": "IMPORTANCIA",
+  "cobre": [
+   "centavos",
+   "repeticao"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 5.15,
+  "latencia_max_s": 8.2,
+  "conversa": [
+   {
+    "pessoa": "Mensalidade da academia dia 10, oitenta e nove e noventa, todo mês",
+    "assistente": "Posso colocar na categoria Saúde?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Mensalidade da academia em 10/12/2026 (quinta-feira), categoria Saúde, despesa prevista de R$ 89,90, repete todo mês. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I12",
+  "tipo": "IMPORTANCIA",
+  "cobre": [
+   "repeticao"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 4.79,
+  "latencia_max_s": 5.34,
+  "conversa": [
+   {
+    "pessoa": "Aniversário de casamento dia 30 de dezembro, todo ano",
+    "assistente": "Posso colocar na categoria Pessoal?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Aniversário de casamento em 30/12/2026 (quarta-feira), categoria Pessoal, sem despesa, repete todo ano. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I13",
+  "tipo": "IMPORTANCIA",
+  "cobre": [
+   "lembrete"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 9.14,
+  "latencia_max_s": 17.2,
+  "conversa": [
+   {
+    "pessoa": "Me lembra de pagar o cartão dia 15, mil e cem reais, um dia antes",
+    "assistente": "Posso colocar na categoria Contas?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Pagar o cartão em 15/12/2026 (terça-feira), categoria Contas, despesa prevista de R$ 1.100,00, lembrete 1 dia antes às 9h. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I14",
+  "tipo": "IMPORTANCIA",
+  "cobre": [
+   "correcao"
+  ],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 4.43,
+  "latencia_max_s": 9.04,
+  "conversa": [
+   {
+    "pessoa": "Pagar a escola das crianças dia 5, setecentos reais",
+    "assistente": "Posso colocar na categoria Educação?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Pagar a escola das crianças em 05/12/2026 (sábado), categoria Educação, despesa prevista de R$ 700,00. Posso salvar?"
+   },
+   {
+    "pessoa": "Na verdade são setecentos e cinquenta.",
+    "assistente": "Certo. Pagar a escola das crianças em 05/12/2026 (sábado), categoria Educação, despesa prevista de R$ 750,00. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I15",
+  "tipo": "IMPORTANCIA",
+  "cobre": [
+   "cancelamento"
+  ],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 4.12,
+  "latencia_max_s": 5.47,
+  "conversa": [
+   {
+    "pessoa": "Me lembra da reunião de condomínio dia 9",
+    "assistente": "Posso colocar na categoria Contas?"
+   },
+   {
+    "pessoa": "Não, é Pessoal.",
+    "assistente": "Esse compromisso tem um valor a pagar?"
+   },
+   {
+    "pessoa": "Não tem.",
+    "assistente": "Reunião de condomínio em 09/12/2026 (quarta-feira), categoria Pessoal, sem despesa. Posso salvar?"
+   },
+   {
+    "pessoa": "Cancela, deixa pra lá.",
+    "assistente": "Tudo bem, cancelei o cadastro."
+   }
+  ],
+  "ok": true,
+  "origem": null
+ },
+ {
+  "id": "I16",
+  "tipo": "IMPORTANCIA",
+  "cobre": [],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.67,
+  "latencia_max_s": 5.42,
+  "conversa": [
+   {
+    "pessoa": "Vacina do cachorro dia 14 de dezembro, cento e vinte reais",
+    "assistente": "Posso colocar na categoria Saúde?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Vacina do cachorro em 14/12/2026 (segunda-feira), categoria Saúde, despesa prevista de R$ 120,00. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I17",
+  "tipo": "IMPORTANCIA",
+  "cobre": [
+   "erro de transcricao"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.74,
+  "latencia_max_s": 3.74,
+  "conversa": [
+   {
+    "pessoa": "tenho q pagar o boleto da faculdadi dia vinte e cinco, seiscentos reais",
+    "assistente": "Posso colocar na categoria Educação?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Pagar o boleto da faculdade em 25/12/2026 (sexta-feira), categoria Educação, despesa prevista de R$ 600,00. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I18",
+  "tipo": "IMPORTANCIA",
+  "cobre": [
+   "lembrete"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 4.58,
+  "latencia_max_s": 7.83,
+  "conversa": [
+   {
+    "pessoa": "Entrega do trabalho de história dia 7, me lembra no dia às sete da manhã",
+    "assistente": "Posso colocar na categoria Educação?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Entrega do trabalho de história em 07/12/2026 (segunda-feira) às 7h, categoria Educação, sem despesa, lembrete no dia às 7h. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I19",
+  "tipo": "IMPORTANCIA",
+  "cobre": [
+   "ano seguinte"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 5.27,
+  "latencia_max_s": 7.03,
+  "conversa": [
+   {
+    "pessoa": "Seguro do carro vence dia 2 de janeiro, dois mil e trezentos",
+    "assistente": "Posso colocar na categoria Veículo?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Seguro do carro em 02/01/2027 (sábado), categoria Veículo, despesa prevista de R$ 2.300,00. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "I20",
+  "tipo": "IMPORTANCIA",
+  "cobre": [
+   "nome proprio"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 3.91,
+  "latencia_max_s": 4.55,
+  "conversa": [
+   {
+    "pessoa": "Show do Coldplay dia 19 de dezembro às nove da noite, ingresso já pago",
+    "assistente": "Posso colocar na categoria Lazer?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Show do Coldplay em 19/12/2026 (sábado) às 21h, categoria Lazer, sem despesa. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R01",
+  "tipo": "RECEITA",
+  "cobre": [
+   "uma frase"
+  ],
+  "turnos": 2,
+  "chamadas": 2,
+  "nao_entendi": 0,
+  "latencia_media_s": 1.18,
+  "latencia_max_s": 1.28,
+  "conversa": [
+   {
+    "pessoa": "Recebi dois mil de salário hoje",
+    "assistente": "Receita: Salário, R$ 2.000,00, categoria Salário, recebida hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R02",
+  "tipo": "RECEITA",
+  "cobre": [
+   "trinca do aluguel"
+  ],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 4.17,
+  "latencia_max_s": 7.42,
+  "conversa": [
+   {
+    "pessoa": "Recebi o aluguel hoje",
+    "assistente": "Qual foi o valor recebido?"
+   },
+   {
+    "pessoa": "Mil e duzentos",
+    "assistente": "Posso colocar na categoria Rendimentos?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Receita: Aluguel, R$ 1.200,00, categoria Rendimentos, recebida hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R03",
+  "tipo": "RECEITA",
+  "cobre": [
+   "data relativa"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 5.42,
+  "latencia_max_s": 5.9,
+  "conversa": [
+   {
+    "pessoa": "Vendi minha bicicleta por oitocentos reais ontem",
+    "assistente": "Posso colocar na categoria Vendas?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Receita: Venda de bicicleta, R$ 800,00, categoria Vendas, recebida ontem. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R04",
+  "tipo": "RECEITA",
+  "cobre": [],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 1.27,
+  "latencia_max_s": 1.41,
+  "conversa": [
+   {
+    "pessoa": "Recebi um freela de quatrocentos e cinquenta reais",
+    "assistente": "Posso colocar na categoria Trabalho autônomo?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Receita: Freela, R$ 450,00, categoria Trabalho autônomo, recebida hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R05",
+  "tipo": "RECEITA",
+  "cobre": [
+   "pergunta a pergunta",
+   "centavos"
+  ],
+  "turnos": 7,
+  "chamadas": 7,
+  "nao_entendi": 0,
+  "latencia_media_s": 5.12,
+  "latencia_max_s": 14.84,
+  "conversa": [
+   {
+    "pessoa": "Quero cadastrar uma receita",
+    "assistente": "Qual é o nome da receita?"
+   },
+   {
+    "pessoa": "Reembolso do plano de saúde",
+    "assistente": "Qual foi o valor recebido?"
+   },
+   {
+    "pessoa": "Cento e trinta e dois e quarenta",
+    "assistente": "Posso colocar na categoria Reembolsos?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Em que dia você recebeu?"
+   },
+   {
+    "pessoa": "Segunda",
+    "assistente": "A data do recebimento não pode ser futura. Em que dia você recebeu?"
+   },
+   {
+    "pessoa": "Segunda",
+    "assistente": "Receita: Reembolso do plano de saúde, R$ 132,40, categoria Reembolsos, recebida em 23/11/2026 (segunda-feira). Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R06",
+  "tipo": "RECEITA",
+  "cobre": [
+   "centavos"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 4.46,
+  "latencia_max_s": 8.37,
+  "conversa": [
+   {
+    "pessoa": "Caiu o rendimento da poupança, doze reais e trinta e quatro centavos, hoje",
+    "assistente": "Posso colocar na categoria Rendimentos?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Receita: Rendimento da poupança, R$ 12,34, categoria Rendimentos, recebida hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R07",
+  "tipo": "RECEITA",
+  "cobre": [],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 5.13,
+  "latencia_max_s": 11.5,
+  "conversa": [
+   {
+    "pessoa": "Recebi o décimo terceiro, três mil e quinhentos, dia vinte",
+    "assistente": "Posso colocar na categoria Salário?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Receita: Décimo terceiro, R$ 3.500,00, categoria Salário, recebida em 20/11/2026 (sexta-feira). Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R08",
+  "tipo": "RECEITA",
+  "cobre": [],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 3.2,
+  "latencia_max_s": 5.26,
+  "conversa": [
+   {
+    "pessoa": "Recebi cem reais de presente da minha avó hoje",
+    "assistente": "Posso colocar na categoria Outros?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Receita: Presente da minha avó, R$ 100,00, categoria Outros, recebida hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R09",
+  "tipo": "RECEITA",
+  "cobre": [
+   "data relativa"
+  ],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 4.53,
+  "latencia_max_s": 8.9,
+  "conversa": [
+   {
+    "pessoa": "Ganhei duzentos e cinquenta no bico de garçom sábado",
+    "assistente": "A data do recebimento não pode ser futura. Posso colocar na categoria Trabalho autônomo?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Em que dia você recebeu?"
+   },
+   {
+    "pessoa": "Dia 21 de novembro",
+    "assistente": "Receita: Bico de garçom, R$ 250,00, categoria Trabalho autônomo, recebida em 21/11/2026 (sábado). Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R10",
+  "tipo": "RECEITA",
+  "cobre": [
+   "correcao"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.71,
+  "latencia_max_s": 4.3,
+  "conversa": [
+   {
+    "pessoa": "Recebi mil e oitocentos de salário hoje",
+    "assistente": "Receita: Salário, R$ 1.800,00, categoria Salário, recebida hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Corrige, foram mil e novecentos.",
+    "assistente": "Certo. Receita: Salário, R$ 1.900,00, categoria Salário, recebida hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R11",
+  "tipo": "RECEITA",
+  "cobre": [
+   "cancelamento"
+  ],
+  "turnos": 2,
+  "chamadas": 2,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.5,
+  "latencia_max_s": 3.84,
+  "conversa": [
+   {
+    "pessoa": "Recebi cinquenta reais de reembolso do Pedro",
+    "assistente": "Receita: Reembolso do Pedro, R$ 50,00, categoria Reembolsos, recebida hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Cancela, deixa pra lá.",
+    "assistente": "Tudo bem, cancelei o cadastro."
+   }
+  ],
+  "ok": true,
+  "origem": null
+ },
+ {
+  "id": "R12",
+  "tipo": "RECEITA",
+  "cobre": [
+   "data relativa"
+  ],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.47,
+  "latencia_max_s": 5.17,
+  "conversa": [
+   {
+    "pessoa": "Recebi o pagamento do cliente, mil reais, terça",
+    "assistente": "A data do recebimento não pode ser futura. Posso colocar na categoria Trabalho autônomo?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "A data do recebimento não pode ser futura. Em que dia você recebeu?"
+   },
+   {
+    "pessoa": "Dia 24 de novembro",
+    "assistente": "Receita: Pagamento do cliente, R$ 1.000,00, categoria Trabalho autônomo, recebida em 24/11/2026 (terça-feira). Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R13",
+  "tipo": "RECEITA",
+  "cobre": [
+   "erro de transcricao"
+  ],
+  "turnos": 2,
+  "chamadas": 2,
+  "nao_entendi": 0,
+  "latencia_media_s": 3.15,
+  "latencia_max_s": 4.97,
+  "conversa": [
+   {
+    "pessoa": "recebi dois mil e quinhentus de salario ontem",
+    "assistente": "Receita: Salário, R$ 2.500,00, categoria Salário, recebida ontem. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R14",
+  "tipo": "RECEITA",
+  "cobre": [],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 3.19,
+  "latencia_max_s": 4.93,
+  "conversa": [
+   {
+    "pessoa": "Vendi o celular antigo por novecentos e noventa e nove",
+    "assistente": "Posso colocar na categoria Vendas?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Receita: Venda do celular antigo, R$ 999,00, categoria Vendas, recebida hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R15",
+  "tipo": "RECEITA",
+  "cobre": [
+   "nome proprio"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 4.18,
+  "latencia_max_s": 5.15,
+  "conversa": [
+   {
+    "pessoa": "Entrou o pix da Ana, setenta e cinco reais, hoje",
+    "assistente": "Posso colocar na categoria Trabalho autônomo?"
+   },
+   {
+    "pessoa": "Não, é Outros.",
+    "assistente": "Receita: Pix da Ana, R$ 75,00, categoria Outros, recebida hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R16",
+  "tipo": "RECEITA",
+  "cobre": [
+   "centavos"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 3.43,
+  "latencia_max_s": 4.84,
+  "conversa": [
+   {
+    "pessoa": "Recebi a restituição do imposto de renda, seiscentos e quarenta e dois e dezoito",
+    "assistente": "Posso colocar na categoria Reembolsos?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Receita: Restituição do imposto de renda, R$ 642,18, categoria Reembolsos, recebida hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R17",
+  "tipo": "RECEITA",
+  "cobre": [],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.8,
+  "latencia_max_s": 5.55,
+  "conversa": [
+   {
+    "pessoa": "Recebi dividendos de quarenta reais ontem",
+    "assistente": "Posso colocar na categoria Rendimentos?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Receita: Dividendos, R$ 40,00, categoria Rendimentos, recebida ontem. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R18",
+  "tipo": "RECEITA",
+  "cobre": [],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.81,
+  "latencia_max_s": 4.23,
+  "conversa": [
+   {
+    "pessoa": "Salário de novembro, quatro mil duzentos e cinquenta, recebi hoje",
+    "assistente": "Posso colocar na categoria Salário?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Receita: Salário de novembro, R$ 4.250,00, categoria Salário, recebida hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R19",
+  "tipo": "RECEITA",
+  "cobre": [],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.83,
+  "latencia_max_s": 3.96,
+  "conversa": [
+   {
+    "pessoa": "Recebi trezentos reais da venda do sofá dia 22",
+    "assistente": "Posso colocar na categoria Vendas?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Receita: Venda do sofá, R$ 300,00, categoria Vendas, recebida em 22/11/2026 (domingo). Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "R20",
+  "tipo": "RECEITA",
+  "cobre": [],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 4.31,
+  "latencia_max_s": 4.76,
+  "conversa": [
+   {
+    "pessoa": "Recebi o vale-alimentação, seiscentos reais, hoje",
+    "assistente": "Posso colocar na categoria Rendimentos?"
+   },
+   {
+    "pessoa": "Não, é Salário.",
+    "assistente": "Receita: Vale-alimentação, R$ 600,00, categoria Salário, recebida hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D01",
+  "tipo": "DESPESA",
+  "cobre": [
+   "uma frase"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.4,
+  "latencia_max_s": 4.57,
+  "conversa": [
+   {
+    "pessoa": "Gastei cinquenta reais no mercado hoje",
+    "assistente": "Posso colocar na categoria Alimentação?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Despesa: Mercado, R$ 50,00, categoria Alimentação, paga hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Despesa cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D02",
+  "tipo": "DESPESA",
+  "cobre": [
+   "trinca do aluguel"
+  ],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 4.51,
+  "latencia_max_s": 6.87,
+  "conversa": [
+   {
+    "pessoa": "Paguei o aluguel hoje",
+    "assistente": "Qual foi o valor pago?"
+   },
+   {
+    "pessoa": "Mil e quinhentos",
+    "assistente": "Posso colocar na categoria Moradia?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Despesa: Aluguel, R$ 1.500,00, categoria Moradia, paga hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Despesa cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D03",
+  "tipo": "DESPESA",
+  "cobre": [
+   "centavos",
+   "data relativa"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 5.09,
+  "latencia_max_s": 5.1,
+  "conversa": [
+   {
+    "pessoa": "Paguei trinta e dois e cinquenta de uber ontem",
+    "assistente": "Posso colocar na categoria Transporte?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Despesa: Uber, R$ 32,50, categoria Transporte, paga ontem. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Despesa cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D04",
+  "tipo": "DESPESA",
+  "cobre": [],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 3.39,
+  "latencia_max_s": 7.61,
+  "conversa": [
+   {
+    "pessoa": "Abasteci o carro, duzentos reais, hoje",
+    "assistente": "Posso colocar na categoria Veículo?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Despesa: Abastecer o carro, R$ 200,00, categoria Veículo, paga hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Despesa cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D05",
+  "tipo": "DESPESA",
+  "cobre": [
+   "data relativa"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 14.75,
+  "latencia_max_s": 31.12,
+  "conversa": [
+   {
+    "pessoa": "Comprei um tênis de trezentos e quarenta e nove e noventa na sexta passada",
+    "assistente": "Posso colocar na categoria Compras?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Despesa: Comprei um tênis, R$ 349,90, categoria Compras, paga em 20/11/2026 (sexta-feira). Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Despesa cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D06",
+  "tipo": "DESPESA",
+  "cobre": [
+   "pergunta a pergunta"
+  ],
+  "turnos": 6,
+  "chamadas": 6,
+  "nao_entendi": 0,
+  "latencia_media_s": 11.76,
+  "latencia_max_s": 26.82,
+  "conversa": [
+   {
+    "pessoa": "Quero cadastrar uma despesa",
+    "assistente": "Qual é o nome da despesa?"
+   },
+   {
+    "pessoa": "Farmácia",
+    "assistente": "Qual foi o valor pago?"
+   },
+   {
+    "pessoa": "Quarenta e sete e oitenta",
+    "assistente": "Posso colocar na categoria Saúde?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Em que dia foi o pagamento?"
+   },
+   {
+    "pessoa": "Hoje",
+    "assistente": "Despesa: Farmácia, R$ 47,80, categoria Saúde, paga hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Despesa cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D07",
+  "tipo": "DESPESA",
+  "cobre": [
+   "centavos"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.77,
+  "latencia_max_s": 3.7,
+  "conversa": [
+   {
+    "pessoa": "Paguei a conta de luz, cento e oitenta e sete e trinta e dois, ontem",
+    "assistente": "Posso colocar na categoria Contas?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Despesa: Conta de luz, R$ 187,32, categoria Contas, paga ontem. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Despesa cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D08",
+  "tipo": "DESPESA",
+  "cobre": [],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 3.75,
+  "latencia_max_s": 5.32,
+  "conversa": [
+   {
+    "pessoa": "Almoço no restaurante, sessenta e cinco reais, hoje",
+    "assistente": "Posso colocar na categoria Alimentação?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Despesa: Almoço no restaurante, R$ 65,00, categoria Alimentação, paga hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Despesa cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D09",
+  "tipo": "DESPESA",
+  "cobre": [],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.6,
+  "latencia_max_s": 4.59,
+  "conversa": [
+   {
+    "pessoa": "Paguei a mensalidade do curso de inglês, trezentos e vinte, dia vinte e quatro",
+    "assistente": "Posso colocar na categoria Educação?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Despesa: Mensalidade do curso de inglês, R$ 320,00, categoria Educação, paga em 24/11/2026 (terça-feira). Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Despesa cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D10",
+  "tipo": "DESPESA",
+  "cobre": [
+   "data relativa"
+  ],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 4.61,
+  "latencia_max_s": 9.89,
+  "conversa": [
+   {
+    "pessoa": "Cinema com a namorada, oitenta e quatro reais, sábado",
+    "assistente": "Esse pagamento ainda vai acontecer. Quer criar uma importância para lembrar dele?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Certo. Qual é a categoria? As opções são Compras, Contas, Educação, Lazer, Pessoal, Saúde, Veículo ou Outros."
+   },
+   {
+    "pessoa": "Lazer.",
+    "assistente": "Cinema com a namorada em 28/11/2026 (sábado), categoria Lazer, despesa prevista de R$ 84,00. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": false,
+  "divergencias": [
+   "tipo: IMPORTANCIA (esperado DESPESA)",
+   "data: 2026-11-28 (esperado 2026-11-21)"
+  ],
+  "origem": "interpretação"
+ },
+ {
+  "id": "D11",
+  "tipo": "DESPESA",
+  "cobre": [
+   "correcao"
+  ],
+  "turnos": 4,
+  "chamadas": 4,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.93,
+  "latencia_max_s": 4.72,
+  "conversa": [
+   {
+    "pessoa": "Gastei cento e vinte na farmácia hoje",
+    "assistente": "Posso colocar na categoria Saúde?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Despesa: Farmácia, R$ 120,00, categoria Saúde, paga hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Na verdade foram cento e doze.",
+    "assistente": "Certo. Despesa: Farmácia, R$ 112,00, categoria Saúde, paga hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Despesa cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D12",
+  "tipo": "DESPESA",
+  "cobre": [
+   "cancelamento"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 3.98,
+  "latencia_max_s": 5.24,
+  "conversa": [
+   {
+    "pessoa": "Paguei quinze reais de estacionamento hoje",
+    "assistente": "Posso colocar na categoria Veículo?"
+   },
+   {
+    "pessoa": "Não, é Transporte.",
+    "assistente": "Despesa: Estacionamento, R$ 15,00, categoria Transporte, paga hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Cancela, deixa pra lá.",
+    "assistente": "Tudo bem, cancelei o cadastro."
+   }
+  ],
+  "ok": true,
+  "origem": null
+ },
+ {
+  "id": "D13",
+  "tipo": "IMPORTANCIA",
+  "cobre": [
+   "pagamento futuro"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 3.63,
+  "latencia_max_s": 4.97,
+  "conversa": [
+   {
+    "pessoa": "Vou pagar o IPTU dia 10, oitocentos reais",
+    "assistente": "Posso colocar na categoria Contas?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Iptu em 10/12/2026 (quinta-feira), categoria Contas, despesa prevista de R$ 800,00. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Importância cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D14",
+  "tipo": "DESPESA",
+  "cobre": [
+   "pagamento futuro recusado"
+  ],
+  "turnos": 5,
+  "chamadas": 5,
+  "nao_entendi": 0,
+  "latencia_media_s": 4.94,
+  "latencia_max_s": 12.62,
+  "conversa": [
+   {
+    "pessoa": "Paguei a academia dia trinta, noventa e nove",
+    "assistente": "Esse pagamento ainda vai acontecer. Quer criar uma importância para lembrar dele?"
+   },
+   {
+    "pessoa": "Não.",
+    "assistente": "Tudo bem. Em que dia foi o pagamento?"
+   },
+   {
+    "pessoa": "Foi hoje",
+    "assistente": "Posso colocar na categoria Saúde?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Despesa: Academia, R$ 99,00, categoria Saúde, paga hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Despesa cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D15",
+  "tipo": "DESPESA",
+  "cobre": [
+   "erro de transcricao"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 5.95,
+  "latencia_max_s": 13.38,
+  "conversa": [
+   {
+    "pessoa": "gastei vinti reais de pao na padaria hj",
+    "assistente": "Posso colocar na categoria Alimentação?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Despesa: Pão na padaria, R$ 20,00, categoria Alimentação, paga hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Despesa cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D16",
+  "tipo": "DESPESA",
+  "cobre": [
+   "centavos"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.26,
+  "latencia_max_s": 2.93,
+  "conversa": [
+   {
+    "pessoa": "Paguei a internet, cento e dezenove e noventa, dia vinte",
+    "assistente": "Posso colocar na categoria Contas?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Despesa: Internet, R$ 119,90, categoria Contas, paga em 20/11/2026 (sexta-feira). Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Despesa cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D17",
+  "tipo": "DESPESA",
+  "cobre": [],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 9.28,
+  "latencia_max_s": 13.05,
+  "conversa": [
+   {
+    "pessoa": "Comprei remédio pra gripe, trinta e oito reais, hoje",
+    "assistente": "Posso colocar na categoria Saúde?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Despesa: Remédio pra gripe, R$ 38,00, categoria Saúde, paga hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Despesa cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D18",
+  "tipo": "DESPESA",
+  "cobre": [],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 8.46,
+  "latencia_max_s": 13.67,
+  "conversa": [
+   {
+    "pessoa": "Paguei o conserto da geladeira, quatrocentos e cinquenta, terça",
+    "assistente": "Qual é a categoria? As opções são Alimentação, Compras, Contas, Educação, Lazer, Moradia, Saúde, Transporte, Veículo ou Outros."
+   },
+   {
+    "pessoa": "Moradia.",
+    "assistente": "Despesa: Conserto da geladeira, R$ 450,00, categoria Moradia, paga em 24/11/2026 (terça-feira). Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Despesa cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D19",
+  "tipo": "DESPESA",
+  "cobre": [
+   "centavos"
+  ],
+  "turnos": 3,
+  "chamadas": 3,
+  "nao_entendi": 0,
+  "latencia_media_s": 6.82,
+  "latencia_max_s": 9.06,
+  "conversa": [
+   {
+    "pessoa": "Passagem de ônibus, quatro e quarenta, hoje",
+    "assistente": "Posso colocar na categoria Transporte?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Despesa: Passagem de ônibus, R$ 4,40, categoria Transporte, paga hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Despesa cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ },
+ {
+  "id": "D20",
+  "tipo": "RECEITA",
+  "cobre": [
+   "troca de tipo"
+  ],
+  "turnos": 6,
+  "chamadas": 6,
+  "nao_entendi": 0,
+  "latencia_media_s": 2.94,
+  "latencia_max_s": 7.62,
+  "conversa": [
+   {
+    "pessoa": "Paguei o aluguel, mil e duzentos, hoje",
+    "assistente": "Posso colocar na categoria Moradia?"
+   },
+   {
+    "pessoa": "Pode.",
+    "assistente": "Despesa: Aluguel, R$ 1.200,00, categoria Moradia, paga hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Na verdade eu recebi o aluguel, é uma receita.",
+    "assistente": "Você quer trocar para cadastrar uma receita? O que já foi dito será mantido."
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Certo. Qual é a categoria? As opções são Reembolsos, Rendimentos, Salário, Trabalho autônomo, Vendas ou Outros."
+   },
+   {
+    "pessoa": "Rendimentos.",
+    "assistente": "Receita: Aluguel, R$ 1.200,00, categoria Rendimentos, recebida hoje. Posso salvar?"
+   },
+   {
+    "pessoa": "Sim.",
+    "assistente": "Receita cadastrada."
+   }
+  ],
+  "ok": true,
+  "divergencias": [],
+  "origem": null
+ }
+]

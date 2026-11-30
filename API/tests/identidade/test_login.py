@@ -124,7 +124,7 @@ CASOS_TOKEN = [
         id="assinatura_errada",
     ),
     pytest.param(
-        lambda c, v: "Bearer " + jwt.encode(c, None, algorithm="none"),
+        lambda c, v: "Bearer " + jwt.encode(c, "", algorithm="none"),
         id="alg_none",
     ),
     pytest.param(_claims_alteradas(typ="refresh"), id="typ_errado"),

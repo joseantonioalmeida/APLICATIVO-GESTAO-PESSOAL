@@ -49,6 +49,16 @@ class Settings(BaseSettings):
     LEMBRETES_INTERVALO_S: int = Field(default=60, ge=1, le=3600)
     LEMBRETES_LOTE: int = Field(default=100, ge=1, le=10000)
     LEMBRETES_JANELA_DIAS: int = Field(default=8, ge=1, le=60)
+    # Assistente de voz: sem a chave do provedor escolhido, as rotas do
+    # assistente respondem 503 e o restante da API funciona normalmente.
+    ASSISTENTE_PROVEDOR: Literal["gemini", "claude"] = "gemini"
+    GEMINI_API_KEY: SecretStr | None = None
+    ANTHROPIC_API_KEY: SecretStr | None = None
+    # Vazio: modelo padrão do provedor (ver main.criar_interpretador).
+    ASSISTENTE_MODELO: str | None = Field(
+        default=None, min_length=1, max_length=100
+    )
+    ASSISTENTE_TIMEOUT_S: float = Field(default=20, gt=0, le=120)
 
     @field_validator("DATABASE_URL")
     @classmethod
