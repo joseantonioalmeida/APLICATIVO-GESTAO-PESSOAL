@@ -27,6 +27,7 @@ from api_gestao_pessoal.routers import (
     painel,
     saude,
     usuarios,
+    versao_app,
 )
 from api_gestao_pessoal.seguranca import HasherSenha, ParametrosArgon2
 from api_gestao_pessoal.services.assistente.interpretador import (
@@ -148,6 +149,7 @@ def criar_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(importancias.router, prefix="/api/v1")
     app.include_router(painel.router, prefix="/api/v1")
     app.include_router(assistente.router, prefix="/api/v1")
+    app.include_router(versao_app.router, prefix="/api/v1")
     return app
 
 

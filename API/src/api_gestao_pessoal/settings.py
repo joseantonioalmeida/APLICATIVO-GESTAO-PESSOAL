@@ -59,6 +59,16 @@ class Settings(BaseSettings):
         default=None, min_length=1, max_length=100
     )
     ASSISTENTE_TIMEOUT_S: float = Field(default=20, gt=0, le=120)
+    # Versão mais recente do APK Android (aviso de atualização no app).
+    # Código, nome e endereço vêm juntos; sem eles, /app/versao responde 204.
+    APP_VERSAO_CODIGO: int | None = Field(default=None, ge=1)
+    APP_VERSAO_NOME: str | None = Field(
+        default=None, min_length=1, max_length=30
+    )
+    APP_APK_URL: str | None = Field(default=None, min_length=1, max_length=500)
+    APP_NOVIDADES: str | None = Field(
+        default=None, min_length=1, max_length=500
+    )
 
     @field_validator("DATABASE_URL")
     @classmethod
@@ -99,6 +109,7 @@ class Settings(BaseSettings):
             *self._problemas_argon2(),
             *self._problemas_smtp(),
             *self._problemas_producao(),
+            *self._problemas_versao_app(),
         ]
         if problemas:
             raise ValueError("; ".join(problemas))
@@ -147,6 +158,25 @@ class Settings(BaseSettings):
             problemas.append(
                 "ARGON2_MEMORY_COST_KIB deve ser >= 65536 em producao"
             )
+        return problemas
+
+    def _problemas_versao_app(self) -> list[str]:
+        informados = [
+            self.APP_VERSAO_CODIGO is not None,
+            self.APP_VERSAO_NOME is not None,
+            self.APP_APK_URL is not None,
+        ]
+        problemas: list[str] = []
+        if any(informados) and not all(informados):
+            problemas.append(
+                "APP_VERSAO_CODIGO, APP_VERSAO_NOME e APP_APK_URL "
+                "devem vir juntos"
+            )
+        # O app baixa e instala o arquivo: só por conexão cifrada.
+        if self.APP_APK_URL is not None and not self.APP_APK_URL.startswith(
+            "https://"
+        ):
+            problemas.append("APP_APK_URL deve começar com https://")
         return problemas
 
 
