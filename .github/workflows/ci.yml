@@ -1,0 +1,101 @@
+name: CI
+
+# Roda a cada push no main e em todo pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Um push novo cancela a execução anterior da mesma branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# O CI só lê o código: nenhum job escreve no repositório.
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.47.9"
+
+jobs:
+  api:
+    name: API · lint, tipos e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: API
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          working-directory: API
+          enable-cache: true
+          cache-dependency-glob: API/uv.lock
+
+      # O Python 3.14 vem do .python-version; --frozen respeita o uv.lock.
+      - name: Instalar dependências
+        run: uv sync --frozen
+
+      - name: Ruff (lint)
+        run: uv run ruff check .
+
+      - name: Ruff (formatação)
+        run: uv run ruff format --check .
+
+      - name: Pyright (tipos)
+        run: uv run pyright
+
+      # O PostgreSQL dos testes sobe em contêiner (Testcontainers).
+      - name: Testes
+        run: uv run pytest -q
+
+  mobile:
+    name: App · formatação, análise e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: MOBILE
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      # Os testes de tela carregam os ícones do próprio SDK.
+      - name: Apontar FLUTTER_ROOT
+        run: echo "FLUTTER_ROOT=$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")" >> "$GITHUB_ENV"
+
+      - name: Dependências
+        run: flutter pub get
+
+      - name: Formatação
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Análise estática
+        run: flutter analyze
+
+      # Os testes de integração com a API real se pulam sem API_URL_TESTE.
+      - name: Testes
+        run: flutter test
+
+  docker:
+    name: Docker · Compose e imagem da API
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validar o compose.yaml
+        run: |
+          cp .env.exemplo .env
+          docker compose --profile web config --quiet
+
+      - name: Construir a imagem da API
+        run: docker build --tag minhavida-api:ci API
