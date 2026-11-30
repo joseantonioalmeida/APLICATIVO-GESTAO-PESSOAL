@@ -60,15 +60,16 @@ async def test_fluxo_completo_com_painel_coerente(  # noqa: PLR0915
     resumo = await ler(cliente, usuario, f"{BASE}/resumo", mes="2026-10")
     assert fin["mes"]["saldo"] == resumo["saldo"] == "1220.35"
 
-    # 3. Importância de R$ 99,90 com lembrete: não altera o saldo (4.3.4).
+    # 3. Importância de R$ 99,90 (lembrete automático no horário dela):
+    # não altera o saldo (4.3.4).
     conta = await criar_importancia(
         cliente,
         usuario,
         nome="Conta de internet",
-        data_compromisso="2026-10-14",
+        data_compromisso="2026-10-13",
+        horario="20:00",
         possui_despesa=True,
         valor_previsto="99.90",
-        lembrete={"antecedencia_dias": 1, "horario": "20:00"},
     )
     fin = await ler(cliente, usuario, f"{PAINEL}/financeiro")
     assert fin["mes"]["saldo"] == "1220.35"
@@ -76,7 +77,7 @@ async def test_fluxo_completo_com_painel_coerente(  # noqa: PLR0915
     assert [i["id"] for i in imp["proximas"]] == [conta["id"]]
     assert imp["pendentes_mes"] == 1
 
-    # 4. O processador gera a notificação no horário do lembrete (8.6.5).
+    # 4. O processador gera a notificação no horário do compromisso.
     relogio.avancar(timedelta(hours=12))  # 13/10 21:00 em São Paulo
     resultado = await ciclo(fabrica, relogio)
     assert resultado.enviados == 1

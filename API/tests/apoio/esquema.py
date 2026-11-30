@@ -200,7 +200,7 @@ def inserir_lembrete(
 def inserir_notificacao(
     conexao: Connection,
     usuario_id: uuid.UUID,
-    lembrete_id: uuid.UUID,
+    lembrete_id: uuid.UUID | None,
     **campos: Any,
 ) -> uuid.UUID:
     valores: dict[str, Any] = {

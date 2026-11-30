@@ -108,8 +108,6 @@ COLUNAS_ESPERADAS: dict[str, tuple[tuple[str, str, bool, str | None], ...]] = {
         ("numero_final", INTEIRO, False, None),
         ("possui_despesa_padrao", BOOLEANO, True, "false"),
         ("valor_previsto_padrao", DINHEIRO, False, None),
-        ("lembrete_antecedencia_dias", PEQUENO, False, None),
-        ("lembrete_horario", HORA, False, None),
         ("criado_em", TS, True, AGORA),
         ("atualizado_em", TS, True, AGORA),
     ),
@@ -169,12 +167,14 @@ COLUNAS_ESPERADAS: dict[str, tuple[tuple[str, str, bool, str | None], ...]] = {
     "notificacao": (
         ("id", UUID, True, None),
         ("usuario_id", UUID, True, None),
-        ("lembrete_id", UUID, True, None),
-        ("versao_agendamento", INTEIRO, True, None),
+        ("lembrete_id", UUID, False, None),
+        ("versao_agendamento", INTEIRO, False, None),
         ("titulo", V120, True, None),
         ("mensagem", V500, True, None),
         ("criada_em", TS, True, AGORA),
         ("lida_em", TS, False, None),
+        ("atividade_id", UUID, False, None),
+        ("atividade_inicio", TS, False, None),
     ),
     "requisicao_idempotente": (
         ("id", UUID, True, None),
@@ -187,6 +187,24 @@ COLUNAS_ESPERADAS: dict[str, tuple[tuple[str, str, bool, str | None], ...]] = {
         ("resposta", "json", False, None),
         ("criado_em", TS, True, AGORA),
         ("concluida_em", TS, False, None),
+    ),
+    # Assistente de voz (migração 0003).
+    "sessao_assistente": (
+        ("id", UUID, True, None),
+        ("usuario_id", UUID, True, None),
+        ("etapa", V10, True, "'COLETANDO'::character varying"),
+        ("versao", INTEIRO, True, "1"),
+        ("rascunho", "json", True, None),
+        ("historico", "json", True, None),
+        ("mensagem", V500, True, None),
+        ("campo_pendente", "character varying(30)", False, None),
+        ("atividade_id", UUID, False, None),
+        ("expira_em", TS, True, None),
+        ("criado_em", TS, True, AGORA),
+        ("atualizado_em", TS, True, AGORA),
+        # Migração 0004 (colunas acrescentadas ao fim da tabela).
+        ("importancia_id", UUID, False, None),
+        ("movimentacao_id", UUID, False, None),
     ),
 }
 
@@ -221,8 +239,14 @@ COLUNAS_UUID = {
     ("notificacao", "id"),
     ("notificacao", "usuario_id"),
     ("notificacao", "lembrete_id"),
+    ("notificacao", "atividade_id"),
     ("requisicao_idempotente", "id"),
     ("requisicao_idempotente", "usuario_id"),
+    ("sessao_assistente", "id"),
+    ("sessao_assistente", "usuario_id"),
+    ("sessao_assistente", "atividade_id"),
+    ("sessao_assistente", "importancia_id"),
+    ("sessao_assistente", "movimentacao_id"),
 }
 
 NOMES_ESPERADOS = {
@@ -260,14 +284,13 @@ NOMES_ESPERADOS = {
     "ix_atividade_usuario_concluida_data",
     "ix_atividade_usuario_data",
     "pk_atividade",
+    "uq_atividade_id_usuario_id",
     "uq_atividade_serie_id_numero_ocorrencia",
     # categoria_importancia
     "pk_categoria_importancia",
     "uq_categoria_importancia_nome",
     # serie_importancia
     "ck_serie_importancia_data_final",
-    "ck_serie_importancia_lembrete_antecedencia",
-    "ck_serie_importancia_lembrete_par",
     "ck_serie_importancia_nome_padrao_tamanho",
     "ck_serie_importancia_numero_final",
     "ck_serie_importancia_numero_referencia",
@@ -322,16 +345,29 @@ NOMES_ESPERADOS = {
     "uq_lembrete_importancia_id_usuario_id",
     "uq_lembrete_importancia_importancia_id",
     # notificacao
+    "ck_notificacao_origem",
+    "fk_notificacao_atividade_id_atividade",
     "fk_notificacao_lembrete_id_lembrete_importancia",
     "fk_notificacao_usuario_id_usuario",
     "ix_notificacao_usuario_lida_criada",
     "pk_notificacao",
+    "uq_notificacao_atividade_id_atividade_inicio",
     "uq_notificacao_lembrete_id_versao_agendamento",
     # requisicao_idempotente
     "ck_requisicao_idempotente_situacao",
     "fk_requisicao_idempotente_usuario_id_usuario",
     "pk_requisicao_idempotente",
     "uq_requisicao_idempotente_usuario_id_acao_chave",
+    # sessao_assistente
+    "ck_sessao_assistente_etapa",
+    "ck_sessao_assistente_registro_unico",
+    "fk_sessao_assistente_importancia_id_importancia",
+    "fk_sessao_assistente_movimentacao_id_movimentacao_financeira",
+    "ck_sessao_assistente_versao",
+    "fk_sessao_assistente_atividade_id_atividade",
+    "fk_sessao_assistente_usuario_id_usuario",
+    "ix_sessao_assistente_usuario_id_criado_em",
+    "pk_sessao_assistente",
 }
 
 INDICES_ESPERADOS = {
@@ -403,6 +439,14 @@ INDICES_ESPERADOS = {
             "criada_em",
         ),
     ),
+    (
+        "ix_sessao_assistente_usuario_id_criado_em",
+        "sessao_assistente",
+        (
+            "usuario_id",
+            "criado_em",
+        ),
+    ),
 }
 
 CONSULTA_COLUNAS = text(
@@ -457,8 +501,8 @@ def test_colunas_conforme_contrato(conexao: Connection) -> None:
             obrigatoria,
             padrao,
         ))
-    assert len(COLUNAS_ESPERADAS) == 13
-    assert sum(len(c) for c in COLUNAS_ESPERADAS.values()) == 134
+    assert len(COLUNAS_ESPERADAS) == 14
+    assert sum(len(c) for c in COLUNAS_ESPERADAS.values()) == 148
     assert set(reais) == set(COLUNAS_ESPERADAS)
     for tabela, esperadas in COLUNAS_ESPERADAS.items():
         assert reais[tabela] == list(esperadas), tabela
@@ -467,7 +511,7 @@ def test_colunas_conforme_contrato(conexao: Connection) -> None:
 def test_identificadores_uuid_sem_padrao(conexao: Connection) -> None:
     linhas = conexao.execute(CONSULTA_COLUNAS).all()
     uuids = {(r[0], r[1]) for r in linhas if r[2] == "uuid"}
-    assert len(uuids) == 32
+    assert len(uuids) == 38
     assert uuids == COLUNAS_UUID
     assert all(r[4] is None for r in linhas if r[2] == "uuid")
     chaves = conexao.execute(
@@ -489,7 +533,7 @@ def test_identificadores_uuid_sem_padrao(conexao: Connection) -> None:
 
 def test_nomes_de_restricoes_e_indices(conexao: Connection) -> None:
     nomes_banco = [r[0] for r in conexao.execute(CONSULTA_NOMES).all()]
-    assert len(nomes_banco) == len(set(nomes_banco)) == 93
+    assert len(nomes_banco) == len(set(nomes_banco)) == 104
     assert set(nomes_banco) == NOMES_ESPERADOS
     nomes_metadata = {
         str(c.name)
@@ -497,13 +541,13 @@ def test_nomes_de_restricoes_e_indices(conexao: Connection) -> None:
         for c in t.constraints
     } | {str(i.name) for t in Base.metadata.tables.values() for i in t.indexes}
     assert nomes_metadata == NOMES_ESPERADOS
-    assert len(NOMES_ESPERADOS) == 93
+    assert len(NOMES_ESPERADOS) == 104
     assert max(len(nome) for nome in nomes_banco) <= 63
     indices = {
         (r[0], r[1], tuple(r[2]))
         for r in conexao.execute(CONSULTA_INDICES).all()
     }
-    assert len(indices) == 8
+    assert len(indices) == 9
     assert indices == INDICES_ESPERADOS
 
 
@@ -514,5 +558,5 @@ def test_fks_restrict(conexao: Connection) -> None:
             "WHERE contype = 'f' AND connamespace = 'public'::regnamespace"
         )
     ).all()
-    assert len(linhas) == 19
+    assert len(linhas) == 24
     assert {r[1] for r in linhas} == {"r"}

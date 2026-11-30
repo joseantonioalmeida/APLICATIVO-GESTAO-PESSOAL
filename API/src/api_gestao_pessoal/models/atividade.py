@@ -28,6 +28,7 @@ class Atividade(CriadoAtualizadoMixin, Base):
 
     __tablename__ = "atividade"
     __table_args__ = (
+        UniqueConstraint("id", "usuario_id"),
         UniqueConstraint("serie_id", "numero_ocorrencia"),
         CheckConstraint(
             "char_length(nome) BETWEEN 3 AND 100", name="nome_tamanho"

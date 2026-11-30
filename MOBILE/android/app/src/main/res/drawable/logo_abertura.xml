@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logotipo MinhaVida em vetor (quadrado 60, raio 18, três barras). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="60"
+    android:viewportHeight="60">
+    <path
+        android:fillColor="#FF8DB4FF"
+        android:pathData="M18,0 L42,0 A18,18 0 0 1 60,18 L60,42 A18,18 0 0 1 42,60 L18,60 A18,18 0 0 1 0,42 L0,18 A18,18 0 0 1 18,0 Z"/>
+    <path
+        android:strokeColor="#FF0A0E17"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M21,25 L21,35 M30,21 L30,39 M39,23.5 L39,36.5"/>
+</vector>

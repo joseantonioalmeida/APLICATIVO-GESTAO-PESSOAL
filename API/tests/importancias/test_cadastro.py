@@ -49,7 +49,13 @@ async def test_cadastro_simples_8_6_3(
     assert i["dias_ate_vencimento"] == 0
     assert i["grupo"] == "HOJE"
     assert i["recorrente"] is False
-    assert i["lembrete"] is None
+    # Lembrete automático no horário do compromisso; 08:00 já passou.
+    assert i["lembrete"] == {
+        "antecedencia_dias": 0,
+        "horario": "08:00",
+        "situacao": "CANCELADO",
+        "agendado_para": "2026-10-13T11:00:00Z",
+    }
     assert i["categoria"]["nome"] == "Contas"
     assert i["categoria_financeira_sugerida"]["nome"] == "Contas"
     assert i["momento_conclusao"] is None
@@ -115,16 +121,6 @@ async def test_validacoes(
             "data_compromisso",
             "DATA_INVALIDA",
         ),
-        "antecedencia": (
-            {"lembrete": {"antecedencia_dias": 2, "horario": "09:00"}},
-            "lembrete.antecedencia_dias",
-            "VALOR_NAO_PERMITIDO",
-        ),
-        "lembrete_sem_horario": (
-            {"lembrete": {"antecedencia_dias": 1}},
-            "lembrete.horario",
-            "OBRIGATORIO",
-        ),
         "ate_data_sem_data": (
             {"repeticao": {"periodicidade": "MENSAL", "termino": "ATE_DATA"}},
             "repeticao",
@@ -175,57 +171,48 @@ async def test_data_passada_aparece_como_atrasada(
     assert i["grupo"] == "ATRASADAS"
 
 
-async def test_lembrete_8_6_5_e_passado(
+async def test_lembrete_automatico_no_dia(
     cliente: httpx.AsyncClient, usuario: UsuarioTeste, banco_migrado: str
 ) -> None:
-    # 25/10, 3 dias antes às 09:00 em São Paulo = 22/10 12:00Z.
-    i = await criar(
+    """Sem horário: 09:00 do dia; com horário: o do compromisso (8.5.6)."""
+    sem_horario = await criar(cliente, usuario, data_compromisso="2026-10-25")
+    assert sem_horario["lembrete"] == {
+        "antecedencia_dias": 0,
+        "horario": "09:00",
+        "situacao": "PENDENTE",
+        "agendado_para": "2026-10-25T12:00:00Z",
+    }
+    linhas = lembretes_no_banco(banco_migrado, sem_horario["id"])
+    assert [(s, v) for s, v, *_ in linhas] == [("PENDENTE", 1)]
+    # Um cliente antigo que ainda envia "lembrete" é ignorado.
+    com_horario = await criar(
         cliente,
         usuario,
         data_compromisso="2026-10-25",
-        lembrete={"antecedencia_dias": 3, "horario": "09:00"},
+        horario="18:30",
+        lembrete={"antecedencia_dias": 3, "horario": "07:00"},
     )
-    assert i["lembrete"]["situacao"] == "PENDENTE"
-    assert i["lembrete"]["agendado_para"].startswith("2026-10-22T12:00:00")
-    assert i["lembrete"]["horario"] == "09:00"
-    linhas = lembretes_no_banco(banco_migrado, i["id"])
-    assert [(s, v) for s, v, *_ in linhas] == [("PENDENTE", 1)]
-    # Lembrete que cairia no passado: orienta ajustar ou desativar.
-    cat = await categoria(cliente, usuario)
-    r = await post(
-        cliente,
-        usuario,
-        {
-            "nome": "Em cima da hora",
-            "categoria_id": cat,
-            "data_compromisso": "2026-10-13",
-            "lembrete": {"antecedencia_dias": 0, "horario": "08:00"},
-        },
+    assert com_horario["lembrete"]["antecedencia_dias"] == 0
+    assert com_horario["lembrete"]["horario"] == "18:30"
+    assert com_horario["lembrete"]["agendado_para"].startswith(
+        "2026-10-25T21:30:00"
     )
-    assert r.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
-    assert campo_de_erro(r.json())["lembrete"] == "LEMBRETE_NO_PASSADO"
-    ok = await post(
-        cliente,
-        usuario,
-        {
-            "nome": "Ainda dá tempo",
-            "categoria_id": cat,
-            "data_compromisso": "2026-10-13",
-            "lembrete": {"antecedencia_dias": 0, "horario": "10:00"},
-        },
+
+
+async def test_sem_lembrete_retroativo(
+    cliente: httpx.AsyncClient, usuario: UsuarioTeste
+) -> None:
+    """Hoje é 13/10 09:00: compromissos já passados salvam sem aviso."""
+    em_cima = await criar(
+        cliente, usuario, data_compromisso="2026-10-13", horario="08:00"
     )
-    assert ok.status_code == HTTPStatus.CREATED
-    # Compromisso atrasado sem lembrete pode ser salvo.
-    atrasado = await post(
-        cliente,
-        usuario,
-        {
-            "nome": "Já atrasado",
-            "categoria_id": cat,
-            "data_compromisso": "2026-10-01",
-        },
+    assert em_cima["lembrete"]["situacao"] == "CANCELADO"
+    ainda_da = await criar(
+        cliente, usuario, data_compromisso="2026-10-13", horario="10:00"
     )
-    assert atrasado.status_code == HTTPStatus.CREATED
+    assert ainda_da["lembrete"]["situacao"] == "PENDENTE"
+    atrasado = await criar(cliente, usuario, data_compromisso="2026-10-01")
+    assert atrasado["lembrete"]["situacao"] == "CANCELADO"
 
 
 async def test_idempotencia_e_autenticacao(

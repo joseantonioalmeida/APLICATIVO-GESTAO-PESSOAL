@@ -67,6 +67,15 @@ class SituacaoRequisicao(enum.StrEnum):
     CONCLUIDA = "CONCLUIDA"
 
 
+class EtapaAssistente(enum.StrEnum):
+    """Etapa da conversa com a assistente de voz."""
+
+    COLETANDO = "COLETANDO"
+    REVISAO = "REVISAO"
+    CONCLUIDA = "CONCLUIDA"
+    CANCELADA = "CANCELADA"
+
+
 def _valores(classe: type[enum.Enum]) -> list[str]:
     """Valores persistidos: iguais aos nomes dos membros."""
     return [str(membro.value) for membro in classe]

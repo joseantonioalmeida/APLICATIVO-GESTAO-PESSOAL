@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../atualizacao/atualizacao.dart';
 import '../models/modelos.dart';
 import 'cliente_api.dart';
 import 'repositorio.dart';
@@ -576,12 +577,7 @@ class RepositorioApi implements Repositorio {
     'descricao': _textoOuNulo(f.descricao),
     'possui_despesa': f.temDespesa,
     'valor_previsto': f.temDespesa ? _dinheiro(f.valorPrevisto) : null,
-    'lembrete': f.lembrete == null
-        ? null
-        : {
-            'antecedencia_dias': f.lembrete!.diasAntes,
-            'horario': _hora(f.lembrete!.horario),
-          },
+    // O lembrete é automático no servidor (no dia do compromisso).
   };
 
   static String _filtroApi(FiltroImportancia f) => switch (f) {
@@ -961,20 +957,66 @@ class RepositorioApi implements Repositorio {
   }
 
   // ======================================================== Notificações
+  static TipoAviso _tipoAviso(Object? v) =>
+      v == 'ATIVIDADE' ? TipoAviso.atividade : TipoAviso.importancia;
+
+  Notificacao _notificacao(Map<String, dynamic> j) {
+    final tipo = _tipoAviso(j['tipo']);
+    final origem = _mapa(
+      tipo == TipoAviso.atividade ? j['atividade'] : j['importancia'],
+    );
+    final data = origem['data'] as String?;
+    return Notificacao(
+      id: j['id'] as String,
+      tipo: tipo,
+      referenciaId: origem['id'] as String,
+      titulo: j['titulo'] as String,
+      mensagem: j['mensagem'] as String,
+      geradaEm: _instante(j['criada_em'] as String),
+      lida: j['lida'] as bool,
+      data: data == null ? null : _lerData(data),
+      disponivel: origem['disponivel'] as bool? ?? true,
+    );
+  }
+
   @override
   Future<List<Notificacao>> listarNotificacoes() async {
     final itens = await _todos('/api/v1/notificacoes', {});
+    return [for (final j in itens) _notificacao(_mapa(j))];
+  }
+
+  @override
+  Future<List<AvisoAgendado>> agendaAvisos() async {
+    final corpo = _mapa(await cliente.get('/api/v1/notificacoes/agenda'));
     return [
-      for (final j in itens)
-        Notificacao(
-          id: _mapa(j)['id'] as String,
-          importanciaId: _mapa(_mapa(j)['importancia'])['id'] as String,
-          titulo: _mapa(j)['titulo'] as String,
-          mensagem: _mapa(j)['mensagem'] as String,
-          geradaEm: _instante(_mapa(j)['criada_em'] as String),
-          lida: _mapa(j)['lida'] as bool,
-        ),
+      for (final item in corpo['itens'] as List)
+        () {
+          final j = _mapa(item);
+          return AvisoAgendado(
+            chave: j['chave'] as String,
+            tipo: _tipoAviso(j['tipo']),
+            referenciaId: j['referencia_id'] as String,
+            data: _lerData(j['data'] as String),
+            titulo: j['titulo'] as String,
+            mensagem: j['mensagem'] as String,
+            quando: DateTime.parse(j['quando'] as String).toUtc(),
+          );
+        }(),
     ];
+  }
+
+  @override
+  Future<VersaoApp?> versaoMaisRecente() async {
+    // Pública: funciona também na tela de entrada. 204 = nada publicado.
+    final corpo = await cliente.get('/api/v1/app/versao', autenticado: false);
+    if (corpo == null) return null;
+    final j = _mapa(corpo);
+    return VersaoApp(
+      codigo: j['versao_codigo'] as int,
+      nome: j['versao_nome'] as String,
+      apkUrl: j['apk_url'] as String,
+      novidades: j['novidades'] as String?,
+    );
   }
 
   @override
@@ -985,6 +1027,65 @@ class RepositorioApi implements Repositorio {
   @override
   Future<void> marcarNotificacaoLida(String id) async {
     await cliente.post('/api/v1/notificacoes/$id/leitura', const {});
+  }
+
+  // ================================================== Assistente de voz
+  static const _urlAssistente = '/api/v1/assistente/sessoes';
+  static const _conversaDesatualizada = 'SESSAO_ASSISTENTE_DESATUALIZADA';
+
+  SessaoAssistente _sessaoAssistente(Map<String, dynamic> m) {
+    final rascunho = m['rascunho'];
+    final data = rascunho is Map ? rascunho['data'] as String? : null;
+    final tipo = rascunho is Map ? rascunho['tipo'] as String? : null;
+    return SessaoAssistente(
+      id: m['id'] as String,
+      etapa: EtapaAssistente.values.byName(
+        (m['etapa'] as String).toLowerCase(),
+      ),
+      versao: m['versao'] as int,
+      mensagem: m['mensagem'] as String,
+      tipo: tipo == null
+          ? null
+          : TipoCadastroVoz.values.byName(tipo.toLowerCase()),
+      registroId: m['registro_id'] as String?,
+      atividadeId: m['atividade_id'] as String?,
+      data: data == null ? null : _lerData(data),
+    );
+  }
+
+  @override
+  Future<SessaoAssistente> iniciarAssistente() async =>
+      _sessaoAssistente(_mapa(await cliente.post(_urlAssistente, const {})));
+
+  @override
+  Future<SessaoAssistente> responderAssistente(
+    SessaoAssistente sessao,
+    String texto,
+  ) async {
+    try {
+      final r = _sessaoAssistente(
+        _mapa(
+          await cliente.post('$_urlAssistente/${sessao.id}/respostas', {
+            'texto': texto,
+            'versao': sessao.versao,
+          }),
+        ),
+      );
+      if (r.etapa == EtapaAssistente.concluida) _mudou();
+      return r;
+    } on ErroApp catch (e) {
+      // O turno já tinha mudado: segue a partir da pergunta atual.
+      final atual = e.detalhes?['sessao'];
+      if (e.codigo == _conversaDesatualizada && atual is Map) {
+        return _sessaoAssistente(Map<String, dynamic>.from(atual));
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> cancelarAssistente(String id) async {
+    await cliente.delete('$_urlAssistente/$id');
   }
 }
 

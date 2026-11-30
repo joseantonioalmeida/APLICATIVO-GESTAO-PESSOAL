@@ -6,10 +6,12 @@ from enum import StrEnum
 from http import HTTPStatus
 from typing import Any
 
+import psycopg
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api_gestao_pessoal.schemas.erro import CampoErro, RespostaErro
@@ -20,6 +22,10 @@ CABECALHO_ID_REQUISICAO = "X-Request-ID"
 ORIGENS_DE_CAMPO = frozenset({"body", "query", "path", "header", "cookie"})
 SQLSTATES_CONFLITO = frozenset({"40001", "40P01", "55P03"})
 SQLSTATE_TEMPO_ESGOTADO = "57014"
+# Banco fora do ar: falha de conexão (classe 08) ou servidor desligando.
+PREFIXO_SQLSTATE_CONEXAO = "08"
+SQLSTATES_BANCO_DESLIGANDO = frozenset({"57P01", "57P02", "57P03"})
+RETRY_AFTER_INDISPONIVEL = "5"
 
 
 class CodigoErro(StrEnum):
@@ -62,6 +68,10 @@ class CodigoErro(StrEnum):
     DESPESA_JA_VINCULADA = "DESPESA_JA_VINCULADA"
     IMPORTANCIA_SEM_DESPESA = "IMPORTANCIA_SEM_DESPESA"
     CONFIRMACAO_VINCULO_NECESSARIA = "CONFIRMACAO_VINCULO_NECESSARIA"
+    ASSISTENTE_INDISPONIVEL = "ASSISTENTE_INDISPONIVEL"
+    ASSISTENTE_LIMITE_USO = "ASSISTENTE_LIMITE_USO"
+    SESSAO_ASSISTENTE_ENCERRADA = "SESSAO_ASSISTENTE_ENCERRADA"
+    SESSAO_ASSISTENTE_DESATUALIZADA = "SESSAO_ASSISTENTE_DESATUALIZADA"
 
 
 CATALOGO_ERROS: dict[CodigoErro, tuple[HTTPStatus, str]] = {
@@ -217,6 +227,23 @@ CATALOGO_ERROS: dict[CodigoErro, tuple[HTTPStatus, str]] = {
             "voltará a ficar pendente."
         ),
     ),
+    CodigoErro.ASSISTENTE_INDISPONIVEL: (
+        HTTPStatus.SERVICE_UNAVAILABLE,
+        "A assistente não está disponível agora. Use o formulário.",
+    ),
+    CodigoErro.ASSISTENTE_LIMITE_USO: (
+        HTTPStatus.TOO_MANY_REQUESTS,
+        "A assistente atingiu o limite de uso. Tente de novo em instantes "
+        "ou use o formulário.",
+    ),
+    CodigoErro.SESSAO_ASSISTENTE_ENCERRADA: (
+        HTTPStatus.GONE,
+        "Esta conversa expirou. Comece uma nova.",
+    ),
+    CodigoErro.SESSAO_ASSISTENTE_DESATUALIZADA: (
+        HTTPStatus.CONFLICT,
+        "A conversa mudou. Responda à pergunta atual.",
+    ),
 }
 
 
@@ -358,7 +385,8 @@ def _descrever_erro_banco(exc: DBAPIError) -> str:
     return " ".join(f"{nome}={valor or '-'}" for nome, valor in campos.items())
 
 
-def _dados_de_banco(exc: DBAPIError) -> DadosErro:
+def dados_de_banco(exc: DBAPIError) -> DadosErro:
+    """Resposta HTTP para um erro do banco (conflito, tempo, queda…)."""
     sqlstate = getattr(getattr(exc, "orig", None), "sqlstate", None)
     if sqlstate in SQLSTATES_CONFLITO:
         return dados_do_catalogo(
@@ -367,7 +395,28 @@ def _dados_de_banco(exc: DBAPIError) -> DadosErro:
         )
     if sqlstate == SQLSTATE_TEMPO_ESGOTADO:
         return dados_do_catalogo(CodigoErro.TEMPO_ESGOTADO)
+    if _banco_inalcancavel(exc, sqlstate):
+        return dados_do_catalogo(
+            CodigoErro.SERVICO_INDISPONIVEL,
+            cabecalhos={"Retry-After": RETRY_AFTER_INDISPONIVEL},
+        )
     return dados_do_catalogo(CodigoErro.ERRO_INTERNO)
+
+
+def _banco_inalcancavel(exc: DBAPIError, sqlstate: str | None) -> bool:
+    """Falha de infraestrutura (banco fora do ar), não erro do programa.
+
+    Sem SQLSTATE e com `OperationalError` do driver, a conexão nem chegou a
+    existir (recusada, tempo de conexão esgotado).
+    """
+    if exc.connection_invalidated:
+        return True
+    if sqlstate is None:
+        return isinstance(getattr(exc, "orig", None), psycopg.OperationalError)
+    return (
+        sqlstate.startswith(PREFIXO_SQLSTATE_CONEXAO)
+        or sqlstate in SQLSTATES_BANCO_DESLIGANDO
+    )
 
 
 def registrar_tratadores_erro(app: FastAPI) -> None:
@@ -432,7 +481,7 @@ def registrar_tratadores_erro(app: FastAPI) -> None:
 
     @app.exception_handler(DBAPIError)
     async def tratar_banco(request: Request, exc: DBAPIError) -> JSONResponse:
-        dados = _dados_de_banco(exc)
+        dados = dados_de_banco(exc)
         extra = {"id_requisicao": _id_requisicao(request) or "-"}
         if dados.status == HTTPStatus.INTERNAL_SERVER_ERROR:
             # Sem exc_info: o traceback encadeado traria o DETAIL do driver.
@@ -447,6 +496,23 @@ def registrar_tratadores_erro(app: FastAPI) -> None:
                 "erro de banco de dados: %s", dados.codigo, extra=extra
             )
         return responder_erro(request, dados)
+
+    @app.exception_handler(PoolTimeoutError)
+    async def tratar_pool_esgotado(
+        request: Request, exc: PoolTimeoutError
+    ) -> JSONResponse:
+        # Todas as conexões ocupadas por mais que DB_POOL_TIMEOUT_S.
+        logger.warning(
+            "pool de conexões esgotado",
+            extra={"id_requisicao": _id_requisicao(request) or "-"},
+        )
+        return responder_erro(
+            request,
+            dados_do_catalogo(
+                CodigoErro.SERVICO_INDISPONIVEL,
+                cabecalhos={"Retry-After": RETRY_AFTER_INDISPONIVEL},
+            ),
+        )
 
     @app.exception_handler(Exception)
     async def tratar_inesperado(

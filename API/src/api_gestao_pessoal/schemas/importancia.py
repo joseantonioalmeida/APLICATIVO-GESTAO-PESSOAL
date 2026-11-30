@@ -4,7 +4,7 @@ import enum
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated, Literal, Self
+from typing import Annotated, Self
 
 from pydantic import (
     BaseModel,
@@ -115,13 +115,6 @@ NomeImportancia = Annotated[str, BeforeValidator(_nome)]
 ValorPrevisto = Annotated[Decimal | None, BeforeValidator(_valor_previsto)]
 
 
-class LembreteEntrada(BaseModel):
-    """Lembrete no app: antecedência e horário (obrigatório, 8.3.4)."""
-
-    antecedencia_dias: Literal[0, 1, 3, 7]
-    horario: Horario
-
-
 class RepeticaoImportanciaEntrada(BaseModel):
     """Regra de repetição de importâncias."""
 
@@ -145,7 +138,11 @@ class RepeticaoImportanciaEntrada(BaseModel):
 
 
 class ImportanciaCriacao(BaseModel):
-    """Corpo do cadastro de importância (tela 8)."""
+    """Corpo do cadastro de importância (tela 8).
+
+    O lembrete é automático (no dia do compromisso); um campo `lembrete`
+    enviado por clientes antigos é ignorado.
+    """
 
     nome: NomeImportancia = Field(default=None, validate_default=True)
     categoria_id: CategoriaId = Field(default=None, validate_default=True)
@@ -157,7 +154,6 @@ class ImportanciaCriacao(BaseModel):
     repeticao: RepeticaoImportanciaEntrada = Field(
         default_factory=RepeticaoImportanciaEntrada
     )
-    lembrete: LembreteEntrada | None = None
 
 
 class ImportanciaEdicao(BaseModel):
@@ -177,7 +173,6 @@ class ImportanciaEdicao(BaseModel):
     repeticao: Annotated[
         RepeticaoImportanciaEntrada | None, BeforeValidator(_nao_nulo)
     ] = None
-    lembrete: LembreteEntrada | None = None
     alcance: Annotated[AlcanceSerie, BeforeValidator(_nao_nulo)] = (
         AlcanceSerie.SOMENTE_ESTA
     )
@@ -224,7 +219,7 @@ class ImportanciaItem(BaseModel):
 
 
 class LembreteResposta(BaseModel):
-    """Lembrete da importância e sua situação."""
+    """Lembrete automático da importância e sua situação."""
 
     antecedencia_dias: int
     horario: HorarioSaida

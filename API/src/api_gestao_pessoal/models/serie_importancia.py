@@ -11,7 +11,6 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     Numeric,
-    SmallInteger,
     String,
     Time,
     UniqueConstraint,
@@ -50,16 +49,6 @@ class SerieImportancia(CriadoAtualizadoMixin, Base):
             "valor_previsto_padrao IS NOT NULL AND "
             "valor_previsto_padrao > 0)",
             name="valor_previsto",
-        ),
-        CheckConstraint(
-            "(lembrete_antecedencia_dias IS NULL) = "
-            "(lembrete_horario IS NULL)",
-            name="lembrete_par",
-        ),
-        CheckConstraint(
-            "lembrete_antecedencia_dias IS NULL OR "
-            "lembrete_antecedencia_dias IN (0, 1, 3, 7)",
-            name="lembrete_antecedencia",
         ),
     )
 
@@ -100,10 +89,4 @@ class SerieImportancia(CriadoAtualizadoMixin, Base):
     )
     valor_previsto_padrao: Mapped[Decimal | None] = mapped_column(
         Numeric(12, 2, asdecimal=True), nullable=True
-    )
-    lembrete_antecedencia_dias: Mapped[int | None] = mapped_column(
-        SmallInteger(), nullable=True
-    )
-    lembrete_horario: Mapped[time | None] = mapped_column(
-        Time(timezone=False), nullable=True
     )

@@ -518,22 +518,6 @@ def test_antecedencias(conexao: Connection) -> None:
         SQLSTATE_CHECK,
         lambda: inserir_lembrete(conexao, a, importancia, antecedencia_dias=2),
     )
-    invalidas = (
-        (5, time(9, 0)),
-        (3, None),
-        (None, time(9, 0)),
-    )
-    for dias, horario in invalidas:
-        esperar_violacao(
-            conexao,
-            SQLSTATE_CHECK,
-            lambda dias=dias, horario=horario: inserir_serie_importancia(
-                conexao,
-                a,
-                lembrete_antecedencia_dias=dias,
-                lembrete_horario=horario,
-            ),
-        )
     for dias in (0, 1, 3, 7):
         inserir_lembrete(
             conexao,
@@ -541,15 +525,6 @@ def test_antecedencias(conexao: Connection) -> None:
             inserir_importancia(conexao, a),
             antecedencia_dias=dias,
         )
-    inserir_serie_importancia(
-        conexao, a, lembrete_antecedencia_dias=None, lembrete_horario=None
-    )
-    inserir_serie_importancia(
-        conexao,
-        a,
-        lembrete_antecedencia_dias=7,
-        lembrete_horario=time(9, 0),
-    )
 
 
 def test_situacao_e_envio_do_lembrete(conexao: Connection) -> None:
@@ -759,3 +734,42 @@ def test_nomes_dec_mv_08(conexao: Connection) -> None:
     inserir_movimentacao(conexao, a, nome="abc")
     inserir_serie_atividade(conexao, a, nome_padrao="abc")
     inserir_serie_importancia(conexao, a, nome_padrao="abc")
+
+
+def test_notificacao_tem_exatamente_uma_origem(conexao: Connection) -> None:
+    a = inserir_usuario(conexao)
+    b = inserir_usuario(conexao)
+    lembrete = inserir_lembrete(conexao, a, inserir_importancia(conexao, a))
+    atividade = inserir_atividade(conexao, a)
+    da_atividade = {
+        "versao_agendamento": None,
+        "atividade_id": atividade,
+        "atividade_inicio": MOMENTO,
+    }
+    invalidas = (
+        # Sem origem; com as duas; atividade sem o instante de início.
+        (None, {"versao_agendamento": None}),
+        (lembrete, {"atividade_id": atividade, "atividade_inicio": MOMENTO}),
+        (None, da_atividade | {"atividade_inicio": None}),
+    )
+    for origem, campos in invalidas:
+        esperar_violacao(
+            conexao,
+            SQLSTATE_CHECK,
+            lambda origem=origem, campos=campos: inserir_notificacao(
+                conexao, a, origem, **campos
+            ),
+        )
+    # A atividade precisa ser do mesmo usuário (FK composta).
+    esperar_violacao(
+        conexao,
+        SQLSTATE_FK,
+        lambda: inserir_notificacao(conexao, b, None, **da_atividade),
+    )
+    inserir_notificacao(conexao, a, None, **da_atividade)
+    # Um aviso por início de atividade.
+    esperar_violacao(
+        conexao,
+        SQLSTATE_UNICO,
+        lambda: inserir_notificacao(conexao, a, None, **da_atividade),
+    )

@@ -243,12 +243,12 @@ void main() {
         temDespesa: true,
         valorPrevisto: 9990,
         descricao: 'Vivo Fibra',
-        lembrete: const Lembrete(diasAntes: 1, horario: 9 * 60),
       ),
     );
     expect(imp.valorPrevisto, 9990);
-    expect(imp.lembrete?.diasAntes, 1);
-    expect(imp.lembrete?.horario, 540);
+    // Lembrete automático: no dia, no horário do compromisso.
+    expect(imp.lembrete?.diasAntes, 0);
+    expect(imp.lembrete?.horario, 14 * 60 + 30);
 
     final antes = await repo.resumoMes(hoje.year, hoje.month);
     final prox = await repo.proximasImportancias();
@@ -567,7 +567,6 @@ void main() {
         data: dia(6),
         temDespesa: true,
         valorPrevisto: 9990,
-        lembrete: const Lembrete(diasAntes: 3, horario: 9 * 60),
       ),
     );
     await repo.criarMovimentacao(
@@ -588,7 +587,6 @@ void main() {
           data: i.data,
           temDespesa: despesa ?? i.temDespesa,
           valorPrevisto: i.valorPrevisto,
-          lembrete: i.lembrete,
         );
     final paga = await repo.obterImportancia(imp.id);
     await repo.editarImportancia(
@@ -679,6 +677,26 @@ void main() {
   test('notificações: lista vazia e contador', () async {
     expect(await repo.listarNotificacoes(), isEmpty);
     expect(await repo.totalNaoLidas(), 0);
+  });
+
+  test('agenda de avisos: importância futura entra com o lembrete', () async {
+    final imp = await repo.criarImportancia(
+      ImportanciaForm(
+        nome: 'Conta da agenda',
+        categoria: 'Contas',
+        data: dia(2),
+        horario: 10 * 60,
+      ),
+    );
+    final aviso = (await repo.agendaAvisos()).singleWhere(
+      (a) => a.referenciaId == imp.id,
+    );
+    expect(aviso.tipo, TipoAviso.importancia);
+    expect(aviso.titulo, 'Lembrete: Conta da agenda');
+    expect(aviso.data, dia(2));
+    expect(aviso.quando.isUtc, isTrue);
+    expect(aviso.quando.isAfter(DateTime.now().toUtc()), isTrue);
+    expect(aviso.chave, startsWith('importancia:'));
   });
 
   test('sessão expirada: token inválido aciona o aviso de saída', () async {

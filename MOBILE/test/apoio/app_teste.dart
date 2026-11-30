@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:minhavida/app.dart';
+import 'package:minhavida/avisos/avisos_aparelho.dart';
 import 'package:minhavida/data/repositorio_memoria.dart';
 import 'package:minhavida/state/app_scope.dart';
 
@@ -53,7 +54,11 @@ Future<RepositorioMemoria> abrirApp(
   );
   if (logado) await repo.entrar('julio@email.com', 'Senha@123');
   await tester.pumpWidget(
-    MinhaVidaApp(repositorio: repo, relogio: relogioFixo),
+    MinhaVidaApp(
+      repositorio: repo,
+      relogio: relogioFixo,
+      avisosAparelho: AvisosIndisponiveis(),
+    ),
   );
   await assentar(tester);
   return repo;

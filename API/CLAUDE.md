@@ -169,7 +169,7 @@ Este arquivo contém as regras absolutas de arquitetura, negócio e fluxo de tra
 
 			Se houver importâncias atrasadas, apresentar um aviso separado, como “Você tem X importâncias atrasadas”, com acesso ao filtro Atrasados. Esse aviso deverá incluir 			também atrasos de meses anteriores. Uma lista vazia de próximas importâncias não deverá esconder os atrasos.
 
-		4.1.9 - NOTIFICAÇÕES: o sino do protótipo deverá abrir a lista de lembretes gerados para Importâncias, conforme a tela 8. Mostrar indicador somente quando houver 				notificações não lidas. Ao abrir uma notificação, marcá-la como lida e acessar a importância correspondente; ler uma notificação não concluirá o compromisso nem 			registrará pagamento. Se a importância tiver sido excluída, informar que ela não está mais disponível.
+		4.1.9 - NOTIFICAÇÕES: o sino deverá abrir a lista de avisos gerados para Atividades (no horário inicial) e Importâncias (no dia do vencimento), atualizando-se sozinho enquanto o aplicativo estiver aberto. Mostrar indicador somente quando houver notificações não lidas. Ao abrir uma notificação, marcá-la como lida e acessar a atividade ou a importância correspondente; ler uma notificação não concluirá o compromisso nem registrará pagamento. Se o registro tiver sido excluído, informar que ele não está mais disponível. Os mesmos avisos deverão aparecer como notificações do aparelho (barra do Android), inclusive com o aplicativo fechado.
 
 		4.1.10 - NAVEGAÇÃO INFERIOR: Início, Atividades, Financeiro, Importâncias e Perfil, destacando Início e mantendo essa ordem nas demais telas. Se houver um botão “+” 				adicional, ele deverá abrir as opções de cadastro já definidas, sem substituir o acesso ao Financeiro.
 
@@ -498,7 +498,7 @@ Este arquivo contém as regras absolutas de arquitetura, negócio e fluxo de tra
 
 		8.3.3 - REPETIR: Não repetir, Diariamente, Semanalmente, Mensalmente ou Anualmente. O valor inicial será Não repetir. Quando houver repetição, oferecer Sem data final ou 			Até uma data; nesta última opção, exigir a data final.
 
-		8.3.4 - LEMBRAR-ME: desativado inicialmente. Ao ativar, permitir escolher No dia, 1 dia antes, 3 dias antes ou 7 dias antes, além do horário do lembrete. O horário será 			obrigatório nessa condição, inicialmente 09:00, e poderá ser alterado. Ele será independente do horário opcional do compromisso.
+		8.3.4 - LEMBRETE AUTOMÁTICO: não haverá opção “Lembrar-me”. Toda importância gerará um aviso no dia do compromisso, no horário dele ou, sem horário, às 09:00. O formulário apenas informará quando o usuário será avisado.
 
 	8.4 - TERÁ OBRIGATORIAMENTE:
 
@@ -518,9 +518,9 @@ Este arquivo contém as regras absolutas de arquitetura, negócio e fluxo de tra
 
 		8.5.4 - Aplicar às repetições as regras de 6.4.7 e 6.4.8, mantendo situação, pagamento e lembrete próprios de cada ocorrência. Na repetição anual em 29 de fevereiro, usar 			28 de fevereiro nos anos não bissextos e retornar ao dia 29 nos anos bissextos. Concluir ou pagar uma ocorrência não antecipará nem quitará as seguintes.
 
-		8.5.5 - O lembrete deverá ter uma data e um horário futuros no momento do cadastro. Caso o momento calculado já tenha passado, orientar a ajustar ou desativar o lembrete. 			Isso permitirá salvar um compromisso atrasado sem tentar enviar uma notificação retroativa.
+		8.5.5 - Se o momento do aviso automático já tiver passado no cadastro ou na edição, salvar normalmente sem enviar uma notificação retroativa. O mesmo vale para atividades cadastradas depois do seu horário inicial.
 
-		8.5.6 - Um lembrete deverá gerar uma notificação no aplicativo. Se houver suporte a notificações do dispositivo, solicitar a permissão ao ativar o recurso. A recusa não 			impedirá o cadastro: informar que o lembrete ficará disponível apenas no aplicativo. Alterar data ou repetição deverá reagendar os lembretes afetados; concluir ou 			excluir uma ocorrência deverá cancelar seus lembretes ainda não enviados.
+		8.5.6 - O aviso deverá gerar uma notificação no aplicativo (sino) e, havendo suporte, uma notificação no dispositivo. Solicitar a permissão do dispositivo ao entrar no aplicativo. A recusa não impedirá o uso: informar que os lembretes ficarão disponíveis apenas no aplicativo. Alterar data, horário ou repetição deverá reagendar os avisos afetados; concluir ou excluir uma ocorrência deverá cancelar seus avisos ainda não enviados.
 
 		8.5.7 - Após salvar, exibir “Importância cadastrada com sucesso” e abrir a tela de Importâncias no filtro Todos, sem busca ativa e com o item cadastrado em destaque. 				Atualizar também os dados correspondentes da tela Inicial.
 
@@ -536,7 +536,7 @@ Este arquivo contém as regras absolutas de arquitetura, negócio e fluxo de tra
 
 		8.6.4 - Uma repetição mensal iniciada em 31 de janeiro deverá ocorrer no último dia de fevereiro e novamente em 31 de março, respeitando a data final, quando definida.
 
-		8.6.5 - Se a importância estiver marcada para 15/10 e o lembrete for de 3 dias antes às 09:00, programá-lo para 12/10 às 09:00 no fuso do aplicativo, desde que esse 				momento ainda seja futuro.
+		8.6.5 - Se a importância estiver marcada para 15/10 sem horário, programar o aviso para 15/10 às 09:00 no fuso do aplicativo; se tiver horário 14:30, para 15/10 às 14:30. Uma atividade de 15/10 das 19:00 às 20:00 gerará o aviso em 15/10 às 19:00.
 
 		8.6.6 - Se ocorrer falha ao salvar, manter os dados preenchidos e apresentar “Não foi possível salvar a importância. Tente novamente”. Novas tentativas do mesmo envio não 			deverão duplicar o registro, suas ocorrências ou seus lembretes.
 
@@ -895,14 +895,12 @@ Manter separada das categorias financeiras: a categoria de um compromisso não n
 - numero_final (INT, opcional; última posição gerável, admitindo zero).
 - possui_despesa_padrao (BOOLEAN, obrigatório, padrão falso).
 - valor_previsto_padrao (DECIMAL(12,2), opcional; obrigatório e maior que zero quando houver despesa).
-- lembrete_antecedencia_dias (SMALLINT, opcional; valores: 0, 1, 3 ou 7).
-- lembrete_horario (TIME, opcional).
 - criado_em (DATETIME em UTC, obrigatório).
 - atualizado_em (DATETIME em UTC, obrigatório).
 
 Esta tabela guardará a configuração para gerar compromissos recorrentes. Aplicar as mesmas regras dos números de ocorrência da série de atividades, acrescentando a repetição anual.
 
-Restrições: nome padrão com 3 a 100 caracteres. Se `possui_despesa_padrao` for falso, `valor_previsto_padrao` deverá ser nulo. Se for verdadeiro, exigir valor preenchido e positivo. Os dois campos de lembrete deverão estar ambos nulos, para lembrete desativado, ou ambos preenchidos.
+Restrições: nome padrão com 3 a 100 caracteres. Se `possui_despesa_padrao` for falso, `valor_previsto_padrao` deverá ser nulo. Se for verdadeiro, exigir valor preenchido e positivo. O lembrete das ocorrências é automático e não tem configuração na série.
 
 8 - IMPORTANCIA — `importancia`
 
@@ -1007,14 +1005,16 @@ Concluir ou excluir uma importância cancelará lembretes ainda não enviados. R
 
 - id (chave primária, UUID v7 gerado pela aplicação, obrigatório).
 - usuario_id (chave estrangeira → usuario.id, UUID, obrigatório).
-- lembrete_id (chave estrangeira → lembrete_importancia.id, UUID, obrigatório).
-- versao_agendamento (INT, obrigatório).
+- lembrete_id (chave estrangeira → lembrete_importancia.id, UUID, opcional; origem importância).
+- versao_agendamento (INT, opcional; preenchido junto com lembrete_id).
+- atividade_id (chave estrangeira → atividade.id, UUID, opcional; origem atividade).
+- atividade_inicio (DATETIME em UTC, opcional; início da atividade avisado).
 - titulo (VARCHAR(120), obrigatório).
 - mensagem (VARCHAR(500), obrigatório).
 - criada_em (DATETIME em UTC, obrigatório).
 - lida_em (DATETIME em UTC, opcional).
 
-Criar unicidade para `(lembrete_id, versao_agendamento)`, garantindo no máximo uma notificação interna para cada programação do lembrete. Criar a notificação e marcar a versão do lembrete como enviada na mesma transação.
+Cada notificação terá exatamente uma origem: lembrete (`lembrete_id` e `versao_agendamento`) ou atividade (`atividade_id` e `atividade_inicio`). Criar unicidade para `(atividade_id, atividade_inicio)`, um aviso por início de atividade, e para `(lembrete_id, versao_agendamento)`, garantindo no máximo uma notificação interna para cada programação do lembrete. Criar a notificação e marcar a versão do lembrete como enviada na mesma transação.
 
 `lida_em` nulo representará uma notificação não lida. O título e a mensagem serão o conteúdo daquele envio, preservado mesmo se o nome do compromisso mudar posteriormente. A importância será acessível pelo relacionamento `notificacao → lembrete → importancia`.
 
@@ -1050,6 +1050,7 @@ Um `usuario_id` em cada tabela ajuda nas consultas, mas não impede sozinho um v
 | movimentacao_financeira | importancia_id, usuario_id | importancia.id, importancia.usuario_id |
 | lembrete_importancia | importancia_id, usuario_id | importancia.id, importancia.usuario_id |
 | notificacao | lembrete_id, usuario_id | lembrete_importancia.id, lembrete_importancia.usuario_id |
+| notificacao | atividade_id, usuario_id | atividade.id, atividade.usuario_id |
 
 Adicionar `UNIQUE(id, usuario_id)` nas tabelas de destino que participarem dessas referências. Embora o ID já seja único, o par fornece a chave referenciada pela restrição composta. No SQLAlchemy, usar `ForeignKeyConstraint` para cada par; duas chaves estrangeiras independentes não garantem a correspondência entre os valores.
 

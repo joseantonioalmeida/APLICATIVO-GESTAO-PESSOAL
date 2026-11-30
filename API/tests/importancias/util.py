@@ -1,7 +1,7 @@
 """Auxiliares dos testes de importâncias."""
 
 from http import HTTPStatus
-from typing import Any
+from typing import Any, LiteralString
 
 import httpx
 import psycopg
@@ -91,6 +91,12 @@ def lembretes_no_banco(banco: str, importancia_id: str) -> list[tuple]:
             (importancia_id,),
         )
         return [tuple(linha) for linha in linhas]
+
+
+def executar_no_banco(banco: str, sql: LiteralString, *params: Any) -> None:
+    """Altera o banco diretamente (simula dados anteriores à migração)."""
+    with psycopg.connect(url_libpq(banco)) as conexao:
+        conexao.execute(sql, params)
 
 
 def campo_de_erro(corpo: dict[str, Any]) -> dict[str, str]:

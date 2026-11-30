@@ -1,4 +1,4 @@
-"""Modelos ORM da API MinhaVida (13 tabelas da F2)."""
+"""Modelos ORM da API MinhaVida (13 tabelas da F2 e a sessão da assistente)."""
 
 from api_gestao_pessoal.models.atividade import Atividade
 from api_gestao_pessoal.models.base import Base, CriadoAtualizadoMixin
@@ -8,6 +8,7 @@ from api_gestao_pessoal.models.categoria_importancia import (
     CategoriaImportancia,
 )
 from api_gestao_pessoal.models.enums import (
+    EtapaAssistente,
     FormaMovimentacao,
     PeriodicidadeAtividade,
     PeriodicidadeImportancia,
@@ -28,6 +29,7 @@ from api_gestao_pessoal.models.requisicao_idempotente import (
 )
 from api_gestao_pessoal.models.serie_atividade import SerieAtividade
 from api_gestao_pessoal.models.serie_importancia import SerieImportancia
+from api_gestao_pessoal.models.sessao_assistente import SessaoAssistente
 from api_gestao_pessoal.models.usuario import Usuario
 
 __all__ = [
@@ -37,6 +39,7 @@ __all__ = [
     "CategoriaFinanceira",
     "CategoriaImportancia",
     "CriadoAtualizadoMixin",
+    "EtapaAssistente",
     "FormaMovimentacao",
     "Importancia",
     "LembreteImportancia",
@@ -49,6 +52,7 @@ __all__ = [
     "RequisicaoIdempotente",
     "SerieAtividade",
     "SerieImportancia",
+    "SessaoAssistente",
     "SituacaoLembrete",
     "SituacaoRequisicao",
     "TipoMovimentacao",

@@ -10,13 +10,12 @@ from .util import (
     campo_de_erro,
     categoria,
     criar,
+    executar_no_banco,
     lembretes_no_banco,
     listar,
     obter,
     situacao,
 )
-
-LEMBRETE = {"antecedencia_dias": 1, "horario": "09:00"}
 
 
 async def patch(cliente, usuario, id_, corpo) -> httpx.Response:
@@ -33,7 +32,6 @@ async def test_concluir_e_reabrir_sem_despesa_7_4_4(
         usuario,
         nome="Aniversário da mãe",
         data_compromisso="2026-10-26",
-        lembrete=LEMBRETE,
     )
     r = await situacao(cliente, usuario, i["id"], "CONCLUIDA")
     assert r.status_code == HTTPStatus.OK
@@ -73,7 +71,7 @@ async def test_reabrir_nao_reativa_lembrete_vencido(
         cliente,
         usuario,
         data_compromisso="2026-10-14",
-        lembrete={"antecedencia_dias": 0, "horario": "08:00"},
+        horario="08:00",
     )
     await situacao(cliente, usuario, i["id"], "CONCLUIDA")
     relogio.avancar(
@@ -217,93 +215,85 @@ async def test_validacoes_na_edicao(
     assert campo_de_erro(ruim.json())["categoria_id"] == "CATEGORIA_INVALIDA"
 
 
-async def test_lembrete_nova_versao_ao_mudar_a_data_ou_a_configuracao(
-    cliente: httpx.AsyncClient, usuario: UsuarioTeste, banco_migrado: str
-) -> None:
-    i = await criar(
-        cliente, usuario, data_compromisso="2026-10-25", lembrete=LEMBRETE
-    )
-    id_ = i["id"]
-    assert [(s, v) for s, v, *_ in lembretes_no_banco(banco_migrado, id_)] == [
-        ("PENDENTE", 1)
-    ]
-    # Mesmos valores: sem nova versão.
-    await patch(
-        cliente,
-        usuario,
-        id_,
-        {"lembrete": LEMBRETE, "nome": "Conta renomeada"},
-    )
-    assert [v for _, v, *_ in lembretes_no_banco(banco_migrado, id_)] == [1]
-    # Muda a data: o lembrete acompanha (versão 2).
-    r = await patch(cliente, usuario, id_, {"data_compromisso": "2026-10-28"})
-    assert r.json()["lembrete"]["agendado_para"].startswith(
-        "2026-10-27T12:00:00"
-    )
-    assert [(s, v) for s, v, *_ in lembretes_no_banco(banco_migrado, id_)] == [
-        ("PENDENTE", 2)
-    ]
-    # Muda a antecedência: versão 3.
-    r = await patch(
-        cliente,
-        usuario,
-        id_,
-        {"lembrete": {"antecedencia_dias": 7, "horario": "10:00"}},
-    )
-    assert r.json()["lembrete"]["antecedencia_dias"] == 7
-    assert r.json()["lembrete"]["agendado_para"].startswith(
-        "2026-10-21T13:00:00"
-    )
-    assert [v for _, v, *_ in lembretes_no_banco(banco_migrado, id_)] == [3]
-    # Lembrete no passado é recusado na edição.
-    ruim = await patch(
-        cliente,
-        usuario,
-        id_,
-        {
-            "lembrete": {"antecedencia_dias": 7, "horario": "09:00"},
-            "data_compromisso": "2026-10-14",
-        },
-    )
-    assert campo_de_erro(ruim.json())["lembrete"] == "LEMBRETE_NO_PASSADO"
-
-
-async def test_desativar_lembrete_e_reabertura_nao_reativa(
-    cliente: httpx.AsyncClient, usuario: UsuarioTeste, banco_migrado: str
-) -> None:
-    i = await criar(
-        cliente, usuario, data_compromisso="2026-10-25", lembrete=LEMBRETE
-    )
-    r = await patch(cliente, usuario, i["id"], {"lembrete": None})
-    assert r.json()["lembrete"]["situacao"] == "DESATIVADO"
-    assert lembretes_no_banco(banco_migrado, i["id"])[0][0] == "DESATIVADO"
-    await situacao(cliente, usuario, i["id"], "CONCLUIDA")
-    await situacao(cliente, usuario, i["id"], "PENDENTE")
-    assert lembretes_no_banco(banco_migrado, i["id"])[0][0] == "DESATIVADO"
-    # Mudar a data de um lembrete desativado não o reativa.
-    await patch(cliente, usuario, i["id"], {"data_compromisso": "2026-10-29"})
-    assert lembretes_no_banco(banco_migrado, i["id"])[0][0] == "DESATIVADO"
-    # Reativar: nova versão pendente.
-    r = await patch(cliente, usuario, i["id"], {"lembrete": LEMBRETE})
-    assert r.json()["lembrete"]["situacao"] == "PENDENTE"
-    assert lembretes_no_banco(banco_migrado, i["id"])[0][:2] == ("PENDENTE", 2)
-
-
-async def test_ativar_lembrete_em_importancia_sem_lembrete(
+async def test_lembrete_acompanha_data_e_horario(
     cliente: httpx.AsyncClient, usuario: UsuarioTeste, banco_migrado: str
 ) -> None:
     i = await criar(cliente, usuario, data_compromisso="2026-10-25")
-    r = await patch(cliente, usuario, i["id"], {"lembrete": LEMBRETE})
+    id_ = i["id"]
+
+    def versoes() -> list[tuple]:
+        return [
+            (s, v, a.isoformat()[:16])
+            for s, v, a, _ in lembretes_no_banco(banco_migrado, id_)
+        ]
+
+    assert versoes() == [("PENDENTE", 1, "2026-10-25T12:00")]
+    # Nada que afete o instante: sem nova versão.
+    await patch(cliente, usuario, id_, {"nome": "Conta renomeada"})
+    assert versoes() == [("PENDENTE", 1, "2026-10-25T12:00")]
+    # Muda a data: o lembrete acompanha (versão 2).
+    r = await patch(cliente, usuario, id_, {"data_compromisso": "2026-10-28"})
+    assert r.json()["lembrete"]["agendado_para"].startswith(
+        "2026-10-28T12:00:00"
+    )
+    assert versoes() == [("PENDENTE", 2, "2026-10-28T12:00")]
+    # Informa o horário: o lembrete passa a ser nele (versão 3).
+    r = await patch(cliente, usuario, id_, {"horario": "10:00"})
+    assert r.json()["lembrete"]["horario"] == "10:00"
+    assert versoes() == [("PENDENTE", 3, "2026-10-28T13:00")]
+    # Remove o horário: volta às 09:00 (versão 4).
+    await patch(cliente, usuario, id_, {"horario": None})
+    assert versoes() == [("PENDENTE", 4, "2026-10-28T12:00")]
+    # Data cujo instante já passou: salva, sem aviso retroativo.
+    r = await patch(cliente, usuario, id_, {"data_compromisso": "2026-10-12"})
+    assert r.status_code == HTTPStatus.OK, r.text
+    assert versoes() == [("CANCELADO", 5, "2026-10-12T12:00")]
+
+
+async def test_lembrete_nao_pode_ser_desativado(
+    cliente: httpx.AsyncClient, usuario: UsuarioTeste, banco_migrado: str
+) -> None:
+    i = await criar(cliente, usuario, data_compromisso="2026-10-25")
+    # Um cliente antigo que envia "lembrete": null é ignorado.
+    r = await patch(cliente, usuario, i["id"], {"lembrete": None})
+    assert r.status_code == HTTPStatus.OK, r.text
     assert r.json()["lembrete"]["situacao"] == "PENDENTE"
     assert lembretes_no_banco(banco_migrado, i["id"])[0][:2] == ("PENDENTE", 1)
+
+
+async def test_lembrete_antigo_e_reativado_na_edicao(
+    cliente: httpx.AsyncClient, usuario: UsuarioTeste, banco_migrado: str
+) -> None:
+    """Desativado (regra anterior) ou ausente: a edição o recria."""
+    desativada = await criar(cliente, usuario, data_compromisso="2026-10-25")
+    executar_no_banco(
+        banco_migrado,
+        "UPDATE lembrete_importancia SET situacao = 'DESATIVADO' "
+        "WHERE importancia_id = %s",
+        desativada["id"],
+    )
+    await patch(cliente, usuario, desativada["id"], {"nome": "Outro nome"})
+    assert lembretes_no_banco(banco_migrado, desativada["id"])[0][:2] == (
+        "PENDENTE",
+        2,
+    )
+    sem_lembrete = await criar(cliente, usuario, data_compromisso="2026-10-25")
+    executar_no_banco(
+        banco_migrado,
+        "DELETE FROM lembrete_importancia WHERE importancia_id = %s",
+        sem_lembrete["id"],
+    )
+    await patch(cliente, usuario, sem_lembrete["id"], {"nome": "Outro nome"})
+    assert lembretes_no_banco(banco_migrado, sem_lembrete["id"])[0][:2] == (
+        "PENDENTE",
+        1,
+    )
 
 
 async def test_exclusao_simples_cancela_lembrete_e_e_idempotente(
     cliente: httpx.AsyncClient, usuario: UsuarioTeste, banco_migrado: str
 ) -> None:
-    i = await criar(
-        cliente, usuario, data_compromisso="2026-10-25", lembrete=LEMBRETE
-    )
+    i = await criar(cliente, usuario, data_compromisso="2026-10-25")
     r = await cliente.delete(f"{URL}/{i['id']}", headers=usuario.cabecalhos)
     assert r.status_code == HTTPStatus.NO_CONTENT
     again = await cliente.delete(

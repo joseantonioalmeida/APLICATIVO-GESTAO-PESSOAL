@@ -49,9 +49,11 @@ async def executar(settings: Settings, *, uma_vez: bool) -> ResultadoCiclo:
                 janela_dias=settings.LEMBRETES_JANELA_DIAS,
             )
             logger.info(
-                "ciclo: %d enviados, %d cancelados, %d ocorrências, %d falhas",
+                "ciclo: %d enviados, %d cancelados, %d atividades, "
+                "%d ocorrências, %d falhas",
                 resultado.enviados,
                 resultado.cancelados,
+                resultado.atividades_notificadas,
                 resultado.ocorrencias_materializadas,
                 resultado.falhas,
             )

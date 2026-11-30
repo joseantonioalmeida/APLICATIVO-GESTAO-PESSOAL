@@ -1,1 +1,4 @@
 .env
+DEPLOY.md
+.env.*
+!.env.exemplo

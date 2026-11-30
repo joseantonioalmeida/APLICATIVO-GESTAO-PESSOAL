@@ -15,8 +15,6 @@ from .util import (
     situacao,
 )
 
-LEMBRETE = {"antecedencia_dias": 1, "horario": "09:00"}
-
 
 async def todas(cliente, usuario, **params) -> list[dict]:
     itens: list[dict] = []
@@ -154,7 +152,6 @@ async def test_cada_ocorrencia_tem_situacao_e_lembrete_proprios(
         possui_despesa=True,
         valor_previsto="600",
         repeticao={"periodicidade": "MENSAL"},
-        lembrete=LEMBRETE,
     )
     out = (await do_mes(cliente, usuario, "2026-10"))[0]
     nov = (await do_mes(cliente, usuario, "2026-11"))[0]
@@ -164,7 +161,7 @@ async def test_cada_ocorrencia_tem_situacao_e_lembrete_proprios(
     assert det_nov["numero_ocorrencia"] == 2
     assert det_nov["serie"]["periodicidade"] == "MENSAL"
     assert det_nov["lembrete"]["agendado_para"].startswith(
-        "2026-11-19T12:00:00"
+        "2026-11-20T12:00:00"
     )
     assert lembretes_no_banco(banco_migrado, nov["id"])[0][:2] == (
         "PENDENTE",
@@ -184,7 +181,6 @@ async def test_ocorrencia_materializada_no_passado_nasce_sem_lembrete_ativo(
         nome="Série com lembrete",
         data_compromisso="2026-10-20",
         repeticao={"periodicidade": "SEMANAL"},
-        lembrete=LEMBRETE,
     )
     # Hoje é 13/10: todas as ocorrências são futuras.
     segunda = [
@@ -238,7 +234,6 @@ async def test_edicao_esta_e_proximas(
         possui_despesa=True,
         valor_previsto="39.90",
         repeticao={"periodicidade": "MENSAL"},
-        lembrete=LEMBRETE,
     )
     out = (await do_mes(cliente, usuario, "2026-10"))[0]
     dez = (await do_mes(cliente, usuario, "2026-12"))[0]
@@ -312,7 +307,6 @@ async def test_exclusao_somente_esta_e_esta_e_proximas(
         nome="Streaming",
         data_compromisso="2026-10-20",
         repeticao={"periodicidade": "MENSAL"},
-        lembrete=LEMBRETE,
     )
     nov = (await do_mes(cliente, usuario, "2026-11"))[0]
     dez = (await do_mes(cliente, usuario, "2026-12"))[0]

@@ -85,7 +85,8 @@ class _HomeScreenState extends State<HomeScreen> {
         onRefresh: () async => escopo.dados.mudou(),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          // Fundo maior: o botão da assistente não cobre o último bloco.
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
             _Cabecalho(hoje: hoje, chave: chaveDia),
             const SizedBox(height: 14),
@@ -228,12 +229,10 @@ class _Cabecalho extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        BlocoAsync<int>(
-          chave: chave,
-          alturaCarregando: 44,
-          carregar: escopo.repositorio.totalNaoLidas,
-          mensagemErro: '',
-          construir: (ctx, n) => _Sino(naoLidas: n),
+        // Atualiza sozinho (a cada minuto, ao voltar ao app e após mudanças).
+        ListenableBuilder(
+          listenable: escopo.avisos,
+          builder: (ctx, _) => _Sino(naoLidas: escopo.avisos.naoLidas),
         ),
         const SizedBox(width: 10),
         GestureDetector(

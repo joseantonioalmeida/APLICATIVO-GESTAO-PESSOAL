@@ -354,6 +354,9 @@ Future<T?> escolherOpcao<T>(
   required String Function(T) rotuloDe,
   T? atual,
 }) {
+  // Sem isto, ao fechar a lista o foco volta ao último campo digitado e o
+  // teclado reabre por cima do formulário.
+  FocusManager.instance.primaryFocus?.unfocus();
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
@@ -593,6 +596,7 @@ class CampoHora extends StatelessWidget {
             final minimo = minimoExclusivo;
             var inicial = valor ?? (minimo != null ? minimo + 60 : 8 * 60);
             if (inicial > 23 * 60 + 59) inicial = 23 * 60 + 59;
+            FocusManager.instance.primaryFocus?.unfocus();
             final r = await showTimePicker(
               context: context,
               initialTime: TimeOfDay(hour: inicial ~/ 60, minute: inicial % 60),
@@ -739,34 +743,42 @@ class BotaoPrimario extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ativo = onPressed != null && !carregando;
-    return SizedBox(
-      width: double.infinity,
-      height: altura,
-      child: Material(
-        color: ativo ? Cores.primaria : Cores.primaria.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
+    // Nó de acessibilidade próprio: sem ele o leitor de tela funde o botão
+    // ao conteúdo vizinho e não o anuncia como botão.
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: ativo,
+      label: carregando ? texto : null,
+      child: SizedBox(
+        width: double.infinity,
+        height: altura,
+        child: Material(
+          color: ativo ? Cores.primaria : Cores.primaria.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(16),
-          onTap: ativo ? onPressed : null,
-          child: Center(
-            child: carregando
-                ? const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.4,
-                      color: Cores.sobrePrimaria,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: ativo ? onPressed : null,
+            child: Center(
+              child: carregando
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.4,
+                        color: Cores.sobrePrimaria,
+                      ),
+                    )
+                  : Text(
+                      texto,
+                      style: const TextStyle(
+                        fontFamily: AppTema.fonte,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: Cores.sobrePrimaria,
+                      ),
                     ),
-                  )
-                : Text(
-                    texto,
-                    style: const TextStyle(
-                      fontFamily: AppTema.fonte,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      color: Cores.sobrePrimaria,
-                    ),
-                  ),
+            ),
           ),
         ),
       ),
@@ -1118,6 +1130,7 @@ Future<bool> confirmar(
   String cancelarTexto = 'Cancelar',
   bool perigo = false,
 }) async {
+  FocusManager.instance.primaryFocus?.unfocus();
   final r = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(

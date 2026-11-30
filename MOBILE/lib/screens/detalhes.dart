@@ -123,6 +123,52 @@ class _Acao extends StatelessWidget {
   }
 }
 
+// ------------------------------------------------------------------- Avisos
+/// Abre o registro de um aviso (sino ou notificação do aparelho): a
+/// atividade no seu dia ou a importância, com as ações de concluir/pagar.
+/// Abrir não conclui nem paga nada (4.1.9).
+Future<void> abrirAviso(
+  BuildContext context, {
+  required TipoAviso tipo,
+  required String referenciaId,
+  DateTime? data,
+  bool disponivel = true,
+}) async {
+  if (!disponivel) {
+    mostrarMensagem(
+      context,
+      tipo == TipoAviso.atividade
+          ? 'Esta atividade não está mais disponível.'
+          : 'Esta importância não está mais disponível.',
+      erro: true,
+    );
+    return;
+  }
+  final escopo = AppScope.of(context);
+  if (tipo == TipoAviso.importancia) {
+    escopo.navegacao.ir(
+      IntencaoAba(
+        Aba.importancias,
+        filtroImportancia: FiltroImportancia.todos,
+        destaqueId: referenciaId,
+      ),
+    );
+    await abrirDetalheImportancia(context, referenciaId);
+    return;
+  }
+  try {
+    await escopo.repositorio.obterAtividade(referenciaId);
+  } on ErroApp catch (e) {
+    if (context.mounted) mostrarMensagem(context, e.mensagem, erro: true);
+    return;
+  }
+  if (!context.mounted) return;
+  escopo.navegacao.ir(
+    IntencaoAba(Aba.atividades, data: data, limparFiltros: true),
+  );
+  await abrirDetalheAtividade(context, referenciaId);
+}
+
 // ---------------------------------------------------------------- Atividade
 Future<void> abrirDetalheAtividade(BuildContext context, String id) {
   return _abrirFolha(
@@ -199,7 +245,7 @@ class _DetalheAtividade extends StatelessWidget {
         ),
         _Acao('Editar', () {
           nav.pop();
-          abrirFormAtividade(context, editar: a);
+          abrirFormAtividade(nav.context, editar: a);
         }),
         _Acao('Excluir', () async {
           final escopoSerie = await confirmarExclusaoAtividade(context, a);
@@ -207,8 +253,10 @@ class _DetalheAtividade extends StatelessWidget {
           try {
             await escopo.repositorio.excluirAtividade(a.id, escopoSerie);
             escopo.dados.mudou();
-            if (nav.mounted) nav.pop();
-            if (context.mounted) mostrarMensagem(context, 'Atividade excluída');
+            if (nav.mounted) {
+              nav.pop();
+              mostrarMensagem(nav.context, 'Atividade excluída');
+            }
           } on ErroApp catch (e) {
             if (context.mounted) {
               mostrarMensagem(context, e.mensagem, erro: true);
@@ -304,13 +352,14 @@ class _DetalheImportancia extends StatelessWidget {
         if (i.temDespesa && !i.paga && !i.concluida)
           _Acao('Registrar pagamento', () {
             nav.pop();
-            registrarPagamento(context, i);
+            // O painel fechado deixa de existir: segue pelo navegador.
+            registrarPagamento(nav.context, i);
           }, principal: true),
         if (i.paga)
           _Acao('Ver despesa', () async {
             nav.pop();
             if (i.movimentacaoId != null) {
-              abrirDetalheMovimentacao(context, i.movimentacaoId!);
+              abrirDetalheMovimentacao(nav.context, i.movimentacaoId!);
             }
           }, principal: true),
         if (!i.temDespesa)
@@ -330,7 +379,7 @@ class _DetalheImportancia extends StatelessWidget {
           }, principal: true),
         _Acao('Editar', () {
           nav.pop();
-          abrirFormImportancia(context, editar: i);
+          abrirFormImportancia(nav.context, editar: i);
         }),
         _Acao('Excluir', () async {
           final alcance = await confirmarExclusaoImportancia(context, i);
@@ -338,9 +387,9 @@ class _DetalheImportancia extends StatelessWidget {
           try {
             await escopo.repositorio.excluirImportancia(i.id, alcance);
             escopo.dados.mudou();
-            if (nav.mounted) nav.pop();
-            if (context.mounted) {
-              mostrarMensagem(context, 'Importância excluída');
+            if (nav.mounted) {
+              nav.pop();
+              mostrarMensagem(nav.context, 'Importância excluída');
             }
           } on ErroApp catch (e) {
             if (context.mounted) {
@@ -354,7 +403,11 @@ class _DetalheImportancia extends StatelessWidget {
 }
 
 /// "Registrar pagamento": nova despesa ou vincular uma existente (11.5.5).
-Future<void> registrarPagamento(BuildContext context, Importancia i) async {
+///
+/// Usa o contexto do navegador: quem chama costuma ser um painel que se
+/// fecha em seguida, e o fluxo continua depois de várias etapas.
+Future<void> registrarPagamento(BuildContext origem, Importancia i) async {
+  final context = Navigator.of(origem).context;
   final escolha = await escolherOpcao<String>(
     context,
     titulo: 'Registrar pagamento',
@@ -462,11 +515,11 @@ class _DetalheMovimentacao extends StatelessWidget {
         if (m.importanciaId != null)
           _Acao('Ver importância', () {
             nav.pop();
-            abrirDetalheImportancia(context, m.importanciaId!);
+            abrirDetalheImportancia(nav.context, m.importanciaId!);
           }, principal: true),
         _Acao('Editar', () {
           nav.pop();
-          abrirFormMovimentacao(context, m);
+          abrirFormMovimentacao(nav.context, m);
         }),
         _Acao('Excluir', () async {
           final ok = await confirmarExclusaoMovimentacao(context, m);
@@ -474,10 +527,10 @@ class _DetalheMovimentacao extends StatelessWidget {
           try {
             await escopo.repositorio.excluirMovimentacao(m.id);
             escopo.dados.mudou();
-            if (nav.mounted) nav.pop();
-            if (context.mounted) {
+            if (nav.mounted) {
+              nav.pop();
               mostrarMensagem(
-                context,
+                nav.context,
                 m.receita ? 'Receita excluída' : 'Despesa excluída',
               );
             }

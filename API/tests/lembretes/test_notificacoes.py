@@ -11,7 +11,8 @@ from ..apoio.relogio import RelogioFixo
 from ..importancias.util import criar
 from .util import URL_NOTIFICACOES, ciclo, listar_notificacoes
 
-LEMBRETE = {"antecedencia_dias": 3, "horario": "09:00"}
+# Lembrete automático: 20/10 09:00 em São Paulo (hoje é 13/10 09:00).
+ATE_O_LEMBRETE = timedelta(days=7)
 
 
 async def _gerar(
@@ -22,14 +23,12 @@ async def _gerar(
     quantidade: int = 1,
 ) -> list[dict]:
     criadas = [
-        await criar(
-            cliente, usuario, nome=f"Conta numero {i}", lembrete=LEMBRETE
-        )
+        await criar(cliente, usuario, nome=f"Conta numero {i}")
         for i in range(quantidade)
     ]
-    relogio.avancar(timedelta(days=4))
+    relogio.avancar(ATE_O_LEMBRETE)
     await ciclo(fabrica, relogio)
-    relogio.avancar(-timedelta(days=4))  # o token do usuário expiraria
+    relogio.avancar(-ATE_O_LEMBRETE)  # o token do usuário expiraria
     return criadas
 
 
@@ -63,7 +62,9 @@ async def test_listar_contar_e_marcar_como_lida(
     (item,) = pagina["itens"]
     assert item["lida"] is False
     assert item["titulo"] == "Lembrete: Conta numero 0"
+    assert item["tipo"] == "IMPORTANCIA"
     assert item["importancia"] == {"id": criadas[0]["id"], "disponivel": True}
+    assert item["atividade"] is None
     nao_lidas = await cliente.get(
         f"{URL_NOTIFICACOES}/nao-lidas", headers=usuario.cabecalhos
     )

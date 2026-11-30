@@ -1,3 +1,4 @@
+import '../atualizacao/atualizacao.dart';
 import '../models/modelos.dart';
 
 /// Contrato de dados do aplicativo.
@@ -134,4 +135,25 @@ abstract class Repositorio {
   Future<int> totalNaoLidas();
 
   Future<void> marcarNotificacaoLida(String id);
+
+  /// Avisos futuros (próximos dias) para agendar no aparelho.
+  Future<List<AvisoAgendado>> agendaAvisos();
+
+  // ------------------------------------------------------------ Atualização
+  /// Versão mais recente do APK publicada; `null` quando não há.
+  Future<VersaoApp?> versaoMaisRecente();
+
+  // ------------------------------------------------------- Assistente de voz
+  /// Abre uma conversa ("Olá, como posso ajudar?").
+  Future<SessaoAssistente> iniciarAssistente();
+
+  /// Envia a resposta ao turno lido em [sessao]. Uma nova tentativa com a
+  /// mesma [sessao] (após falha de rede) não grava a atividade duas vezes.
+  Future<SessaoAssistente> responderAssistente(
+    SessaoAssistente sessao,
+    String texto,
+  );
+
+  /// Descarta a conversa sem gravar nada.
+  Future<void> cancelarAssistente(String id);
 }
