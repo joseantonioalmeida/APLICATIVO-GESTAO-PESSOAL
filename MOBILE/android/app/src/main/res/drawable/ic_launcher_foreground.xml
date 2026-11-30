@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barras do logotipo MinhaVida (Logotipo em auth_base.dart): 60 unidades
+     do desenho = 72dp visíveis do ícone adaptativo (1 unidade = 1,2dp). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:strokeColor="#FF0A0E17"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:pathData="M43.2,48 L43.2,60 M54,43.2 L54,64.8 M64.8,46.2 L64.8,61.8"/>
+</vector>

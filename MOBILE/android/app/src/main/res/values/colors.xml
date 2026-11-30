@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cores da marca MinhaVida (lib/core/theme.dart). -->
+<resources>
+    <color name="ic_launcher_background">#8DB4FF</color>
+    <color name="fundo_app">#0A0E17</color>
+</resources>
