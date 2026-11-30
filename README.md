@@ -1,7 +1,5 @@
 # MinhaVida
 
-[![CI](https://github.com/joseantonioalmeida/APLICATIVO-GESTAO-PESSOAL/actions/workflows/ci.yml/badge.svg)](https://github.com/joseantonioalmeida/APLICATIVO-GESTAO-PESSOAL/actions/workflows/ci.yml)
-
 Aplicativo móvel de **gestão pessoal e finanças**: o usuário organiza as atividades do dia, acompanha contas e compromissos (importâncias), controla receitas e despesas e cadastra tudo também por **conversa com um assistente de voz**.
 
 Projeto Integrador. O aplicativo (Flutter) roda no celular Android e conversa com uma API (FastAPI + PostgreSQL) hospedada na nuvem do **Fly.io**.
@@ -58,7 +56,7 @@ flowchart LR
 | IA | Google Gemini (padrão) ou Claude, escolhido por `ASSISTENTE_PROVEDOR` |
 | Aplicativo | Flutter 3.47, Dart, notificações locais, reconhecimento e síntese de voz do aparelho |
 | Qualidade | pytest (Testcontainers), ruff, pyright, `flutter analyze`, `flutter test` |
-| Infraestrutura | Docker e Docker Compose (desenvolvimento), Fly.io (produção), GitHub Releases (APK), GitHub Actions (integração contínua) |
+| Infraestrutura | Docker e Docker Compose (desenvolvimento), Fly.io (produção), GitHub Releases (APK) |
 | Gerenciador Python | [uv](https://docs.astral.sh/uv/) |
 
 ## Estrutura do repositório
@@ -128,8 +126,6 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
 flutter analyze && flutter test
 ```
 
-**Integração contínua:** a cada push no `main` e em todo pull request, o GitHub Actions roda o lint, os tipos e os testes da API e do app, valida o `compose.yaml` e constrói a imagem da API (`.github/workflows/ci.yml`). Uma mudança que quebre algum desses passos aparece como ✗ no pull request.
-
 Na última rodada completa (30/11/2026): API com 493 testes passando, aplicativo com 73, e lint e tipagem sem erros. A suíte padrão da API não chama a IA real; a bateria de conversas do assistente contra o modelo fica à parte (`uv run pytest -m avaliacao`).
 
 ## Publicação
@@ -191,7 +187,7 @@ Quem abrir o app vê "Nova versão disponível" e atualiza com dois toques, sem 
 - A sessão dura 24 horas (validade do token): depois disso o login é pedido de novo. Renovar a sessão sem pedir a senha exigiria um token de renovação, que não existe.
 - O limite de login é por IP: quem divide um IP (rede de empresa, internet móvel) divide as 5 tentativas, e não há limite por conta. A recuperação de senha e o cadastro não têm limite por IP na API.
 - O backup do banco é o snapshot diário automático do volume do Fly (guardado por 5 dias); não há cópia externa agendada.
-- O CI só valida o código: o deploy no Fly.io e a publicação do APK continuam manuais.
+- Não há integração contínua: os testes são rodados à mão antes de cada publicação.
 
 ## Integrantes
 
