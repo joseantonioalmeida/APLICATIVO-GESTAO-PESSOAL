@@ -36,20 +36,32 @@ Opcionais: `LOG_NIVEL`, `DB_*`, `JWT_VALIDADE_MINUTOS` (5–1440), `LEMBRETES_IN
 
 Se o processador ficar parado, os lembretes vencidos são processados ao voltar, **enquanto a data do compromisso não tiver passado**; depois disso a versão vira `CANCELADO` sem notificação (DEC-MV-20). Monitore: quantidade de `lembrete_importancia` com `situacao='PENDENTE' AND agendado_para < now() - interval '15 minutes'` (deve ser ~0).
 
-## 6. Limitação de tentativas de login (DEC-MV-21) — exigência de borda
+## 6. Limitação de tentativas de login (DEC-MV-21)
 
-A API não limita tentativas (o custo do Argon2id e o limite de concorrência de *hash* reduzem, mas não eliminam, a força bruta). Antes de expor à internet, configure no proxy/WAF, por IP e por rota:
+O login é limitado **pela própria API**, por IP: no máximo `LOGIN_MAX_TENTATIVAS` (padrão 5) tentativas com senha errada a cada `LOGIN_JANELA_S` (padrão 900 s = 15 minutos). Passou do limite, `POST /api/v1/auth/login` responde **429** (`LOGIN_TENTATIVAS_EXCEDIDAS`) com `Retry-After` em segundos, até a janela acabar, **mesmo com a senha certa** e sem conferir a senha (não gasta o Argon2id).
 
-- `POST /api/v1/auth/login`: no máximo ~10 req/min por IP;
-- `POST /api/v1/auth/recuperacao/*`: no máximo ~5 req/min por IP.
+Como funciona (`services/limite_login.py`, tabela `tentativa_login`, migração 0006):
 
-A recuperação de senha revela se um e-mail tem conta (decisão DEC-MV-10, opção A, aceita). O limitador só reduz o volume de consultas.
+- Cada tentativa **reserva uma vaga antes** de a senha ser conferida, num único `INSERT ... ON CONFLICT DO UPDATE` atômico. Tentativas simultâneas não passam do limite, nem com várias máquinas ou *workers*.
+- Senha errada mantém a vaga gasta. **Login correto devolve a vaga**: o uso normal não consome o limite, e quem tem conta própria não "zera" as falhas entre as tentativas.
+- A janela é fixa, contada da primeira tentativa; passada, a contagem recomeça. Linhas com mais de duas janelas são apagadas junto com as tentativas novas.
+- Só o HMAC do IP (chave: `JWT_SEGREDO`) é guardado, nunca o endereço. IPv6 é agrupado por /64.
+
+**IP do cliente.** Atrás de proxy, defina `IP_CLIENTE_CABECALHO` com o cabeçalho que o proxy preenche e **sobrescreve** (no Fly.io: `Fly-Client-IP`, já definido no `fly.toml`). Sem a variável, vale o endereço da conexão. Nunca aponte para um cabeçalho que o cliente consiga enviar sem o proxy reescrevê-lo (como `X-Forwarded-For` em geral): o limite seria contornável.
+
+Limites conhecidos:
+
+- Quem divide um IP (rede corporativa, CGNAT) divide as 5 tentativas.
+- Não há limite por conta: um atacante com muitos IPs ainda pode tentar uma mesma conta, contido apenas pelo custo do Argon2id.
+- `POST /api/v1/auth/recuperacao/*` e o registro **não** têm limite por IP na API. O código de recuperação já é limitado a 5 tentativas por emissão e o reenvio, a 1 por minuto por conta; se quiser mais, configure no proxy/WAF (~5 req/min por IP).
+
+A recuperação de senha revela se um e-mail tem conta (decisão DEC-MV-10, opção A, aceita).
 
 ## 7. Riscos remanescentes
 
 | Risco | Situação |
 | --- | --- |
-| Força bruta de login | Mitigação na borda (§6); sem ela, risco aceito só em desenvolvimento |
+| Força bruta de login | Limite de 5 tentativas por IP a cada 15 min na API (§6); resta o risco de quem divide o IP e de muitos IPs contra uma conta |
 | Enumeração de contas | Aceita (DEC-MV-10) |
 | Token em poder de terceiros vale até expirar (24 h) | Aceito (DEC-MV-09); troca de senha invalida os anteriores |
 | Crescimento de `requisicao_idempotente` | Sem rotina de limpeza; definir prazo de garantia contra reenvio antes de criar uma |
@@ -63,7 +75,7 @@ A recuperação de senha revela se um e-mail tem conta (decisão DEC-MV-10, opç
 - [ ] `AMBIENTE=producao`, `JWT_SEGREDO` gerado e guardado em cofre de segredos
 - [ ] SMTP real testado (recuperação de senha de ponta a ponta)
 - [ ] TLS no proxy; porta do banco não exposta
-- [ ] Limitação de login configurada (§6)
+- [ ] `IP_CLIENTE_CABECALHO` configurado atrás do proxy, para o limite de login (§6)
 - [ ] `alembic upgrade head` aplicado; backup e restauração testados
 - [ ] Processador de lembretes em execução e monitorado
 - [ ] `/saude/pronto` no balanceador

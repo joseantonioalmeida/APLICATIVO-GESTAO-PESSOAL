@@ -40,6 +40,7 @@ class CodigoErro(StrEnum):
     ERRO_INTERNO = "ERRO_INTERNO"
     NAO_AUTENTICADO = "NAO_AUTENTICADO"
     CREDENCIAIS_INVALIDAS = "CREDENCIAIS_INVALIDAS"
+    LOGIN_TENTATIVAS_EXCEDIDAS = "LOGIN_TENTATIVAS_EXCEDIDAS"
     EMAIL_JA_CADASTRADO = "EMAIL_JA_CADASTRADO"
     EMAIL_NAO_ENCONTRADO = "EMAIL_NAO_ENCONTRADO"
     REENVIO_MUITO_FREQUENTE = "REENVIO_MUITO_FREQUENTE"
@@ -118,6 +119,10 @@ CATALOGO_ERROS: dict[CodigoErro, tuple[HTTPStatus, str]] = {
     CodigoErro.CREDENCIAIS_INVALIDAS: (
         HTTPStatus.UNAUTHORIZED,
         "E-mail ou senha inválidos.",
+    ),
+    CodigoErro.LOGIN_TENTATIVAS_EXCEDIDAS: (
+        HTTPStatus.TOO_MANY_REQUESTS,
+        "Muitas tentativas de login. Aguarde alguns minutos e tente de novo.",
     ),
     CodigoErro.EMAIL_JA_CADASTRADO: (
         HTTPStatus.CONFLICT,

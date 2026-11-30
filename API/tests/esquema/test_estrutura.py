@@ -188,6 +188,15 @@ COLUNAS_ESPERADAS: dict[str, tuple[tuple[str, str, bool, str | None], ...]] = {
         ("criado_em", TS, True, AGORA),
         ("concluida_em", TS, False, None),
     ),
+    # Limite de tentativas de login (migração 0006).
+    "tentativa_login": (
+        ("id", UUID, True, None),
+        ("chave_hash", V64, True, None),
+        ("tentativas", INTEIRO, True, None),
+        ("janela_inicio_em", TS, True, None),
+        ("criado_em", TS, True, AGORA),
+        ("atualizado_em", TS, True, AGORA),
+    ),
     # Assistente de voz (migração 0003).
     "sessao_assistente": (
         ("id", UUID, True, None),
@@ -247,6 +256,7 @@ COLUNAS_UUID = {
     ("sessao_assistente", "atividade_id"),
     ("sessao_assistente", "importancia_id"),
     ("sessao_assistente", "movimentacao_id"),
+    ("tentativa_login", "id"),
 }
 
 NOMES_ESPERADOS = {
@@ -368,6 +378,11 @@ NOMES_ESPERADOS = {
     "fk_sessao_assistente_usuario_id_usuario",
     "ix_sessao_assistente_usuario_id_criado_em",
     "pk_sessao_assistente",
+    # tentativa_login
+    "ck_tentativa_login_tentativas",
+    "ix_tentativa_login_janela_inicio_em",
+    "pk_tentativa_login",
+    "uq_tentativa_login_chave_hash",
 }
 
 INDICES_ESPERADOS = {
@@ -447,6 +462,11 @@ INDICES_ESPERADOS = {
             "criado_em",
         ),
     ),
+    (
+        "ix_tentativa_login_janela_inicio_em",
+        "tentativa_login",
+        ("janela_inicio_em",),
+    ),
 }
 
 CONSULTA_COLUNAS = text(
@@ -501,8 +521,8 @@ def test_colunas_conforme_contrato(conexao: Connection) -> None:
             obrigatoria,
             padrao,
         ))
-    assert len(COLUNAS_ESPERADAS) == 14
-    assert sum(len(c) for c in COLUNAS_ESPERADAS.values()) == 148
+    assert len(COLUNAS_ESPERADAS) == 15
+    assert sum(len(c) for c in COLUNAS_ESPERADAS.values()) == 154
     assert set(reais) == set(COLUNAS_ESPERADAS)
     for tabela, esperadas in COLUNAS_ESPERADAS.items():
         assert reais[tabela] == list(esperadas), tabela
@@ -511,7 +531,7 @@ def test_colunas_conforme_contrato(conexao: Connection) -> None:
 def test_identificadores_uuid_sem_padrao(conexao: Connection) -> None:
     linhas = conexao.execute(CONSULTA_COLUNAS).all()
     uuids = {(r[0], r[1]) for r in linhas if r[2] == "uuid"}
-    assert len(uuids) == 38
+    assert len(uuids) == 39
     assert uuids == COLUNAS_UUID
     assert all(r[4] is None for r in linhas if r[2] == "uuid")
     chaves = conexao.execute(
@@ -533,7 +553,7 @@ def test_identificadores_uuid_sem_padrao(conexao: Connection) -> None:
 
 def test_nomes_de_restricoes_e_indices(conexao: Connection) -> None:
     nomes_banco = [r[0] for r in conexao.execute(CONSULTA_NOMES).all()]
-    assert len(nomes_banco) == len(set(nomes_banco)) == 104
+    assert len(nomes_banco) == len(set(nomes_banco)) == 108
     assert set(nomes_banco) == NOMES_ESPERADOS
     nomes_metadata = {
         str(c.name)
@@ -541,13 +561,13 @@ def test_nomes_de_restricoes_e_indices(conexao: Connection) -> None:
         for c in t.constraints
     } | {str(i.name) for t in Base.metadata.tables.values() for i in t.indexes}
     assert nomes_metadata == NOMES_ESPERADOS
-    assert len(NOMES_ESPERADOS) == 104
+    assert len(NOMES_ESPERADOS) == 108
     assert max(len(nome) for nome in nomes_banco) <= 63
     indices = {
         (r[0], r[1], tuple(r[2]))
         for r in conexao.execute(CONSULTA_INDICES).all()
     }
-    assert len(indices) == 9
+    assert len(indices) == 10
     assert indices == INDICES_ESPERADOS
 
 

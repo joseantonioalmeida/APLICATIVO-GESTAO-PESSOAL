@@ -33,6 +33,16 @@ class Settings(BaseSettings):
     DB_IDLE_IN_TRANSACTION_TIMEOUT_MS: int = Field(default=30000, ge=1000)
     JWT_SEGREDO: SecretStr
     JWT_VALIDADE_MINUTOS: int = Field(default=1440, ge=5, le=1440)
+    # Limite de tentativas de login por origem (IP): no máximo
+    # LOGIN_MAX_TENTATIVAS com senha errada por janela de LOGIN_JANELA_S.
+    LOGIN_MAX_TENTATIVAS: int = Field(default=5, ge=1, le=100)
+    LOGIN_JANELA_S: int = Field(default=900, ge=60, le=86400)
+    # Cabeçalho com o IP real do cliente, definido pelo proxy de borda (no
+    # Fly.io: Fly-Client-IP). Só configure atrás de um proxy confiável: o
+    # cabeçalho recebido de um cliente direto seria falsificável.
+    IP_CLIENTE_CABECALHO: str | None = Field(
+        default=None, min_length=1, max_length=64
+    )
     ARGON2_TIME_COST: int = Field(default=3, ge=1, le=10)
     ARGON2_MEMORY_COST_KIB: int = Field(default=65536, ge=8, le=1048576)
     ARGON2_PARALLELISM: int = Field(default=4, ge=1, le=16)

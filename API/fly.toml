@@ -26,6 +26,10 @@ primary_region = "gru"
   SMTP_PORTA = "587"
   SMTP_SEGURANCA = "starttls"
   ASSISTENTE_PROVEDOR = "gemini"
+  # O proxy do Fly informa o IP real do cliente neste cabeçalho (ele o
+  # sobrescreve, então não é falsificável). Usado no limite de tentativas
+  # de login: 5 senhas erradas por IP a cada 15 minutos.
+  IP_CLIENTE_CABECALHO = "Fly-Client-IP"
   # 512 MB por máquina: cada hash Argon2 usa 64 MB; 2 simultâneos bastam.
   ARGON2_MAX_CONCORRENTES = "2"
   DB_POOL_SIZE = "5"

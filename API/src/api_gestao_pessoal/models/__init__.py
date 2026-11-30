@@ -1,4 +1,4 @@
-"""Modelos ORM da API MinhaVida (13 tabelas da F2 e a sessão da assistente)."""
+"""Modelos ORM da API MinhaVida (F2, sessão da assistente, limite de login)."""
 
 from api_gestao_pessoal.models.atividade import Atividade
 from api_gestao_pessoal.models.base import Base, CriadoAtualizadoMixin
@@ -30,6 +30,7 @@ from api_gestao_pessoal.models.requisicao_idempotente import (
 from api_gestao_pessoal.models.serie_atividade import SerieAtividade
 from api_gestao_pessoal.models.serie_importancia import SerieImportancia
 from api_gestao_pessoal.models.sessao_assistente import SessaoAssistente
+from api_gestao_pessoal.models.tentativa_login import TentativaLogin
 from api_gestao_pessoal.models.usuario import Usuario
 
 __all__ = [
@@ -55,6 +56,7 @@ __all__ = [
     "SessaoAssistente",
     "SituacaoLembrete",
     "SituacaoRequisicao",
+    "TentativaLogin",
     "TipoMovimentacao",
     "Usuario",
 ]

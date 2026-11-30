@@ -24,6 +24,7 @@ TABELAS_DOMINIO = {
     "notificacao",
     "requisicao_idempotente",
     "sessao_assistente",
+    "tentativa_login",
 }
 CATEGORIAS_ATIVIDADE = [
     "Trabalho",

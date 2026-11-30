@@ -15,6 +15,7 @@ PORTA_POSTGRES = 5432
 INTERVALO_POLLING_S = 0.02
 
 TABELAS_DOMINIO = (
+    "tentativa_login",
     "sessao_assistente",
     "notificacao",
     "lembrete_importancia",

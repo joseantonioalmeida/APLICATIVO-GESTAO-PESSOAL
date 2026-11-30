@@ -1,6 +1,6 @@
 """Endpoints de cadastro, login e recuperação de senha."""
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 
 from api_gestao_pessoal.database import SessaoDep
 from api_gestao_pessoal.dependencias import (
@@ -8,6 +8,7 @@ from api_gestao_pessoal.dependencias import (
     EnviadorEmailDep,
     HasherDep,
     RelogioDep,
+    SettingsDep,
     sem_cache,
 )
 from api_gestao_pessoal.erros import ErroNegocio
@@ -23,7 +24,11 @@ from api_gestao_pessoal.schemas.autenticacao import (
     VerificarCodigoEntrada,
 )
 from api_gestao_pessoal.schemas.usuario import UsuarioResposta
-from api_gestao_pessoal.services import identidade, recuperacao_senha
+from api_gestao_pessoal.services import (
+    identidade,
+    limite_login,
+    recuperacao_senha,
+)
 
 router = APIRouter(prefix="/auth", tags=["autenticação"])
 
@@ -41,16 +46,29 @@ async def registrar(
 
 
 @router.post("/login", dependencies=[Depends(sem_cache)])
-async def entrar(
+async def entrar(  # noqa: PLR0913, PLR0917
     dados: LoginEntrada,
+    request: Request,
     sessao: SessaoDep,
     relogio: RelogioDep,
     hasher: HasherDep,
     configuracao: ConfiguracaoTokenDep,
+    settings: SettingsDep,
 ) -> TokenResposta:
-    return await identidade.entrar(
+    limite = limite_login.configurar(settings)
+    chave = limite_login.chave_da_origem(
+        limite_login.origem_do_cliente(request, settings.IP_CLIENTE_CABECALHO),
+        settings.JWT_SEGREDO,
+    )
+    agora = relogio.agora()
+    # Sem vaga: 429 antes de conferir a senha. Com senha errada a vaga
+    # fica gasta; com login correto ela é devolvida.
+    await limite_login.reservar_tentativa(sessao, chave, agora, limite)
+    resposta = await identidade.entrar(
         sessao, dados, relogio, hasher, configuracao
     )
+    await limite_login.devolver_tentativa(sessao, chave, agora, limite)
+    return resposta
 
 
 @router.post("/recuperacao/solicitar")
