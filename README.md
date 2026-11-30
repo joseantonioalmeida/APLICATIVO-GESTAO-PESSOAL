@@ -1,5 +1,7 @@
 # MinhaVida
 
+[![CI](https://github.com/joseantonioalmeida/APLICATIVO-GESTAO-PESSOAL/actions/workflows/ci.yml/badge.svg)](https://github.com/joseantonioalmeida/APLICATIVO-GESTAO-PESSOAL/actions/workflows/ci.yml)
+
 Aplicativo móvel de **gestão pessoal e finanças**: o usuário organiza as atividades do dia, acompanha contas e compromissos (importâncias), controla receitas e despesas e cadastra tudo também por **conversa com um assistente de voz**.
 
 Projeto Integrador. O aplicativo (Flutter) roda no celular Android e conversa com uma API (FastAPI + PostgreSQL) hospedada na nuvem do **Fly.io**.
@@ -16,7 +18,7 @@ Projeto Integrador. O aplicativo (Flutter) roda no celular Android e conversa co
 
 ## Funcionalidades
 
-- **Conta:** cadastro, login e recuperação de senha em 3 passos (código de 8 dígitos enviado por e-mail).
+- **Conta:** cadastro, login e recuperação de senha em 3 passos (código de 8 dígitos enviado por e-mail). A sessão fica guardada no cofre do aparelho: o app abre direto na tela inicial, sem pedir o login de novo, até a sessão vencer (24 horas).
 - **Início:** resumo do dia e do mês (saldo, despesas, importâncias pendentes), atividades de hoje, próximas importâncias, movimentações recentes e acessos rápidos.
 - **Atividades:** cadastro com categoria, prioridade e horários, repetição diária, semanal ou mensal, conclusão e reabertura, filtros, busca e edição de uma ocorrência ou da série.
 - **Importâncias:** compromissos, contas e vencimentos, com valor previsto, repetição (inclusive anual), situação (pendente, atrasada, concluída/paga) e **registro de pagamento**, que cria uma nova despesa ou vincula uma existente.
@@ -56,7 +58,7 @@ flowchart LR
 | IA | Google Gemini (padrão) ou Claude, escolhido por `ASSISTENTE_PROVEDOR` |
 | Aplicativo | Flutter 3.47, Dart, notificações locais, reconhecimento e síntese de voz do aparelho |
 | Qualidade | pytest (Testcontainers), ruff, pyright, `flutter analyze`, `flutter test` |
-| Infraestrutura | Docker e Docker Compose (desenvolvimento), Fly.io (produção), GitHub Releases (APK) |
+| Infraestrutura | Docker e Docker Compose (desenvolvimento), Fly.io (produção), GitHub Releases (APK), GitHub Actions (integração contínua) |
 | Gerenciador Python | [uv](https://docs.astral.sh/uv/) |
 
 ## Estrutura do repositório
@@ -126,7 +128,9 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
 flutter analyze && flutter test
 ```
 
-Na última rodada completa (28/11/2026): API com 472 testes passando, aplicativo com 59, e lint e tipagem sem erros. A suíte padrão da API não chama a IA real; a bateria de conversas do assistente contra o modelo fica à parte (`uv run pytest -m avaliacao`).
+**Integração contínua:** a cada push no `main` e em todo pull request, o GitHub Actions roda o lint, os tipos e os testes da API e do app, valida o `compose.yaml` e constrói a imagem da API (`.github/workflows/ci.yml`). Uma mudança que quebre algum desses passos aparece como ✗ no pull request.
+
+Na última rodada completa (30/11/2026): API com 493 testes passando, aplicativo com 73, e lint e tipagem sem erros. A suíte padrão da API não chama a IA real; a bateria de conversas do assistente contra o modelo fica à parte (`uv run pytest -m avaliacao`).
 
 ## Publicação
 
@@ -164,6 +168,8 @@ Quem abrir o app vê "Nova versão disponível" e atualiza com dois toques, sem 
 ## Segurança
 
 - Senhas guardadas com **Argon2id**; acesso por token **JWT** com validade de 24 horas.
+- **Limite de tentativas de login:** no máximo 5 senhas erradas por IP a cada 15 minutos; depois disso a API responde 429 (com `Retry-After`) até a janela acabar, sem conferir a senha. O limite é atômico no banco (vale com várias tentativas simultâneas e várias máquinas) e guarda só um HMAC do IP, nunca o endereço.
+- **Sessão no aparelho:** o token fica no cofre do sistema (Android Keystore, com RSA + AES-GCM) e o backup do Google não o leva para outro aparelho. Sair da conta, senha trocada ou sessão vencida apagam o token.
 - Toda a comunicação externa é cifrada: HTTPS entre celular e servidor, HTTPS com o Gemini, STARTTLS com o Gmail.
 - Contêineres com usuário sem privilégios, sistema de arquivos somente leitura e sem permissões extras do Linux.
 - O Android só aceita atualizar o app com um APK assinado pela **mesma chave**, o que impede um APK falso de substituir o original.
@@ -182,10 +188,10 @@ Quem abrir o app vê "Nova versão disponível" e atualiza com dois toques, sem 
 ## Limitações conhecidas
 
 - **Só Android.** O projeto iOS existe, mas não há distribuição para iPhone (exigiria conta de desenvolvedor da Apple e um Mac).
-- O login é pedido a cada abertura do aplicativo: a sessão fica só na memória.
-- A API ainda **não limita tentativas de login** por IP; isso é feito na borda e não foi configurado no Fly.io.
+- A sessão dura 24 horas (validade do token): depois disso o login é pedido de novo. Renovar a sessão sem pedir a senha exigiria um token de renovação, que não existe.
+- O limite de login é por IP: quem divide um IP (rede de empresa, internet móvel) divide as 5 tentativas, e não há limite por conta. A recuperação de senha e o cadastro não têm limite por IP na API.
 - O backup do banco é o snapshot diário automático do volume do Fly (guardado por 5 dias); não há cópia externa agendada.
-- Não há integração contínua: os testes são rodados à mão antes de cada publicação.
+- O CI só valida o código: o deploy no Fly.io e a publicação do APK continuam manuais.
 
 ## Integrantes
 
