@@ -34,8 +34,7 @@ Notas:
 
 - O `.env` fica só na sua máquina (não vai para o git). Use senhas sem caracteres especiais
   de URL (`openssl rand -hex 16`).
-- O app web guarda o endereço da API na compilação (`PUBLIC_API_URL`, padrão
-  `http://localhost:8000`); mudou o endereço, rode `up -d --build` de novo.
+- No Compose, o navegador acessa a API pelo mesmo endereço do app web. O nginx encaminha as chamadas em `/api/` para a API. Para usar uma API externa, defina `PUBLIC_API_URL` e recompile o app web.
 - Para celular físico/emulador Android não há contêiner: use `flutter run` em `MOBILE/`
   apontando `--dart-define=API_URL=http://IP_DO_COMPUTADOR:8000` (e `API_BIND=0.0.0.0` no `.env`).
 - Desenvolvimento da API sem contêiner e testes: `API/README.md`. Produção: `API/docs/operacao/operacao.md`.

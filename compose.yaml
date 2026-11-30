@@ -102,7 +102,7 @@ services:
       context: ./MOBILE
       args:
         # Endereço da API como o NAVEGADOR enxerga (não o nome interno "api").
-        API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+        API_URL: ${PUBLIC_API_URL:-/}
     image: minhavida-web:local
     depends_on:
       api:
