@@ -23,6 +23,7 @@ TABELAS_DOMINIO = {
     "lembrete_importancia",
     "notificacao",
     "requisicao_idempotente",
+    "sessao_assistente",
 }
 CATEGORIAS_ATIVIDADE = [
     "Trabalho",

@@ -17,8 +17,6 @@ from .util import (
     resumo,
 )
 
-LEMBRETE = {"antecedencia_dias": 1, "horario": "09:00"}
-
 
 def totais(resumo_mes: dict) -> tuple:
     """Valores que não podem mudar ao vincular uma despesa existente."""
@@ -43,7 +41,7 @@ async def vincular(cliente, usuario, importancia_id, movimentacao_id):
 async def test_vincular_despesa_existente_11_6_4(
     cliente: httpx.AsyncClient, usuario: UsuarioTeste, banco_migrado: str
 ) -> None:
-    conta = await criar_conta(cliente, usuario, lembrete=LEMBRETE)
+    conta = await criar_conta(cliente, usuario)
     mov = await despesa_avulsa(
         cliente,
         usuario,
@@ -136,7 +134,7 @@ async def test_nao_vincula_despesa_excluida(
 async def test_trocar_o_vinculo_exige_confirmacao_11_5_6(
     cliente: httpx.AsyncClient, usuario: UsuarioTeste, banco_migrado: str
 ) -> None:
-    a = await criar_conta(cliente, usuario, nome="Conta A", lembrete=LEMBRETE)
+    a = await criar_conta(cliente, usuario, nome="Conta A")
     b = await criar_conta(
         cliente, usuario, nome="Conta B", data_compromisso="2026-10-25"
     )

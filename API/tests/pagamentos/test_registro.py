@@ -14,14 +14,12 @@ from .util import (
     resumo,
 )
 
-LEMBRETE = {"antecedencia_dias": 1, "horario": "09:00"}
-
 
 async def test_registrar_pagamento_11_6_3(
     cliente: httpx.AsyncClient, usuario: UsuarioTeste, banco_migrado: str
 ) -> None:
     """Previsto 99,90 e pago 105,00: só 105 conta; previsão preservada."""
-    conta = await criar_conta(cliente, usuario, lembrete=LEMBRETE)
+    conta = await criar_conta(cliente, usuario)
     r = await pagar(cliente, usuario, conta["id"], valor="105")
     mov = r.json()
     assert mov["tipo"] == "DESPESA"
@@ -184,7 +182,7 @@ async def test_paga_nao_reabre_nem_perde_a_despesa(
 async def test_excluir_a_despesa_reabre_a_importancia_11_6_7(
     cliente: httpx.AsyncClient, usuario: UsuarioTeste, banco_migrado: str
 ) -> None:
-    conta = await criar_conta(cliente, usuario, lembrete=LEMBRETE)
+    conta = await criar_conta(cliente, usuario)
     mov = (await pagar(cliente, usuario, conta["id"])).json()
     assert lembretes_no_banco(banco_migrado, conta["id"])[0][0] == "CANCELADO"
     r = await cliente.delete(

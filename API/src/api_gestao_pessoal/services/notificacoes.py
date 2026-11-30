@@ -1,7 +1,8 @@
 """Leitura e marcação de notificações internas (§8.6.5).
 
-As notificações são criadas pelo processador de lembretes. Aqui só se
-listam, contam e marcam como lidas; ler não conclui nem paga nada (4.1.9).
+As notificações são criadas pelo processador de lembretes (importâncias e
+início de atividades). Aqui só se listam, contam e marcam como lidas; ler
+não conclui nem paga nada (4.1.9).
 """
 
 import uuid
@@ -13,15 +14,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api_gestao_pessoal.erros import CodigoErro, ErroNegocio
 from api_gestao_pessoal.models import (
+    Atividade,
     Importancia,
     LembreteImportancia,
     Notificacao,
 )
 from api_gestao_pessoal.schemas.comum import Pagina
 from api_gestao_pessoal.schemas.notificacao import (
+    AtividadeDaNotificacao,
     ImportanciaDaNotificacao,
     NaoLidasResposta,
     NotificacaoItem,
+    TipoAviso,
 )
 from api_gestao_pessoal.services.paginacao import (
     codificar_cursor,
@@ -35,28 +39,56 @@ ORDENACAO = "criada_em_desc"
 
 def _consulta() -> Any:  # noqa: ANN401
     return (
-        select(Notificacao, Importancia.id, Importancia.excluida_em)
-        .join(
+        select(
+            Notificacao,
+            Importancia.id,
+            Importancia.excluida_em,
+            Atividade.id,
+            Atividade.data_atividade,
+            Atividade.excluida_em,
+        )
+        .outerjoin(
             LembreteImportancia,
             LembreteImportancia.id == Notificacao.lembrete_id,
         )
-        .join(
+        .outerjoin(
             Importancia, Importancia.id == LembreteImportancia.importancia_id
         )
+        .outerjoin(Atividade, Atividade.id == Notificacao.atividade_id)
     )
 
 
 def _item(linha: Any) -> NotificacaoItem:  # noqa: ANN401
-    notificacao, importancia_id, excluida_em = linha
+    (
+        notificacao,
+        importancia_id,
+        importancia_excluida,
+        atividade_id,
+        atividade_data,
+        atividade_excluida,
+    ) = linha
+    importancia = atividade = None
+    if atividade_id is not None:
+        tipo = TipoAviso.ATIVIDADE
+        atividade = AtividadeDaNotificacao(
+            id=atividade_id,
+            data=atividade_data,
+            disponivel=atividade_excluida is None,
+        )
+    else:
+        tipo = TipoAviso.IMPORTANCIA
+        importancia = ImportanciaDaNotificacao(
+            id=importancia_id, disponivel=importancia_excluida is None
+        )
     return NotificacaoItem(
         id=notificacao.id,
+        tipo=tipo,
         titulo=notificacao.titulo,
         mensagem=notificacao.mensagem,
         criada_em=notificacao.criada_em,
         lida=notificacao.lida_em is not None,
-        importancia=ImportanciaDaNotificacao(
-            id=importancia_id, disponivel=excluida_em is None
-        ),
+        importancia=importancia,
+        atividade=atividade,
     )
 
 

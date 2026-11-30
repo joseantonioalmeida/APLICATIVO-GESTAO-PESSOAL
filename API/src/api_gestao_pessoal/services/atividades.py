@@ -255,6 +255,25 @@ async def materializar_dia(
     await _materializar_intervalo(sessao, list(series), dia, dia)
 
 
+async def materializar_janela(
+    sessao: AsyncSession, usuario_id: uuid.UUID, inicio: date, fim: date
+) -> None:
+    """Materializa `[inicio, fim]` de todas as séries do usuário (avisos)."""
+    series = (
+        await sessao.scalars(
+            select(SerieAtividade).where(
+                SerieAtividade.usuario_id == usuario_id,
+                SerieAtividade.data_referencia <= fim,
+                or_(
+                    SerieAtividade.data_final_repeticao.is_(None),
+                    SerieAtividade.data_final_repeticao >= inicio,
+                ),
+            )
+        )
+    ).all()
+    await _materializar_intervalo(sessao, list(series), inicio, fim)
+
+
 async def materializar_passado(
     sessao: AsyncSession, usuario_id: uuid.UUID, hoje: date
 ) -> None:

@@ -1,7 +1,9 @@
 """Agendamento e ciclo de vida dos lembretes de importâncias (§8.6).
 
-O envio de notificações é responsabilidade do processador (F9); aqui só se
-mantém a configuração e a situação da versão corrente de cada lembrete.
+Todo compromisso tem lembrete automático: no dia, no horário do compromisso
+ou, sem horário, às 09:00 (não há como desativar). O envio de notificações é
+responsabilidade do processador (F9); aqui só se mantém a configuração e a
+situação da versão corrente de cada lembrete.
 """
 
 import uuid
@@ -16,6 +18,8 @@ from api_gestao_pessoal.models import Importancia, LembreteImportancia
 from api_gestao_pessoal.models.enums import SituacaoLembrete
 from api_gestao_pessoal.tempo import ContextoUsuario, instante_local
 
+HORARIO_PADRAO = time(9, 0)
+
 
 @dataclass(frozen=True, slots=True)
 class ConfigLembrete:
@@ -23,6 +27,11 @@ class ConfigLembrete:
 
     antecedencia_dias: int
     horario: time
+
+
+def config_automatica(horario_compromisso: time | None) -> ConfigLembrete:
+    """No dia, no horário do compromisso ou às 09:00 quando não houver."""
+    return ConfigLembrete(0, horario_compromisso or HORARIO_PADRAO)
 
 
 def calcular_agendamento(
@@ -44,31 +53,21 @@ async def obter(
     )
 
 
-def config_de(lembrete: LembreteImportancia | None) -> ConfigLembrete | None:
-    """Configuração do lembrete, se houver e não estiver desativado."""
-    if lembrete is None or lembrete.situacao == SituacaoLembrete.DESATIVADO:
-        return None
-    return ConfigLembrete(lembrete.antecedencia_dias, lembrete.horario)
-
-
-async def reagendar(
+async def sincronizar(
     sessao: AsyncSession,
     importancia: Importancia,
-    config: ConfigLembrete | None,
     contexto: ContextoUsuario,
     *,
     pendente: bool,
 ) -> None:
-    """Aplica a configuração desejada à importância (§8.6.2).
+    """Agenda o lembrete automático da importância (§8.6.2).
 
-    `config=None` desativa. Valores iguais não criam nova versão.
+    Recalcula a partir da data e do horário atuais do compromisso. Valores
+    iguais não criam nova versão; um instante já passado (ou um compromisso
+    concluído) fica `CANCELADO`, sem notificação retroativa.
     """
+    config = config_automatica(importancia.horario)
     atual = await obter(sessao, importancia.id)
-    if config is None:
-        if atual is not None and atual.situacao != SituacaoLembrete.DESATIVADO:
-            atual.situacao = SituacaoLembrete.DESATIVADO
-            atual.enviado_em = None
-        return
     novo = calcular_agendamento(
         importancia.data_compromisso, config, contexto.fuso
     )

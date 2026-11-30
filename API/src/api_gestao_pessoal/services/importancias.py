@@ -42,7 +42,6 @@ from api_gestao_pessoal.schemas.importancia import (
     ImportanciaDetalhe,
     ImportanciaEdicao,
     ImportanciaItem,
-    LembreteEntrada,
     LembreteResposta,
     PagamentoVinculado,
     PeriodicidadeImportanciaApi,
@@ -53,7 +52,6 @@ from api_gestao_pessoal.schemas.importancia import (
 )
 from api_gestao_pessoal.services import lembretes
 from api_gestao_pessoal.services.autorizacao import obter_do_usuario_ou_404
-from api_gestao_pessoal.services.lembretes import ConfigLembrete
 from api_gestao_pessoal.services.paginacao import (
     codificar_cursor,
     decodificar_cursor,
@@ -88,10 +86,6 @@ MENSAGEM_CATEGORIA_INVALIDA = "Selecione uma categoria válida"
 MENSAGEM_VALOR_OBRIGATORIO = "Informe um valor previsto maior que zero"
 MENSAGEM_VALOR_PROIBIDO = (
     "Remova o valor previsto ou marque que possui despesa"
-)
-MENSAGEM_LEMBRETE_PASSADO = (
-    "O lembrete precisa estar em uma data e horário futuros. "
-    "Ajuste ou desative o lembrete"
 )
 MENSAGEM_DATA_FINAL = (
     "A data final da repetição não pode ser anterior à primeira ocorrência"
@@ -194,22 +188,6 @@ def _data_final(
             MENSAGEM_DATA_FINAL,
         )
     return final
-
-
-def _config(entrada: LembreteEntrada | None) -> ConfigLembrete | None:
-    if entrada is None:
-        return None
-    return ConfigLembrete(entrada.antecedencia_dias, entrada.horario)
-
-
-def _exigir_futuro(
-    config: ConfigLembrete, data: date, contexto: ContextoUsuario
-) -> None:
-    agendado = lembretes.calcular_agendamento(data, config, contexto.fuso)
-    if agendado <= contexto.agora:
-        raise _erro_campo(
-            "lembrete", "LEMBRETE_NO_PASSADO", MENSAGEM_LEMBRETE_PASSADO
-        )
 
 
 async def _categoria_ativa(
@@ -448,16 +426,13 @@ async def _materializar(
     serie: SerieImportancia,
     posicoes: range,
 ) -> list[tuple[uuid.UUID, int]]:
-    """Insere as posições faltantes e, se houver, os lembretes (§8.6.2)."""
+    """Insere as posições faltantes e os lembretes automáticos (§8.6.2)."""
     regra = _regra(serie)
     novas = await materializar_posicoes(
         sessao, Importancia, serie.id, posicoes, _valores_da_ocorrencia(serie)
     )
-    if novas and serie.lembrete_antecedencia_dias is not None:
-        assert serie.lembrete_horario is not None  # noqa: S101
-        config = ConfigLembrete(
-            serie.lembrete_antecedencia_dias, serie.lembrete_horario
-        )
+    if novas:
+        config = lembretes.config_automatica(serie.horario_padrao)
         linhas: list[dict[str, Any]] = []
         for imp_id, n in novas:
             data = data_da_posicao(regra, n)
@@ -573,9 +548,6 @@ async def criar(
     await _categoria_ativa(sessao, dados.categoria_id)
     _validar_despesa(dados.possui_despesa, dados.valor_previsto)
     data_final = _data_final(dados.repeticao, dados.data_compromisso)
-    config = _config(dados.lembrete)
-    if config is not None:
-        _exigir_futuro(config, dados.data_compromisso, contexto)
     if (
         dados.repeticao.periodicidade
         == PeriodicidadeImportanciaApi.NAO_REPETIR
@@ -592,11 +564,8 @@ async def criar(
         )
         sessao.add(imp)
         await sessao.flush()
-        if config is not None:
-            await lembretes.reagendar(
-                sessao, imp, config, contexto, pendente=True
-            )
-            await sessao.flush()
+        await lembretes.sincronizar(sessao, imp, contexto, pendente=True)
+        await sessao.flush()
         return await detalhe(sessao, contexto, imp.id)
     serie = SerieImportancia(
         usuario_id=contexto.usuario_id,
@@ -610,10 +579,6 @@ async def criar(
         data_final_repeticao=data_final,
         possui_despesa_padrao=dados.possui_despesa,
         valor_previsto_padrao=dados.valor_previsto,
-        lembrete_antecedencia_dias=config.antecedencia_dias
-        if config
-        else None,
-        lembrete_horario=config.horario if config else None,
     )
     sessao.add(serie)
     await sessao.flush()
@@ -1002,31 +967,6 @@ def _resolver_despesa(
     return possui, valor
 
 
-async def _sincronizar_lembrete(  # noqa: PLR0913
-    sessao: AsyncSession,
-    contexto: ContextoUsuario,
-    imp: Importancia,
-    dados: ImportanciaEdicao,
-    *,
-    data_mudou: bool,
-    pendente: bool,
-    validar_futuro: bool,
-) -> None:
-    """Reagenda/desativa o lembrete de uma linha após a edição (§8.6.2)."""
-    mexe = "lembrete" in dados.model_fields_set
-    if mexe:
-        config = _config(dados.lembrete)
-        if config is not None and validar_futuro and pendente:
-            _exigir_futuro(config, imp.data_compromisso, contexto)
-    else:
-        if not data_mudou:
-            return
-        config = lembretes.config_de(await lembretes.obter(sessao, imp.id))
-        if config is None:
-            return
-    await lembretes.reagendar(sessao, imp, config, contexto, pendente=pendente)
-
-
 def _aplicar(
     imp: Importancia,
     dados: ImportanciaEdicao,
@@ -1068,19 +1008,12 @@ async def editar(
     if escopo_serie:
         await _editar_serie(sessao, contexto, imp, dados, (possui, valor))
     else:
-        data_antiga = imp.data_compromisso
         if "data_compromisso" in campos and dados.data_compromisso:
             imp.data_compromisso = dados.data_compromisso
         _aplicar(imp, dados, possui, valor)
         await sessao.flush()
-        await _sincronizar_lembrete(
-            sessao,
-            contexto,
-            imp,
-            dados,
-            data_mudou=imp.data_compromisso != data_antiga,
-            pendente=not concluida,
-            validar_futuro=True,
+        await lembretes.sincronizar(
+            sessao, imp, contexto, pendente=not concluida
         )
         if (
             imp.serie_id is None
@@ -1100,8 +1033,6 @@ async def _converter_em_serie(
 ) -> None:
     """Avulsa vira a posição 1 de uma nova série (§8.5.7, passo 3)."""
     data_final = _data_final(repeticao, imp.data_compromisso)
-    lembrete = await lembretes.obter(sessao, imp.id)
-    config = lembretes.config_de(lembrete)
     serie = SerieImportancia(
         usuario_id=imp.usuario_id,
         categoria_id=imp.categoria_id,
@@ -1114,10 +1045,6 @@ async def _converter_em_serie(
         data_final_repeticao=data_final,
         possui_despesa_padrao=imp.possui_despesa,
         valor_previsto_padrao=imp.valor_previsto,
-        lembrete_antecedencia_dias=config.antecedencia_dias
-        if config
-        else None,
-        lembrete_horario=config.horario if config else None,
     )
     sessao.add(serie)
     await sessao.flush()
@@ -1180,12 +1107,6 @@ def _atualizar_padroes(
         serie.horario_padrao = dados.horario
     serie.possui_despesa_padrao = possui
     serie.valor_previsto_padrao = valor
-    if "lembrete" in campos:
-        config = _config(dados.lembrete)
-        serie.lembrete_antecedencia_dias = (
-            config.antecedencia_dias if config else None
-        )
-        serie.lembrete_horario = config.horario if config else None
 
 
 async def _editar_serie(
@@ -1208,10 +1129,6 @@ async def _editar_serie(
             sessao, contexto, serie, range(regra.numero_referencia, k)
         )
     nova_regra = _regra_proposta(imp, regra, dados, k)
-    config = _config(dados.lembrete)
-    if "lembrete" in dados.model_fields_set and config is not None:
-        data_da_linha = data_da_posicao(nova_regra, k) or imp.data_compromisso
-        _exigir_futuro(config, data_da_linha, contexto)
 
     serie.periodicidade = PeriodicidadeImportancia(nova_regra.periodicidade)
     serie.data_referencia = nova_regra.data_referencia
@@ -1236,21 +1153,12 @@ async def _editar_serie(
     for linha in linhas:
         n = linha.numero_ocorrencia
         if n is not None and posicao_valida(nova_regra, n):
-            data_antiga = linha.data_compromisso
             nova_data = data_da_posicao(nova_regra, n)
             if nova_data is not None:
                 linha.data_compromisso = nova_data
             _aplicar(linha, dados, possui, valor)
             await sessao.flush()
-            await _sincronizar_lembrete(
-                sessao,
-                contexto,
-                linha,
-                dados,
-                data_mudou=linha.data_compromisso != data_antiga,
-                pendente=True,
-                validar_futuro=False,
-            )
+            await lembretes.sincronizar(sessao, linha, contexto, pendente=True)
         else:
             await _excluir_linha(sessao, contexto, linha)
 

@@ -9,10 +9,11 @@ from api_gestao_pessoal.database import SessaoDep
 from api_gestao_pessoal.dependencias import ContextoDep
 from api_gestao_pessoal.schemas.comum import Pagina
 from api_gestao_pessoal.schemas.notificacao import (
+    AgendaResposta,
     NaoLidasResposta,
     NotificacaoItem,
 )
-from api_gestao_pessoal.services import notificacoes
+from api_gestao_pessoal.services import avisos, notificacoes
 from api_gestao_pessoal.services.paginacao import (
     LIMITE_MAXIMO,
     LIMITE_PADRAO,
@@ -40,6 +41,18 @@ async def notificacoes_nao_lidas(
     sessao: SessaoDep, contexto: ContextoDep
 ) -> NaoLidasResposta:
     return await notificacoes.contar_nao_lidas(sessao, contexto)
+
+
+@router.get("/agenda")
+async def agenda_de_avisos(
+    sessao: SessaoDep,
+    contexto: ContextoDep,
+    dias: Annotated[int, Query(ge=1, le=31)] = avisos.DIAS_AGENDA,
+) -> AgendaResposta:
+    """Avisos futuros para o aplicativo agendar no aparelho."""
+    resposta = await avisos.agenda(sessao, contexto, dias)
+    await sessao.commit()  # a consulta materializa ocorrências
+    return resposta
 
 
 @router.post("/{notificacao_id}/leitura")
