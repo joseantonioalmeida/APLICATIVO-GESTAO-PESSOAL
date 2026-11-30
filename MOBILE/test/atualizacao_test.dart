@@ -1,0 +1,169 @@
+// Aviso de atualização do APK (passo 5): comparação de versões, download
+// seguro e o diálogo exibido ao abrir o app.
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:minhavida/atualizacao/atualizacao.dart';
+import 'package:minhavida/atualizacao/aviso_atualizacao.dart';
+import 'package:minhavida/data/repositorio_memoria.dart';
+
+const _v2 = VersaoApp(
+  codigo: 2,
+  nome: '0.2.0',
+  apkUrl: 'https://exemplo.com/MinhaVida-0.2.0.apk',
+  novidades: 'Aviso de atualização',
+);
+
+class _RepoComVersao extends RepositorioMemoria {
+  _RepoComVersao(this.versao);
+  final VersaoApp? versao;
+
+  @override
+  Future<VersaoApp?> versaoMaisRecente() async => versao;
+}
+
+class _AparelhoFalso implements AtualizadorAparelho {
+  _AparelhoFalso(this.instalada);
+  final int? instalada;
+
+  @override
+  Future<int?> versaoInstalada() async => instalada;
+
+  @override
+  Future<String> pastaDownload() async => Directory.systemTemp.path;
+
+  @override
+  Future<ResultadoInstalacao> instalar(String caminhoApk) async =>
+      ResultadoInstalacao.iniciada;
+}
+
+Future<void> _abrir(
+  WidgetTester t, {
+  required VersaoApp? publicada,
+  required int? instalada,
+}) async {
+  await t.pumpWidget(
+    MaterialApp(
+      home: Builder(
+        builder: (context) => TextButton(
+          onPressed: () => verificarAtualizacao(
+            context,
+            repositorio: _RepoComVersao(publicada),
+            aparelho: _AparelhoFalso(instalada),
+          ),
+          child: const Text('abrir'),
+        ),
+      ),
+    ),
+  );
+  await t.tap(find.text('abrir'));
+  await t.pumpAndSettle();
+}
+
+void main() {
+  group('haAtualizacao', () {
+    test('só quando o publicado é maior que o instalado', () {
+      expect(haAtualizacao(_v2, 1), isTrue);
+      expect(haAtualizacao(_v2, 2), isFalse);
+      expect(haAtualizacao(_v2, 3), isFalse);
+      expect(haAtualizacao(null, 1), isFalse);
+      // Plataforma sem atualização (web, iOS): nunca avisa.
+      expect(haAtualizacao(_v2, null), isFalse);
+    });
+  });
+
+  group('baixarApk', () {
+    late Directory pasta;
+    setUp(() => pasta = Directory.systemTemp.createTempSync('apk'));
+    tearDown(() => pasta.deleteSync(recursive: true));
+
+    MockClient servidor(List<List<int>> blocos, {int? tamanho, int st = 200}) {
+      return MockClient.streaming((_, _) async {
+        return http.StreamedResponse(
+          Stream.fromIterable(blocos),
+          st,
+          contentLength: tamanho,
+        );
+      });
+    }
+
+    test('grava o arquivo e informa o progresso', () async {
+      final progresso = <double?>[];
+      final arquivo = await baixarApk(
+        'https://exemplo.com/a.apk',
+        '${pasta.path}/a.apk',
+        aoProgredir: progresso.add,
+        cliente: servidor([
+          [1, 2],
+          [3, 4],
+        ], tamanho: 4),
+      );
+      expect(await arquivo.readAsBytes(), [1, 2, 3, 4]);
+      expect(progresso, [0.5, 1.0]);
+      expect(File('${pasta.path}/a.apk.parcial').existsSync(), isFalse);
+    });
+
+    test('download incompleto não deixa arquivo para instalar', () async {
+      await expectLater(
+        baixarApk(
+          'https://exemplo.com/a.apk',
+          '${pasta.path}/a.apk',
+          cliente: servidor([
+            [1, 2],
+          ], tamanho: 10),
+        ),
+        throwsA(isA<HttpException>()),
+      );
+      expect(pasta.listSync(), isEmpty);
+    });
+
+    test('erro do servidor não grava nada', () async {
+      await expectLater(
+        baixarApk(
+          'https://exemplo.com/a.apk',
+          '${pasta.path}/a.apk',
+          cliente: servidor([], st: 404),
+        ),
+        throwsA(isA<HttpException>()),
+      );
+      expect(pasta.listSync(), isEmpty);
+    });
+  });
+
+  group('aviso ao abrir', () {
+    testWidgets('versão nova: oferece atualizar', (t) async {
+      await _abrir(t, publicada: _v2, instalada: 1);
+      expect(find.text('Nova versão disponível'), findsOneWidget);
+      expect(
+        find.text('A versão 0.2.0 do MinhaVida está disponível.'),
+        findsOneWidget,
+      );
+      expect(find.text('Aviso de atualização'), findsOneWidget);
+      expect(find.text('Atualizar'), findsOneWidget);
+      // "Agora não" fecha sem baixar nada.
+      await t.tap(find.text('Agora não'));
+      await t.pumpAndSettle();
+      expect(find.text('Nova versão disponível'), findsNothing);
+      expect(find.text('Baixando atualização'), findsNothing);
+    });
+
+    testWidgets('mesma versão: não avisa', (t) async {
+      await _abrir(t, publicada: _v2, instalada: 2);
+      expect(find.text('Nova versão disponível'), findsNothing);
+    });
+
+    testWidgets('nada publicado: não avisa', (t) async {
+      await _abrir(t, publicada: null, instalada: 1);
+      expect(find.text('Nova versão disponível'), findsNothing);
+    });
+
+    testWidgets('plataforma sem atualização: não avisa', (t) async {
+      await _abrir(t, publicada: _v2, instalada: null);
+      expect(find.text('Nova versão disponível'), findsNothing);
+    });
+  });
+}

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -33,11 +35,31 @@ android {
         multiDexEnabled = true
     }
 
+    // Chave de release do MinhaVida: android/key.properties (fora do Git)
+    // aponta para o .jks. Toda atualização do APK precisa da MESMA chave.
+    // Sem o arquivo, a release usa a chave de debug (só para testes locais).
+    val chaveRelease = rootProject.file("key.properties")
+    signingConfigs {
+        if (chaveRelease.exists()) {
+            val props = Properties().apply {
+                chaveRelease.inputStream().use { load(it) }
+            }
+            create("release") {
+                storeFile = file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (chaveRelease.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }
@@ -54,4 +76,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // FileProvider do aviso de atualização (ArquivosAtualizacao.kt).
+    implementation("androidx.core:core:1.13.1")
 }

@@ -1,3 +1,4 @@
+import '../atualizacao/atualizacao.dart';
 import '../models/modelos.dart';
 
 /// Contrato de dados do aplicativo.
@@ -137,6 +138,10 @@ abstract class Repositorio {
 
   /// Avisos futuros (próximos dias) para agendar no aparelho.
   Future<List<AvisoAgendado>> agendaAvisos();
+
+  // ------------------------------------------------------------ Atualização
+  /// Versão mais recente do APK publicada; `null` quando não há.
+  Future<VersaoApp?> versaoMaisRecente();
 
   // ------------------------------------------------------- Assistente de voz
   /// Abre uma conversa ("Olá, como posso ajudar?").

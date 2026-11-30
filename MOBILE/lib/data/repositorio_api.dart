@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../atualizacao/atualizacao.dart';
 import '../models/modelos.dart';
 import 'cliente_api.dart';
 import 'repositorio.dart';
@@ -1002,6 +1003,20 @@ class RepositorioApi implements Repositorio {
           );
         }(),
     ];
+  }
+
+  @override
+  Future<VersaoApp?> versaoMaisRecente() async {
+    // Pública: funciona também na tela de entrada. 204 = nada publicado.
+    final corpo = await cliente.get('/api/v1/app/versao', autenticado: false);
+    if (corpo == null) return null;
+    final j = _mapa(corpo);
+    return VersaoApp(
+      codigo: j['versao_codigo'] as int,
+      nome: j['versao_nome'] as String,
+      apkUrl: j['apk_url'] as String,
+      novidades: j['novidades'] as String?,
+    );
   }
 
   @override

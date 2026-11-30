@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'atualizacao/atualizacao.dart';
+import 'atualizacao/aviso_atualizacao.dart';
 import 'avisos/avisos_aparelho.dart';
 import 'avisos/coordenador_avisos.dart';
 import 'core/theme.dart';
@@ -16,9 +18,13 @@ class MinhaVidaApp extends StatefulWidget {
     required this.repositorio,
     this.relogio,
     this.avisosAparelho,
+    this.atualizador,
   });
 
   final Repositorio repositorio;
+
+  /// Atualização do APK (padrão: [criarAtualizadorAparelho]).
+  final AtualizadorAparelho? atualizador;
 
   /// Notificações do aparelho (padrão: [criarAvisosAparelho]).
   final AvisosAparelho? avisosAparelho;
@@ -50,6 +56,16 @@ class _MinhaVidaAppState extends State<MinhaVidaApp> {
     _dados.addListener(_avisos.dadosMudaram);
     _avisos.preparar().whenComplete(() {
       if (mounted && _logado) _avisos.entrar();
+    });
+    // Aviso de nova versão: uma vez por abertura, logado ou não.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final contexto = _navigatorKey.currentState?.overlay?.context;
+      if (!mounted || contexto == null) return;
+      verificarAtualizacao(
+        contexto,
+        repositorio: widget.repositorio,
+        aparelho: widget.atualizador ?? criarAtualizadorAparelho(),
+      );
     });
   }
 

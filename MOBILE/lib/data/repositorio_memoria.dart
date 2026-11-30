@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../atualizacao/atualizacao.dart';
 import '../core/formatadores.dart';
 import '../models/modelos.dart';
 import 'repositorio.dart';
@@ -882,6 +883,10 @@ class RepositorioMemoria implements Repositorio {
     l.sort((a, b) => b.geradaEm.compareTo(a.geradaEm));
     return l;
   }
+
+  /// Modo demonstração: sem servidor, não há versão publicada.
+  @override
+  Future<VersaoApp?> versaoMaisRecente() async => null;
 
   @override
   Future<List<AvisoAgendado>> agendaAvisos() async {
