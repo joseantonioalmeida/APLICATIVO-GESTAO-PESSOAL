@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'app.dart';
+import 'data/armazenamento_sessao.dart';
 import 'data/cliente_api.dart';
 import 'data/repositorio.dart';
 import 'data/repositorio_api.dart';
@@ -23,16 +24,21 @@ const _apiUrl = String.fromEnvironment('API_URL');
 /// Fuso IANA enviado no cadastro (padrão: deduzido do aparelho).
 const _fuso = String.fromEnvironment('FUSO_HORARIO');
 
-Repositorio _criarRepositorio() {
+Future<Repositorio> _criarRepositorio() async {
   if (_usarMemoria) return RepositorioMemoria(demonstracao: _dadosDemo);
   final url = _apiUrl.isNotEmpty
       ? _apiUrl
       : (defaultTargetPlatform == TargetPlatform.android && !kIsWeb
             ? 'http://10.0.2.2:8000'
             : 'http://localhost:8000');
+  // A sessão fica no cofre do aparelho: o token é lido antes de abrir o app,
+  // e a tela de espera aparece enquanto o servidor o valida.
+  final armazenamento = criarArmazenamentoSessao();
   return RepositorioApi(
     cliente: ClienteApi(base: Uri.parse(url)),
     fusoHorario: _fuso.isEmpty ? null : _fuso,
+    armazenamento: armazenamento,
+    tokenSalvo: await armazenamento.lerToken(),
   );
 }
 
@@ -41,5 +47,5 @@ Future<void> main() async {
   await initializeDateFormatting('pt_BR');
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
-  runApp(MinhaVidaApp(repositorio: _criarRepositorio()));
+  runApp(MinhaVidaApp(repositorio: await _criarRepositorio()));
 }

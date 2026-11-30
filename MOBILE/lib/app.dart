@@ -8,6 +8,7 @@ import 'avisos/coordenador_avisos.dart';
 import 'core/theme.dart';
 import 'data/repositorio.dart';
 import 'screens/auth/login_screen.dart';
+import 'screens/auth/restauracao_screen.dart';
 import 'shell/main_shell.dart';
 import 'state/app_scope.dart';
 
@@ -41,10 +42,17 @@ class _MinhaVidaAppState extends State<MinhaVidaApp> {
   final _navegacao = Navegacao();
   final _dados = BarramentoDados();
   late bool _logado = widget.repositorio.usuario != null;
+
+  /// Há uma sessão guardada no aparelho esperando o servidor confirmá-la.
+  late bool _restaurando = !_logado && widget.repositorio.aguardandoRestauracao;
+  bool _semConexao = false;
   late final _avisos = CoordenadorAvisos(
     repositorio: widget.repositorio,
     aparelho: widget.avisosAparelho ?? criarAvisosAparelho(),
   );
+
+  /// Aparelho de avisos preparado (permite entrar com a sessão retomada).
+  late final Future<void> _preparado = _avisos.preparar();
 
   @override
   void initState() {
@@ -54,9 +62,10 @@ class _MinhaVidaAppState extends State<MinhaVidaApp> {
       if (mounted && _logado) _sair();
     };
     _dados.addListener(_avisos.dadosMudaram);
-    _avisos.preparar().whenComplete(() {
+    _preparado.whenComplete(() {
       if (mounted && _logado) _avisos.entrar();
     });
+    if (_restaurando) _restaurar();
     // Aviso de nova versão: uma vez por abertura, logado ou não.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final contexto = _navigatorKey.currentState?.overlay?.context;
@@ -74,6 +83,35 @@ class _MinhaVidaAppState extends State<MinhaVidaApp> {
     _dados.removeListener(_avisos.dadosMudaram);
     _avisos.dispose();
     super.dispose();
+  }
+
+  Future<void> _restaurar() async {
+    final resultado = await widget.repositorio.restaurarSessao();
+    if (!mounted) return;
+    switch (resultado) {
+      case ResultadoRestauracao.restaurada:
+        await _preparado;
+        if (!mounted) return;
+        _entrar();
+        setState(() => _restaurando = false);
+      case ResultadoRestauracao.semSessao:
+        setState(() => _restaurando = false);
+      case ResultadoRestauracao.semConexao:
+        setState(() => _semConexao = true);
+    }
+  }
+
+  void _tentarRestaurarDeNovo() {
+    setState(() => _semConexao = false);
+    _restaurar();
+  }
+
+  void _entrarComOutraConta() {
+    widget.repositorio.sair(); // descarta a sessão guardada
+    setState(() {
+      _restaurando = false;
+      _semConexao = false;
+    });
   }
 
   void _entrar() {
@@ -115,7 +153,13 @@ class _MinhaVidaAppState extends State<MinhaVidaApp> {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        home: _logado
+        home: _restaurando
+            ? RestauracaoScreen(
+                semConexao: _semConexao,
+                aoTentarNovamente: _tentarRestaurarDeNovo,
+                aoEntrarComOutraConta: _entrarComOutraConta,
+              )
+            : _logado
             ? MainShell(key: ValueKey(widget.repositorio.usuario?.id))
             : const LoginScreen(),
       ),

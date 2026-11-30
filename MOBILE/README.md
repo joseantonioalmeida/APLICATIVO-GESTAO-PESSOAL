@@ -21,7 +21,8 @@ flutter run                                                 # emulador Android (
   depois abra `http://localhost:3000` no navegador do Windows.
 - Sem `API_URL`: Android → `http://10.0.2.2:8000`; demais plataformas → `http://localhost:8000`.
 - O fuso do cadastro é deduzido do aparelho (Brasil); para forçar: `--dart-define=FUSO_HORARIO=America/Sao_Paulo`.
-- A sessão fica só em memória: o login é pedido a cada abertura do aplicativo.
+- A sessão fica guardada no cofre do aparelho (Android Keystore / iOS Keychain; no navegador, só em memória). O app abre direto na tela inicial até o token vencer (24 h) ou o usuário sair da conta. Senha trocada ou token recusado pela API voltam ao login.
+- O login tem limite de 5 senhas erradas por IP a cada 15 minutos (a API responde 429); veja `API/docs/operacao/operacao.md`.
 - As notificações do sino dependem do processador de lembretes da API
   (`uv run python -m api_gestao_pessoal.jobs.processar_lembretes`).
 
@@ -40,6 +41,7 @@ flutter test --update-goldens test/telas_golden_test.dart   # gera imagens das t
 # Integração contra a API real (API no ar; cada execução cria usuários novos):
 API_URL_TESTE=http://localhost:8000 flutter test test/integracao_api_test.dart test/integracao_ui_test.dart
 ```
+Cada execução faz 2 logins com senha errada de propósito. Como a API limita 5 por IP a cada 15 minutos, mais de duas execuções seguidas na mesma API esbarram no 429; para rodar à vontade, suba a API local com `LOGIN_MAX_TENTATIVAS=1000` no `.env`.
 
 ## Arquitetura
 - `lib/data/repositorio.dart`: **contrato** de dados, com duas implementações:

@@ -14,7 +14,10 @@
     <!-- Aviso de atualização: abrir o instalador com o APK novo baixado.
          O Android ainda pede a confirmação do usuário a cada instalação. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <!-- allowBackup=false: o backup do Google não pode restaurar o token do
+         cofre em outro aparelho (a chave do Keystore não acompanha). -->
     <application
+        android:allowBackup="false"
         android:label="MinhaVida"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

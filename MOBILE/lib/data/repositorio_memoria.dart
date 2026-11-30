@@ -83,6 +83,13 @@ class RepositorioMemoria implements Repositorio {
   }
 
   @override
+  bool get aguardandoRestauracao => false;
+
+  @override
+  Future<ResultadoRestauracao> restaurarSessao() async =>
+      ResultadoRestauracao.semSessao;
+
+  @override
   void sair() => _logada = null;
 
   @override

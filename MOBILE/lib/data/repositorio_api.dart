@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../atualizacao/atualizacao.dart';
 import '../models/modelos.dart';
+import 'armazenamento_sessao.dart';
 import 'cliente_api.dart';
 import 'repositorio.dart';
 
@@ -18,6 +19,8 @@ class RepositorioApi implements Repositorio {
     required this.cliente,
     String? fusoHorario,
     DateTime Function()? relogio,
+    this._armazenamento,
+    this._tokenSalvo,
   }) : _fuso = fusoHorario,
        _relogio = relogio ?? DateTime.now {
     cliente.aoSessaoExpirada = _sessaoExpirou;
@@ -26,6 +29,15 @@ class RepositorioApi implements Repositorio {
   final ClienteApi cliente;
   final String? _fuso;
   final DateTime Function() _relogio;
+
+  /// Onde o token fica entre as aberturas do app (`null`: não guarda).
+  final ArmazenamentoSessao? _armazenamento;
+
+  /// Token lido do aparelho na abertura, ainda não validado pelo servidor.
+  String? _tokenSalvo;
+
+  /// Gravações e remoções do token numa fila: a ordem é a das chamadas.
+  Future<void> _filaArmazenamento = Future.value();
 
   Usuario? _usuario;
   _Catalogos? _catalogos;
@@ -46,6 +58,16 @@ class RepositorioApi implements Repositorio {
     _cursores.clear();
     _painelImp = null;
     cliente.token = null;
+    _tokenSalvo = null;
+    _persistir((a) => a.apagar());
+  }
+
+  void _persistir(Future<void> Function(ArmazenamentoSessao a) operacao) {
+    final a = _armazenamento;
+    if (a == null) return;
+    _filaArmazenamento = _filaArmazenamento
+        .then((_) => operacao(a))
+        .catchError((Object _) {});
   }
 
   /// Chamado após qualquer gravação: descarta caches de leitura.
@@ -222,11 +244,14 @@ class RepositorioApi implements Repositorio {
         'senha': senha,
       }, autenticado: false),
     );
-    cliente.token = t['access_token'] as String;
+    final token = t['access_token'] as String;
+    cliente.token = token;
     try {
       final u = _lerUsuario(_mapa(await cliente.get('/api/v1/usuarios/me')));
       _catalogos = null;
       _mudou();
+      _tokenSalvo = null;
+      _persistir((a) => a.gravarToken(token));
       return _usuario = u;
     } on Object {
       _limpar();
@@ -250,6 +275,35 @@ class RepositorioApi implements Repositorio {
       'fuso_horario': _fusoHorario,
     }, autenticado: false);
     return entrar(email, senha);
+  }
+
+  @override
+  bool get aguardandoRestauracao => _tokenSalvo != null && _usuario == null;
+
+  @override
+  Future<ResultadoRestauracao> restaurarSessao() async {
+    final token = _tokenSalvo;
+    if (token == null) return ResultadoRestauracao.semSessao;
+    cliente.token = token;
+    try {
+      final u = _lerUsuario(_mapa(await cliente.get('/api/v1/usuarios/me')));
+      _catalogos = null;
+      _mudou();
+      _tokenSalvo = null;
+      _usuario = u;
+      return ResultadoRestauracao.restaurada;
+    } on ErroApp catch (e) {
+      if (e.status == 401) {
+        // Vencida (24 h) ou invalidada por troca de senha: volta ao login.
+        _limpar();
+        return ResultadoRestauracao.semSessao;
+      }
+      cliente.token = null;
+      return ResultadoRestauracao.semConexao;
+    } on Object {
+      cliente.token = null;
+      return ResultadoRestauracao.semConexao;
+    }
   }
 
   @override

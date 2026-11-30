@@ -1,6 +1,18 @@
 import '../atualizacao/atualizacao.dart';
 import '../models/modelos.dart';
 
+/// Resultado de tentar retomar a sessão guardada no aparelho.
+enum ResultadoRestauracao {
+  /// O servidor aceitou o token guardado: o usuário já está entrando.
+  restaurada,
+
+  /// Não havia sessão, ou o servidor a recusou (vencida ou senha trocada).
+  semSessao,
+
+  /// Não deu para falar com o servidor; a sessão guardada foi mantida.
+  semConexao,
+}
+
 /// Contrato de dados do aplicativo.
 ///
 /// Implementações: [RepositorioApi] (API MinhaVida, padrão) e
@@ -13,6 +25,13 @@ abstract class Repositorio {
 
   // ------------------------------------------------------------------ Conta
   Usuario? get usuario;
+
+  /// `true` enquanto há uma sessão guardada no aparelho ainda não validada
+  /// pelo servidor (o aplicativo mostra a tela de espera em vez do login).
+  bool get aguardandoRestauracao;
+
+  /// Valida a sessão guardada (token) e carrega o usuário. Nunca lança.
+  Future<ResultadoRestauracao> restaurarSessao();
 
   /// Lança [ErroApp] com a mensagem exibida na tela quando inválido.
   Future<Usuario> entrar(String email, String senha);
