@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -51,6 +53,13 @@ class _MinhaVidaAppState extends State<MinhaVidaApp> {
     aparelho: widget.avisosAparelho ?? criarAvisosAparelho(),
   );
 
+  /// Aviso de nova versão: camada própria, acima das telas (não é uma rota,
+  /// então login, logout e a restauração da sessão não o fecham).
+  late final _atualizacao = ControleAtualizacao(
+    repositorio: widget.repositorio,
+    aparelho: widget.atualizador ?? criarAtualizadorAparelho(),
+  );
+
   /// Aparelho de avisos preparado (permite entrar com a sessão retomada).
   late final Future<void> _preparado = _avisos.preparar();
 
@@ -67,21 +76,14 @@ class _MinhaVidaAppState extends State<MinhaVidaApp> {
     });
     if (_restaurando) _restaurar();
     // Aviso de nova versão: uma vez por abertura, logado ou não.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final contexto = _navigatorKey.currentState?.overlay?.context;
-      if (!mounted || contexto == null) return;
-      verificarAtualizacao(
-        contexto,
-        repositorio: widget.repositorio,
-        aparelho: widget.atualizador ?? criarAtualizadorAparelho(),
-      );
-    });
+    unawaited(_atualizacao.verificar());
   }
 
   @override
   void dispose() {
     _dados.removeListener(_avisos.dadosMudaram);
     _avisos.dispose();
+    _atualizacao.dispose();
     super.dispose();
   }
 
@@ -153,6 +155,10 @@ class _MinhaVidaAppState extends State<MinhaVidaApp> {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
+        builder: (context, child) => CamadaAtualizacao(
+          controle: _atualizacao,
+          child: child ?? const SizedBox.shrink(),
+        ),
         home: _restaurando
             ? RestauracaoScreen(
                 semConexao: _semConexao,

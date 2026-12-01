@@ -9,7 +9,11 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:minhavida/atualizacao/atualizacao.dart';
 import 'package:minhavida/atualizacao/aviso_atualizacao.dart';
+import 'package:minhavida/app.dart';
+import 'package:minhavida/avisos/avisos_aparelho.dart';
 import 'package:minhavida/data/repositorio_memoria.dart';
+
+import 'apoio/app_teste.dart';
 
 const _v2 = VersaoApp(
   codigo: 2,
@@ -41,27 +45,28 @@ class _AparelhoFalso implements AtualizadorAparelho {
       ResultadoInstalacao.iniciada;
 }
 
-Future<void> _abrir(
+Future<ControleAtualizacao> _abrir(
   WidgetTester t, {
   required VersaoApp? publicada,
   required int? instalada,
+  BaixarApk? baixar,
 }) async {
+  final controle = ControleAtualizacao(
+    repositorio: _RepoComVersao(publicada),
+    aparelho: _AparelhoFalso(instalada),
+    baixar: baixar,
+  );
+  addTearDown(controle.dispose);
   await t.pumpWidget(
     MaterialApp(
-      home: Builder(
-        builder: (context) => TextButton(
-          onPressed: () => verificarAtualizacao(
-            context,
-            repositorio: _RepoComVersao(publicada),
-            aparelho: _AparelhoFalso(instalada),
-          ),
-          child: const Text('abrir'),
-        ),
-      ),
+      builder: (_, child) =>
+          CamadaAtualizacao(controle: controle, child: child!),
+      home: const Scaffold(body: Text('tela do app')),
     ),
   );
-  await t.tap(find.text('abrir'));
+  await controle.verificar();
   await t.pumpAndSettle();
+  return controle;
 }
 
 void main() {
@@ -164,6 +169,82 @@ void main() {
     testWidgets('plataforma sem atualização: não avisa', (t) async {
       await _abrir(t, publicada: _v2, instalada: null);
       expect(find.text('Nova versão disponível'), findsNothing);
+    });
+
+    testWidgets('não some sozinho nem com popUntil do navegador', (t) async {
+      await _abrir(t, publicada: _v2, instalada: 1);
+      final nav = Navigator.of(t.element(find.text('tela do app')));
+      // É o que o app faz ao entrar, sair ou terminar de restaurar a sessão.
+      nav.popUntil((r) => r.isFirst);
+      await t.pump(const Duration(seconds: 30));
+      await t.pumpAndSettle();
+      expect(find.text('Nova versão disponível'), findsOneWidget);
+    });
+
+    testWidgets(
+      'no app real: o aviso cobre o login e Agora não libera a tela',
+      (t) async {
+        await iniciarLocale();
+        final repo = _RepoComVersao(_v2);
+        await t.pumpWidget(
+          MinhaVidaApp(
+            repositorio: repo,
+            relogio: relogioFixo,
+            avisosAparelho: AvisosIndisponiveis(),
+            atualizador: _AparelhoFalso(1),
+          ),
+        );
+        await t.pumpAndSettle();
+        expect(find.text('Nova versão disponível'), findsOneWidget);
+        // O aviso cobre o login; "Agora não" libera a tela.
+        await t.tap(find.text('Agora não'));
+        await t.pumpAndSettle();
+        expect(find.text('Nova versão disponível'), findsNothing);
+        expect(find.text('Bem-vindo de volta'), findsOneWidget);
+      },
+    );
+
+    testWidgets('a camada bloqueia toques na tela de baixo', (t) async {
+      await _abrir(t, publicada: _v2, instalada: 1);
+      expect(find.byType(ModalBarrier), findsWidgets);
+      await t.tapAt(const Offset(5, 5));
+      await t.pumpAndSettle();
+      expect(find.text('Nova versão disponível'), findsOneWidget);
+    });
+
+    testWidgets('atualizar baixa e abre o instalador', (t) async {
+      var baixou = false;
+      final controle = await _abrir(
+        t,
+        publicada: _v2,
+        instalada: 1,
+        baixar: (url, destino, {aoProgredir}) async {
+          baixou = true;
+          expect(url, _v2.apkUrl);
+          return File(destino);
+        },
+      );
+      await t.tap(find.text('Atualizar'));
+      await t.pumpAndSettle();
+      expect(baixou, isTrue);
+      expect(controle.fase, FaseAtualizacao.nenhuma);
+      expect(find.text('Baixando atualização'), findsNothing);
+    });
+
+    testWidgets('falha no download mostra aviso e pode fechar', (t) async {
+      await _abrir(
+        t,
+        publicada: _v2,
+        instalada: 1,
+        baixar: (url, destino, {aoProgredir}) async =>
+            throw const HttpException('sem rede'),
+      );
+      await t.tap(find.text('Atualizar'));
+      await t.pumpAndSettle();
+      expect(find.text('Não foi possível atualizar'), findsOneWidget);
+      await t.tap(find.text('Fechar'));
+      await t.pumpAndSettle();
+      expect(find.text('Não foi possível atualizar'), findsNothing);
     });
   });
 }

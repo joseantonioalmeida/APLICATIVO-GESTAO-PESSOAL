@@ -1,141 +1,254 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 
 import '../data/repositorio.dart';
-import '../widgets/comuns.dart';
 import 'atualizacao.dart';
 
-/// Ao abrir o app: consulta a versão publicada e, se houver uma mais nova,
-/// oferece baixar e instalar. Qualquer falha na consulta é silenciosa (o app
-/// segue funcionando); "Agora não" só volta a avisar na próxima abertura.
-Future<void> verificarAtualizacao(
-  BuildContext context, {
-  required Repositorio repositorio,
-  required AtualizadorAparelho aparelho,
-}) async {
-  final instalada = await aparelho.versaoInstalada();
-  if (instalada == null) return;
-  VersaoApp? publicada;
-  try {
-    publicada = await repositorio.versaoMaisRecente();
-  } on Object {
-    return;
+/// Em que ponto está o aviso de nova versão.
+enum FaseAtualizacao { nenhuma, oferta, baixando, permissao, falha }
+
+/// Baixa o APK (injetável nos testes).
+typedef BaixarApk = Future<File> Function(
+  String url,
+  String destino, {
+  void Function(double? progresso)? aoProgredir,
+});
+
+Future<File> _baixarPadrao(
+  String url,
+  String destino, {
+  void Function(double? progresso)? aoProgredir,
+}) => baixarApk(url, destino, aoProgredir: aoProgredir);
+
+/// Estado do aviso de atualização.
+///
+/// O aviso NÃO é uma rota do navegador: é uma camada desenhada por
+/// [CamadaAtualizacao] acima de todas as telas. Assim, login, logout ou a
+/// restauração da sessão (que fazem `popUntil`) não o fecham sozinhos; ele só
+/// some quando a pessoa escolhe "Agora não", cancela ou conclui.
+class ControleAtualizacao extends ChangeNotifier {
+  ControleAtualizacao({
+    required this.repositorio,
+    required this.aparelho,
+    BaixarApk? baixar,
+  }) : _baixar = baixar ?? _baixarPadrao;
+
+  final Repositorio repositorio;
+  final AtualizadorAparelho aparelho;
+  final BaixarApk _baixar;
+
+  FaseAtualizacao _fase = FaseAtualizacao.nenhuma;
+  VersaoApp? _versao;
+  double? _progresso;
+  String? _caminho;
+  bool _descartado = false;
+  bool _consultou = false;
+
+  FaseAtualizacao get fase => _fase;
+  VersaoApp? get versao => _versao;
+
+  /// 0 a 1; `null` quando o servidor não informa o tamanho.
+  double? get progresso => _progresso;
+
+  void _mudar(FaseAtualizacao fase) {
+    if (_descartado) return;
+    _fase = fase;
+    notifyListeners();
   }
-  if (!haAtualizacao(publicada, instalada) || !context.mounted) return;
-  final versao = publicada!;
-  final aceitou = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: const Text('Nova versão disponível'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('A versão ${versao.nome} do MinhaVida está disponível.'),
-          if (versao.novidades != null) ...[
-            const SizedBox(height: 12),
-            Text(versao.novidades!),
-          ],
-          const SizedBox(height: 12),
-          const Text(
-            'Seus dados ficam guardados no servidor e não serão perdidos.',
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Agora não'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(ctx).pop(true),
-          child: const Text('Atualizar'),
-        ),
-      ],
-    ),
-  );
-  if (aceitou != true || !context.mounted) return;
-  await _baixarEInstalar(context, versao, aparelho);
+
+  /// Consulta a versão publicada, uma vez por abertura. Qualquer falha na
+  /// consulta é silenciosa: o app segue funcionando.
+  Future<void> verificar() async {
+    if (_consultou) return;
+    _consultou = true;
+    final instalada = await aparelho.versaoInstalada();
+    if (instalada == null) return;
+    VersaoApp? publicada;
+    try {
+      publicada = await repositorio.versaoMaisRecente();
+    } on Object {
+      return;
+    }
+    if (_descartado || !haAtualizacao(publicada, instalada)) return;
+    _versao = publicada;
+    _mudar(FaseAtualizacao.oferta);
+  }
+
+  /// "Agora não" / "Cancelar" / "Fechar": só volta a avisar na próxima abertura.
+  void dispensar() {
+    if (_fase == FaseAtualizacao.baixando) return;
+    _mudar(FaseAtualizacao.nenhuma);
+  }
+
+  /// "Atualizar": baixa e instala.
+  Future<void> aceitar() async {
+    final versao = _versao;
+    if (versao == null || _fase != FaseAtualizacao.oferta) return;
+    _progresso = null;
+    _mudar(FaseAtualizacao.baixando);
+    try {
+      final pasta = await aparelho.pastaDownload();
+      _caminho = (await _baixar(
+        versao.apkUrl,
+        '$pasta/MinhaVida-${versao.codigo}.apk',
+        aoProgredir: (p) {
+          _progresso = p;
+          if (!_descartado) notifyListeners();
+        },
+      )).path;
+    } on Object {
+      _mudar(FaseAtualizacao.falha);
+      return;
+    }
+    await instalar();
+  }
+
+  /// Abre o instalador. Sem a permissão, o Android abre a configuração e a
+  /// pessoa volta e toca em "Instalar" de novo (o arquivo baixado é reaproveitado).
+  Future<void> instalar() async {
+    final caminho = _caminho;
+    if (caminho == null) return;
+    final resultado = await aparelho.instalar(caminho);
+    _mudar(
+      resultado == ResultadoInstalacao.semPermissao
+          ? FaseAtualizacao.permissao
+          : FaseAtualizacao.nenhuma,
+    );
+  }
+
+  @override
+  void dispose() {
+    _descartado = true;
+    super.dispose();
+  }
 }
 
-Future<void> _baixarEInstalar(
-  BuildContext context,
-  VersaoApp versao,
-  AtualizadorAparelho aparelho,
-) async {
-  final progresso = ValueNotifier<double?>(null);
-  final navegador = Navigator.of(context);
-  unawaited(
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => PopScope(
-        canPop: false,
-        child: AlertDialog(
-          title: const Text('Baixando atualização'),
-          content: ValueListenableBuilder<double?>(
-            valueListenable: progresso,
-            builder: (_, p, _) => Column(
-              mainAxisSize: MainAxisSize.min,
+/// Desenha o aviso por cima de [child] (o navegador do app).
+class CamadaAtualizacao extends StatelessWidget {
+  const CamadaAtualizacao({
+    super.key,
+    required this.controle,
+    required this.child,
+  });
+
+  final ControleAtualizacao controle;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        child,
+        ListenableBuilder(
+          listenable: controle,
+          builder: (context, _) {
+            if (controle.fase == FaseAtualizacao.nenhuma) {
+              return const SizedBox.shrink();
+            }
+            return Stack(
+              fit: StackFit.expand,
               children: [
-                LinearProgressIndicator(value: p),
+                const ModalBarrier(color: Colors.black54, dismissible: false),
+                Center(child: _Cartao(controle: controle)),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _Cartao extends StatelessWidget {
+  const _Cartao({required this.controle});
+  final ControleAtualizacao controle;
+
+  @override
+  Widget build(BuildContext context) {
+    final versao = controle.versao;
+    switch (controle.fase) {
+      case FaseAtualizacao.nenhuma:
+        return const SizedBox.shrink();
+      case FaseAtualizacao.oferta:
+        return AlertDialog(
+          title: const Text('Nova versão disponível'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('A versão ${versao?.nome} do MinhaVida está disponível.'),
+                if (versao?.novidades != null) ...[
+                  const SizedBox(height: 12),
+                  Text(versao!.novidades!),
+                ],
                 const SizedBox(height: 12),
-                Text(p == null ? 'Aguarde…' : '${(p * 100).round()}%'),
+                const Text(
+                  'Seus dados ficam guardados no servidor e não serão '
+                  'perdidos.',
+                ),
               ],
             ),
           ),
-        ),
-      ),
-    ),
-  );
-  String caminho;
-  try {
-    final pasta = await aparelho.pastaDownload();
-    caminho = (await baixarApk(
-      versao.apkUrl,
-      '$pasta/MinhaVida-${versao.codigo}.apk',
-      aoProgredir: (p) => progresso.value = p,
-    )).path;
-  } on Object {
-    navegador.pop();
-    if (context.mounted) {
-      mostrarMensagem(
-        context,
-        'Não foi possível baixar a atualização. Verifique sua conexão e '
-        'tente novamente na próxima abertura do aplicativo.',
-      );
+          actions: [
+            TextButton(
+              onPressed: controle.dispensar,
+              child: const Text('Agora não'),
+            ),
+            FilledButton(
+              onPressed: controle.aceitar,
+              child: const Text('Atualizar'),
+            ),
+          ],
+        );
+      case FaseAtualizacao.baixando:
+        final p = controle.progresso;
+        return AlertDialog(
+          title: const Text('Baixando atualização'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              LinearProgressIndicator(value: p),
+              const SizedBox(height: 12),
+              Text(p == null ? 'Aguarde…' : '${(p * 100).round()}%'),
+            ],
+          ),
+        );
+      case FaseAtualizacao.permissao:
+        return AlertDialog(
+          title: const Text('Permita a instalação'),
+          content: const Text(
+            'Na tela que abriu, ative "Permitir desta fonte" para o '
+            'MinhaVida e volte para cá. Depois toque em Instalar.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: controle.dispensar,
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: controle.instalar,
+              child: const Text('Instalar'),
+            ),
+          ],
+        );
+      case FaseAtualizacao.falha:
+        return AlertDialog(
+          title: const Text('Não foi possível atualizar'),
+          content: const Text(
+            'Não foi possível baixar a atualização. Verifique sua conexão e '
+            'tente novamente na próxima abertura do aplicativo.',
+          ),
+          actions: [
+            FilledButton(
+              onPressed: controle.dispensar,
+              child: const Text('Fechar'),
+            ),
+          ],
+        );
     }
-    return;
-  } finally {
-    progresso.dispose();
-  }
-  navegador.pop();
-  // Sem a permissão, o Android abre a configuração; o usuário volta e toca
-  // em "Instalar" de novo (o arquivo já baixado é reaproveitado).
-  while (context.mounted &&
-      await aparelho.instalar(caminho) == ResultadoInstalacao.semPermissao) {
-    if (!context.mounted) return;
-    final tentar = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Permita a instalação'),
-        content: const Text(
-          'Na tela que abriu, ative "Permitir desta fonte" para o MinhaVida '
-          'e volte para cá. Depois toque em Instalar.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Instalar'),
-          ),
-        ],
-      ),
-    );
-    if (tentar != true) return;
   }
 }
