@@ -73,6 +73,9 @@ async def financeiro(
     rec_dia, des_dia = await resumo_financeiro.totais_periodo(
         sessao, contexto.usuario_id, contexto.hoje, contexto.hoje
     )
+    anterior = await resumo_financeiro.saldo_anterior(
+        sessao, contexto.usuario_id, inicio
+    )
     comparacoes = await resumo_financeiro.comparacoes(sessao, contexto, inicio)
     recentes = await resumo_financeiro.ultimas_movimentacoes(
         sessao, contexto.usuario_id, inicio, fim
@@ -84,6 +87,8 @@ async def financeiro(
             receitas=rec_mes,
             despesas=des_mes,
             saldo=rec_mes - des_mes,
+            saldo_anterior=anterior,
+            saldo_acumulado=anterior + rec_mes - des_mes,
             comparacao_despesas=comparacoes.despesas,
         ),
         dia=TotaisDia(

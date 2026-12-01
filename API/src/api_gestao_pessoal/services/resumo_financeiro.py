@@ -62,6 +62,32 @@ async def totais_periodo(
     )
 
 
+async def saldo_anterior(
+    sessao: AsyncSession, usuario_id: uuid.UUID, antes_de: date
+) -> Decimal:
+    """Saldo de tudo o que foi movimentado ANTES de `antes_de` (9.2.9).
+
+    Soma receitas e subtrai despesas de todos os meses anteriores, inclusive
+    os que não tiveram movimento. É o que o mês seguinte herda: o dinheiro
+    de um mês não some na virada.
+    """
+    linhas = (
+        await sessao.execute(
+            select(Mov.tipo, func.coalesce(func.sum(Mov.valor), 0))
+            .where(
+                Mov.usuario_id == usuario_id,
+                Mov.excluida_em.is_(None),
+                Mov.data_movimentacao < antes_de,
+            )
+            .group_by(Mov.tipo)
+        )
+    ).all()
+    totais = {tipo: Decimal(total) for tipo, total in linhas}
+    return totais.get(TipoMovimentacao.RECEITA, ZERO) - totais.get(
+        TipoMovimentacao.DESPESA, ZERO
+    )
+
+
 def intervalos_comparacao(
     mes: date, hoje: date
 ) -> tuple[Intervalo, Intervalo] | None:
@@ -234,12 +260,15 @@ async def resumo(
     receitas, despesas = await totais_periodo(
         sessao, contexto.usuario_id, inicio, fim
     )
+    anterior = await saldo_anterior(sessao, contexto.usuario_id, inicio)
     return ResumoFinanceiroResposta(
         mes=f"{inicio.year:04d}-{inicio.month:02d}",
         periodo=Intervalo(inicio=inicio, fim=fim),
         receitas=receitas,
         despesas=despesas,
         saldo=receitas - despesas,
+        saldo_anterior=anterior,
+        saldo_acumulado=anterior + receitas - despesas,
         comparacao=await comparacoes(sessao, contexto, inicio),
         grafico_diario=await _grafico_diario(
             sessao, contexto.usuario_id, inicio, fim

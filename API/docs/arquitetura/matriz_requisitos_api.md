@@ -255,7 +255,10 @@
 | 9.2.5 | Filtros só na lista. Tipo e categoria compatíveis | 422 `CATEGORIA_INVALIDA` | — | F6 | CT-F6-09 | PLANEJADO |
 | 9.2.6 | Intervalos de comparação | `intervalos_comparacao` | arq §8.8 | F6 | CT-F6-08 | PLANEJADO |
 | 9.2.7 | Fórmula com 1 casa. Base zero | `comparar` | — | F6 | CT-F6-08 | AGUARDANDO_DECISAO (DEC-MV-17, arredondamento) |
+
 | 9.2.8 | Aumento, redução ou estabilidade. Interpretação de despesas no cliente | `tendencia` | — | F6 | CT-F6-08 | PLANEJADO |
+| 9.2.9 | Saldo anterior (soma dos meses anteriores) e saldo acumulado = anterior + resultado do mês; o dinheiro não some na virada | `resumo_financeiro.saldo_anterior` (`GET /financeiro/resumo`, `GET /painel/financeiro`) | Derivado; ignora lançamentos excluídos | F6 | `tests/financeiro/test_saldo_acumulado.py` | VERIFICADO |
+| 9.2.10 | Mês futuro herda tudo o que já foi registrado; Início e Financeiro coincidem | `saldo_anterior` | — | F6 | `tests/financeiro/test_saldo_acumulado.py` | VERIFICADO |
 | 9.3.1 | Detalhes e importância vinculada → `GET /financeiro/movimentacoes/{id}` | `importancia.disponivel` | C | F6/F8 | CT-F6-09, CT-F8-11 | PLANEJADO |
 | 9.3.2 | Editar receita ou despesa. Recalcular meses. Tipo mantido → `PATCH` | `tipo` imutável | X | F6 | CT-F6-06, 10 | PLANEJADO |
 | 9.3.3 | Confirmação com aviso (cliente) → `DELETE` | — | — | F6/F8 | CT-F6-11, CT-F8-04 | PLANEJADO |
@@ -269,6 +272,7 @@
 | 9.4.5 | 1.000 → 1.100 = 10%. Base zero | — | — | F6 | CT-F6-08 | PLANEJADO |
 | 9.4.6 | 28 a 31 dias. Somas conferem | — | — | F6 | CT-F6-07 | PLANEJADO |
 | 9.4.7 | Cancelar ou confirmar. Despesa vinculada reabre a importância | — | — | F6/F8 | CT-F6-11, CT-F8-04 | PLANEJADO |
+| 9.4.8 | 1.000,00 (set) + 200,00 (out) = 1.200,00 acumulado; mês sem lançamento mantém o saldo; excluir ou mover a data recalcula | — | — | F6 | `tests/financeiro/test_saldo_acumulado.py` | VERIFICADO |
 
 ## Tela 10 — Cadastrar receita
 

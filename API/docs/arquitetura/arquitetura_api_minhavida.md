@@ -1382,6 +1382,7 @@ GROUP BY tipo
 ```
 
 - `saldo = receitas − despesas`, em `Decimal`, sem arredondamento intermediário. A saída é string com 2 casas.
+- `saldo_anterior = Σ receitas − Σ despesas` de todos os lançamentos válidos com `data_movimentacao` anterior ao primeiro dia do mês, inclusive de meses sem movimento (9.2.9); `saldo_acumulado = saldo_anterior + saldo`. Derivados, nunca persistidos: uma consulta agregada por `tipo` (`resumo_financeiro.saldo_anterior`), atendida pelo índice `(usuario_id, tipo, data_movimentacao)`. O dinheiro de um mês é herdado pelos seguintes; o campo `saldo` segue sendo o resultado do mês isolado, por compatibilidade com clientes antigos.
 - Gráfico diário: `GROUP BY data_movimentacao, tipo`, completado com zeros para todos os dias de `calendar.monthrange` (28 a 31).
 - Categorias de despesa:
   - `GROUP BY categoria_id`, com junção para o nome;
@@ -1482,7 +1483,7 @@ Cada bloco é um endpoint independente, para permitir falha e nova tentativa por
 | Bloco | Trava | Conteúdo |
 | --- | --- | --- |
 | `GET /painel/atividades-hoje` | EXCLUSIVA (materializa `[hoje, hoje]` e o passado) | `hoje`; `dia_semana` (`SEGUNDA` … `DOMINGO`); `total` e `concluidas` de **todas** as atividades de hoje; `previa` ≤ 3 ordenada por `(concluida_em IS NOT NULL), horario_inicial, id`; `pendencias_anteriores {quantidade, data_mais_antiga}` |
-| `GET /painel/financeiro` | COMPARTILHADA | `mes_referencia`; `mes {receitas, despesas, saldo, comparacao_despesas}`; `dia {receitas, despesas, saldo}` (`data_movimentacao = hoje`); `movimentacoes_recentes` ≤ 5 do mês |
+| `GET /painel/financeiro` | COMPARTILHADA | `mes_referencia`; `mes {receitas, despesas, saldo, saldo_anterior, saldo_acumulado, comparacao_despesas}`; `dia {receitas, despesas, saldo}` (`data_movimentacao = hoje`); `movimentacoes_recentes` ≤ 5 do mês |
 | `GET /painel/importancias` | EXCLUSIVA (materializa mês, passado e próximas) | `pendentes_mes` (pendentes com data no mês atual, inclusive atrasadas deste mês); `proximas` ≤ 3 (pendentes com `data >= hoje`, sem horizonte); `atrasadas_quantidade` (pendentes com `data < hoje`, de qualquer mês) |
 | `GET /notificacoes/nao-lidas` | — | `quantidade` |
 
@@ -1588,7 +1589,7 @@ Schemas:
 | `MovimentacaoDetalhe` | `MovimentacaoItem` + `descricao`, `contraparte`, `forma`, `importancia {id, nome, data_compromisso, valor_previsto, disponivel} \| null`, `criado_em`, `atualizado_em` |
 | `ConsultaMovimentacoesResposta` | `mes`, `filtros_ativos`, `possui_movimentacoes_mes`, `itens`, `proximo_cursor` |
 | `Comparacao` | `intervalo_atual {inicio, fim} \| null`, `intervalo_anterior \| null`, `total_atual`, `total_anterior`, `variacao_percentual` (string 1 casa \| null), `tendencia` (`AUMENTO\|REDUCAO\|ESTABILIDADE\|SEM_BASE\|SEM_MOVIMENTACAO\|NAO_APLICAVEL`) |
-| `ResumoFinanceiroResposta` | `mes`, `periodo {inicio, fim}`, `receitas`, `despesas`, `saldo`, `comparacao {receitas, despesas}`, `grafico_diario [{data, receitas, despesas}]`, `categorias_despesa [{categoria {id, nome}, total}]`, `ultimas_movimentacoes` (≤ 5) |
+| `ResumoFinanceiroResposta` | `mes`, `periodo {inicio, fim}`, `receitas`, `despesas`, `saldo`, `saldo_anterior`, `saldo_acumulado`, `comparacao {receitas, despesas}`, `grafico_diario [{data, receitas, despesas}]`, `categorias_despesa [{categoria {id, nome}, total}]`, `ultimas_movimentacoes` (≤ 5) |
 
 ### 9.5. Importâncias (F7, com acréscimos da F8) — `routers/importancias.py`
 
@@ -1630,7 +1631,7 @@ Schemas:
 | Método e caminho | Saída |
 | --- | --- |
 | `GET /api/v1/painel/atividades-hoje` | `{hoje, dia_semana, total, concluidas, previa: [AtividadeItem ≤ 3], pendencias_anteriores {quantidade, data_mais_antiga}}` |
-| `GET /api/v1/painel/financeiro` | `{hoje, mes_referencia, mes {receitas, despesas, saldo, comparacao_despesas}, dia {receitas, despesas, saldo}, movimentacoes_recentes: [MovimentacaoItem ≤ 5]}` |
+| `GET /api/v1/painel/financeiro` | `{hoje, mes_referencia, mes {receitas, despesas, saldo, saldo_anterior, saldo_acumulado, comparacao_despesas}, dia {receitas, despesas, saldo}, movimentacoes_recentes: [MovimentacaoItem ≤ 5]}` |
 | `GET /api/v1/painel/importancias` | `{hoje, mes_referencia, pendentes_mes, proximas: [ImportanciaItem ≤ 3], atrasadas_quantidade}` |
 
 Os detalhes estão em §8.10.

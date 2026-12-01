@@ -298,7 +298,12 @@ class ResumoFinanceiroResposta(BaseModel):
     periodo: Intervalo
     receitas: DinheiroSaida
     despesas: DinheiroSaida
+    # Resultado do mês isolado (receitas − despesas), como sempre foi.
     saldo: DinheiroSaida
+    # Soma de tudo o que foi recebido e pago ANTES do mês (9.2.9).
+    saldo_anterior: DinheiroSaida
+    # O que realmente sobra: saldo_anterior + saldo (9.2.9).
+    saldo_acumulado: DinheiroSaida
     comparacao: ComparacoesResposta
     grafico_diario: list[DiaGrafico]
     categorias_despesa: list[CategoriaDespesaTotal]

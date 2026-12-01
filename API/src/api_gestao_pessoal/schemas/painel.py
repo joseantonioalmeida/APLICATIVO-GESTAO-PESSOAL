@@ -42,7 +42,11 @@ class TotaisMes(BaseModel):
 
     receitas: DinheiroSaida
     despesas: DinheiroSaida
+    # Resultado do mês isolado (receitas − despesas).
     saldo: DinheiroSaida
+    # Tudo o que foi recebido e pago antes deste mês, e o total que sobra.
+    saldo_anterior: DinheiroSaida
+    saldo_acumulado: DinheiroSaida
     comparacao_despesas: Comparacao
 
 

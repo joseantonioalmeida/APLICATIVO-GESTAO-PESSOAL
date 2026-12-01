@@ -112,11 +112,12 @@ Este arquivo contém as regras absolutas de arquitetura, negócio e fluxo de tra
 
 		4.1.2 - INDICADORES DO MÊS ATUAL:
 
-			- Saldo do mês: total das receitas recebidas no mês menos o total das despesas pagas no mês.
+			- Saldo atual (acumulado): saldo dos meses anteriores somado às receitas recebidas no mês e subtraído das despesas pagas no mês (regra 9.2.9). O dinheiro de um mês é herdado pelos seguintes e nunca some na virada do mês.
+			- Resultado do mês: total das receitas recebidas no mês menos o total das despesas pagas no mês, mostrado junto ao saldo atual, com o saldo anterior quando houver.
 			- Despesas do mês: total dos pagamentos realizados no mês, com identificação visual de saída financeira.
 			- Importâncias pendentes do mês: quantidade de ocorrências pendentes cuja data pertença ao mês atual, incluindo as atrasadas desse mesmo mês.
 
-			Mostrar o mês e o ano de referência. O saldo poderá ser positivo, negativo ou zero. Ao abrir Saldo do mês, acessar o Financeiro no mês atual; ao abrir Despesas do 			mês, acessar o mesmo período com a consulta de movimentações filtrada por Despesas. O indicador de Importâncias deverá abrir a tela 7 na consulta Este mês, que 			apresenta os registros pendentes e concluídos do período.
+			Mostrar o mês e o ano de referência. O saldo poderá ser positivo, negativo ou zero. Ao abrir o Saldo atual, acessar o Financeiro no mês atual; ao abrir Despesas do 			mês, acessar o mesmo período com a consulta de movimentações filtrada por Despesas. O indicador de Importâncias deverá abrir a tela 7 na consulta Este mês, que 			apresenta os registros pendentes e concluídos do período.
 
 		4.1.3 - IDENTIFICAÇÃO DE HOJE: apresentar a data atual e o dia da semana calculado a partir dessa data. Ao mudar o dia, atualizar o conteúdo relacionado a hoje; ao mudar o 			mês, atualizar também os indicadores mensais.
 
@@ -179,7 +180,7 @@ Este arquivo contém as regras absolutas de arquitetura, negócio e fluxo de tra
 
 		4.2.2 - Os valores financeiros deverão usar as mesmas regras da tela 9: contabilizar cada lançamento uma única vez, pela data do recebimento ou pagamento, preservando os 			centavos. Excluir lançamentos deverá retirá-los dos totais; cadastrar uma importância com valor previsto não deverá alterar o saldo.
 
-		4.2.3 - Apresentar o Saldo do mês como valor calculado, sem a variação percentual ilustrativa do protótipo. A comparação de Despesas do mês seguirá os mesmos intervalos e 			a mesma fórmula das regras 9.2.6 a 9.2.8, com indicação do período comparado e tratamento para uma base anterior igual a zero.
+		4.2.3 - Apresentar o Saldo atual como valor calculado, sem a variação percentual ilustrativa do protótipo. A comparação de Despesas do mês seguirá os mesmos intervalos e 			a mesma fórmula das regras 9.2.6 a 9.2.8, com indicação do período comparado e tratamento para uma base anterior igual a zero.
 
 		4.2.4 - O total de importâncias pendentes do mês considerará cada ocorrência recorrente prevista dentro daquele mês, mesmo que ainda não tenha aparecido na prévia. 				Ocorrências concluídas ou excluídas não participarão desse total. O aviso de atrasos terá alcance próprio, anterior a hoje; seus valores não deverão ser somados ao 			indicador mensal, pois os conjuntos podem se sobrepor.
 
@@ -198,7 +199,7 @@ Este arquivo contém as regras absolutas de arquitetura, negócio e fluxo de tra
 
 	4.3 - CRITÉRIOS DE ACEITE:
 
-		4.3.1 - Com receitas mensais de R$ 2.450,75 e despesas mensais de R$ 1.230,40, mostrar Saldo do mês de R$ 1.220,35, igual ao Financeiro para o mesmo período. Alterar o mês 			consultado no Financeiro não deverá mudar esse resumo da tela Inicial.
+		4.3.1 - Com receitas mensais de R$ 2.450,75 e despesas mensais de R$ 1.230,40, o resultado do mês é R$ 1.220,35 e, sem saldo de meses anteriores, o Saldo atual também é R$ 1.220,35, igual ao Saldo acumulado do Financeiro para o mesmo período. Alterar o mês 			consultado no Financeiro não deverá mudar esse resumo da tela Inicial.
 
 		4.3.2 - Com receitas de R$ 100,00 e despesas de R$ 30,00 na data atual, apresentar saldo do dia de R$ 70,00. Lançamentos de ontem, mesmo que cadastrados hoje, não deverão 			entrar nesse resumo diário.
 
@@ -554,7 +555,7 @@ Este arquivo contém as regras absolutas de arquitetura, negócio e fluxo de tra
 
 			- Receitas: soma dos recebimentos do mês selecionado.
 			- Despesas: soma dos pagamentos do mês selecionado.
-			- Saldo do mês: receitas menos despesas.
+			- Saldo acumulado: saldo anterior (soma de todos os meses anteriores) mais receitas menos despesas do mês, com o resultado do mês (receitas menos despesas) e o saldo anterior à vista (regra 9.2.9).
 			- Comparação das receitas e das despesas com o período anterior, quando houver base de comparação.
 
 			O saldo poderá ser positivo, negativo ou zero. Ao abrir “Ver detalhes”, apresentar o período, os totais e a conta utilizada para obter o saldo.
@@ -583,7 +584,7 @@ Este arquivo contém as regras absolutas de arquitetura, negócio e fluxo de tra
 
 		9.2.1 - Somar os valores dos registros válidos do usuário no período. Lançamentos excluídos e valores apenas previstos em Importâncias não participarão dos totais. Uma 			despesa vinculada a uma importância será contabilizada uma única vez.
 
-		9.2.2 - Calcular: SALDO DO MÊS = TOTAL DE RECEITAS DO MÊS − TOTAL DE DESPESAS DO MÊS. Os campos “Saldo do mês” e “Despesas do mês” da tela Inicial deverão usar esses 				mesmos cálculos para o mês atual; o resumo do dia deverá considerar somente a data atual.
+		9.2.2 - Calcular: RESULTADO DO MÊS = TOTAL DE RECEITAS DO MÊS − TOTAL DE DESPESAS DO MÊS. Os campos “Saldo atual” (regra 9.2.9) e “Despesas do mês” da tela Inicial deverão usar esses 				mesmos cálculos para o mês atual; o resumo do dia deverá considerar somente a data atual.
 
 		9.2.3 - Os valores informados em receitas e despesas serão positivos. O tipo determinará o sinal exibido e o efeito no saldo. Os cálculos deverão preservar os centavos com 			exatidão, sem diferenças causadas por arredondamentos intermediários.
 
@@ -596,6 +597,8 @@ Este arquivo contém as regras absolutas de arquitetura, negócio e fluxo de tra
 		9.2.7 - Quando o total anterior for maior que zero, calcular a variação por: ((total atual − total anterior) ÷ total anterior) × 100. Exibir até uma casa decimal. Se o 			total anterior for zero e o atual for positivo, mostrar “Sem base de comparação”; se ambos forem zero, mostrar “Sem movimentação nos dois períodos”.
 
 		9.2.8 - Identificar a comparação como aumento, redução ou estabilidade. Para despesas, aumento deverá aparecer como aumento de gastos, sem receber a mesma interpretação 			visual de um aumento de receitas. Os percentuais deverão ser calculados a partir dos registros, sem reproduzir os números ilustrativos do protótipo.
+		9.2.9 - SALDO ANTERIOR = soma das receitas menos a soma das despesas de TODAS as datas anteriores ao primeiro dia do mês selecionado, inclusive de meses sem nenhuma movimentação. SALDO ACUMULADO = SALDO ANTERIOR + RESULTADO DO MÊS. O dinheiro de um mês deverá ser herdado pelos seguintes: nenhum valor poderá desaparecer na virada do mês. Lançamentos excluídos não entram no cálculo; alterar a data de um lançamento recalcula o saldo anterior dos meses afetados; o saldo anterior pode ser negativo.
+		9.2.10 - Para um mês futuro, o saldo anterior inclui tudo o que já foi registrado (lançamentos não podem ter data futura). O “Saldo atual” da tela Inicial e o “Saldo acumulado” do Financeiro usam o mesmo cálculo e devem coincidir para o mês atual. O resumo do dia (“Saldo do dia”) continua considerando somente a data atual.
 
 	9.3 - AÇÕES E ESTADOS DA TELA:
 
@@ -626,6 +629,7 @@ Este arquivo contém as regras absolutas de arquitetura, negócio e fluxo de tra
 		9.4.6 - O gráfico deverá respeitar meses com 28, 29, 30 ou 31 dias. Os valores diários e os totais das categorias deverão conferir com os indicadores, independentemente da 			quantidade de itens carregados na lista.
 
 		9.4.7 - Ao cancelar uma exclusão, manter os dados e totais. Ao confirmar, atualizar as telas afetadas. Ao excluir uma despesa vinculada, a importância deverá voltar a 				Pendente, sem ser excluída.
+		9.4.8 - Com R$ 1.000,00 de saldo em setembro e R$ 200,00 recebidos em outubro, o Saldo acumulado de outubro é R$ 1.200,00 (saldo anterior R$ 1.000,00 + resultado do mês R$ 200,00). Se um mês seguinte não tiver nenhum lançamento, o saldo acumulado continua R$ 1.200,00: nenhum valor some. Excluir o lançamento de setembro reduz o saldo anterior de outubro; mudar sua data para outubro move o valor para o resultado do mês.
 10 - TELA DE CADASTRAR RECEITA
 	Objetivo: registrar um valor efetivamente recebido pelo usuário para compor suas receitas e seu saldo no período correto.
 

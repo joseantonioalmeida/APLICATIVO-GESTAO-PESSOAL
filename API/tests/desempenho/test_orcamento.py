@@ -178,6 +178,12 @@ async def test_consultas_de_indicadores_usam_indices(
             "excluida_em IS NULL AND data_movimentacao BETWEEN "
             "'2026-10-01' AND '2026-10-31' GROUP BY tipo"
         ),
+        "saldo anterior (histórico acumulado)": (
+            "SELECT tipo, COALESCE(SUM(valor), 0) FROM "
+            "movimentacao_financeira WHERE usuario_id = %s AND "
+            "excluida_em IS NULL AND data_movimentacao < '2026-10-01' "
+            "GROUP BY tipo"
+        ),
         "atividades do dia": (
             "SELECT count(*) FROM atividade WHERE usuario_id = %s "
             "AND excluida_em IS NULL AND data_atividade = '2026-10-13'"
