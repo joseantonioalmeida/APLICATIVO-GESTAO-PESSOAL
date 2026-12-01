@@ -49,6 +49,19 @@ void main() {
       expect(r.dias.length, 30);
     });
 
+    test('saldo acumulado: o dinheiro dos meses anteriores não some', () async {
+      final set = await repo.resumoMes(2025, 9);
+      final ago = await repo.resumoMes(2025, 8);
+      // O saldo acumulado de setembro herda tudo o que veio antes (9.2.9).
+      expect(set.saldoAcumulado, set.saldoAnterior + set.saldo);
+      expect(set.saldoAnterior, ago.saldoAcumulado);
+      // Um mês sem nenhum lançamento mantém o saldo herdado.
+      final longe = await repo.resumoMes(2030, 1);
+      expect((longe.receitas, longe.despesas, longe.saldo), (0, 0, 0));
+      expect(longe.saldoAcumulado, longe.saldoAnterior);
+      expect(longe.saldoAnterior, greaterThanOrEqualTo(set.saldoAcumulado));
+    });
+
     test('atividades de hoje: 6 total, 4 concluídas, 10h30', () async {
       final c = await repo.consultarAtividades(
         FiltroAtividades(data: DateTime(2025, 9, 29)),

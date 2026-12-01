@@ -851,6 +851,7 @@ class RepositorioApi implements Repositorio {
       mes: mes,
       receitas: _centavos(j['receitas'] as String),
       despesas: _centavos(j['despesas'] as String),
+      saldoAnterior: _centavos(j['saldo_anterior'] as String),
       compReceitas: _comparacao(_mapa(comp['receitas'])),
       compDespesas: _comparacao(_mapa(comp['despesas'])),
       dias: [

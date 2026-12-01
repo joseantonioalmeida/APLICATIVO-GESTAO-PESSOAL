@@ -282,7 +282,7 @@ class _CartaoSaldo extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Saldo do mês',
+                  'Saldo acumulado',
                   style: Txt.rotulo.copyWith(fontSize: 14),
                 ),
               ),
@@ -297,14 +297,22 @@ class _CartaoSaldo extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            resumo.saldo < 0
-                ? '− ${Fmt.moeda(-resumo.saldo)}'
-                : Fmt.moeda(resumo.saldo),
+            resumo.saldoAcumulado < 0
+                ? '− ${Fmt.moeda(-resumo.saldoAcumulado)}'
+                : Fmt.moeda(resumo.saldoAcumulado),
             style: Txt.titulo.copyWith(
               fontSize: 36,
-              color: resumo.saldo < 0 ? Cores.perigo : Cores.texto,
+              color: resumo.saldoAcumulado < 0 ? Cores.perigo : Cores.texto,
             ),
           ),
+          if (resumo.saldoAnterior != 0) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Saldo anterior ${resumo.saldoAnterior < 0 ? '− ' : ''}'
+              '${Fmt.moeda(resumo.saldoAnterior.abs())}',
+              style: Txt.pequeno.copyWith(fontSize: 12.5),
+            ),
+          ],
           const SizedBox(height: 14),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -347,6 +355,13 @@ class _CartaoSaldo extends StatelessWidget {
               Text(Fmt.mesAno(resumo.ano, resumo.mes), style: Txt.rotulo),
               const SizedBox(height: 16),
               _LinhaDetalhe(
+                'Saldo dos meses anteriores',
+                resumo.saldoAnterior < 0
+                    ? '− ${Fmt.moeda(-resumo.saldoAnterior)}'
+                    : Fmt.moeda(resumo.saldoAnterior),
+                resumo.saldoAnterior < 0 ? Cores.perigo : Cores.texto,
+              ),
+              _LinhaDetalhe(
                 'Total de receitas',
                 Fmt.moeda(resumo.receitas),
                 Cores.sucesso,
@@ -358,16 +373,18 @@ class _CartaoSaldo extends StatelessWidget {
               ),
               const Divider(color: Cores.borda),
               _LinhaDetalhe(
-                'Saldo do mês',
-                resumo.saldo < 0
-                    ? '− ${Fmt.moeda(-resumo.saldo)}'
-                    : Fmt.moeda(resumo.saldo),
-                resumo.saldo < 0 ? Cores.perigo : Cores.texto,
+                'Saldo acumulado',
+                resumo.saldoAcumulado < 0
+                    ? '− ${Fmt.moeda(-resumo.saldoAcumulado)}'
+                    : Fmt.moeda(resumo.saldoAcumulado),
+                resumo.saldoAcumulado < 0 ? Cores.perigo : Cores.texto,
               ),
               const SizedBox(height: 10),
               Text(
-                'Saldo do mês = receitas − despesas. Considera apenas recebimentos e '
-                'pagamentos já registrados, não os valores previstos em Importâncias.',
+                'Saldo acumulado = saldo dos meses anteriores + receitas − '
+                'despesas do mês: o dinheiro de um mês é levado para o seguinte. '
+                'Considera apenas recebimentos e pagamentos já registrados, não '
+                'os valores previstos em Importâncias.',
                 style: Txt.pequeno.copyWith(height: 1.4),
               ),
             ],

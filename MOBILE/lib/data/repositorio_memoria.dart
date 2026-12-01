@@ -615,6 +615,12 @@ class RepositorioMemoria implements Repositorio {
       .where((m) => !m.data.isBefore(ini) && !m.data.isAfter(fim))
       .toList();
 
+  /// Saldo de tudo o que foi movimentado antes de [ini] (9.2.9).
+  int _saldoAnterior(DateTime ini) {
+    final antes = _d.movs.where((m) => m.data.isBefore(ini));
+    return _soma(antes, TipoMov.receita) - _soma(antes, TipoMov.despesa);
+  }
+
   static int _soma(Iterable<Movimentacao> l, TipoMov t) =>
       l.where((m) => m.tipo == t).fold(0, (s, m) => s + m.valor);
 
@@ -704,6 +710,7 @@ class RepositorioMemoria implements Repositorio {
       mes: mes,
       receitas: receitas,
       despesas: despesas,
+      saldoAnterior: _saldoAnterior(ini),
       compReceitas: cReceitas,
       compDespesas: cDespesas,
       dias: dias,

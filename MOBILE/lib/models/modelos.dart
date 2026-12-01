@@ -533,6 +533,7 @@ class ResumoFinanceiro {
     required this.mes,
     required this.receitas,
     required this.despesas,
+    this.saldoAnterior = 0,
     required this.compReceitas,
     required this.compDespesas,
     required this.dias,
@@ -542,11 +543,19 @@ class ResumoFinanceiro {
   final int mes;
   final int receitas;
   final int despesas;
+
+  /// Tudo o que foi recebido e pago antes deste mês (9.2.9).
+  final int saldoAnterior;
   final Comparacao compReceitas;
   final Comparacao compDespesas;
   final List<DiaFinanceiro> dias;
   final List<CategoriaTotal> categorias;
+
+  /// Resultado do mês isolado (receitas − despesas).
   int get saldo => receitas - despesas;
+
+  /// O que realmente sobra: o saldo dos meses anteriores mais o do mês.
+  int get saldoAcumulado => saldoAnterior + saldo;
 }
 
 class FiltroMov {

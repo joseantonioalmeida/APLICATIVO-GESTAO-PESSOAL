@@ -330,16 +330,23 @@ class _IndicadoresMes extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Saldo do mês', style: Txt.rotulo.copyWith(fontSize: 14)),
+              Text('Saldo atual', style: Txt.rotulo.copyWith(fontSize: 14)),
               const SizedBox(height: 8),
               Text(
-                Fmt.moeda(resumo.saldo),
+                Fmt.moeda(resumo.saldoAcumulado),
                 style: Txt.titulo.copyWith(
                   fontSize: 36,
-                  color: resumo.saldo < 0 ? Cores.perigo : Cores.texto,
+                  color: resumo.saldoAcumulado < 0 ? Cores.perigo : Cores.texto,
                 ),
               ),
               const SizedBox(height: 10),
+              if (resumo.saldoAnterior != 0) ...[
+                Text(
+                  'Saldo anterior ${Fmt.moeda(resumo.saldoAnterior)}',
+                  style: Txt.pequeno.copyWith(fontSize: 12.5),
+                ),
+                const SizedBox(height: 2),
+              ],
               Text(
                 'Receitas ${Fmt.moeda(resumo.receitas)} – Despesas ${Fmt.moeda(resumo.despesas)}',
                 style: Txt.pequeno.copyWith(fontSize: 12.5),
