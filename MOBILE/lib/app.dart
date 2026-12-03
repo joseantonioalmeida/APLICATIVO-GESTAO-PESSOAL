@@ -51,6 +51,7 @@ class _MinhaVidaAppState extends State<MinhaVidaApp> {
   late final _avisos = CoordenadorAvisos(
     repositorio: widget.repositorio,
     aparelho: widget.avisosAparelho ?? criarAvisosAparelho(),
+    relogio: widget.relogio ?? DateTime.now,
   );
 
   /// Aviso de nova versão: camada própria, acima das telas (não é uma rota,

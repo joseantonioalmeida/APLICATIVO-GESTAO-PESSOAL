@@ -186,6 +186,65 @@ void main() {
       expect(find.text('Bem-vindo de volta'), findsOneWidget);
     });
 
+    testWidgets('sino acende no horário do aviso, sem esperar o minuto', (
+      t,
+    ) async {
+      final aparelho = _AparelhoFalso();
+      final repo = await _abrir(t, aparelho);
+      final inicial = await repo.totalNaoLidas();
+
+      // Importância para hoje às 10:01; faltando 1 s para o horário.
+      await repo.criarImportancia(
+        ImportanciaForm(
+          nome: 'Internet',
+          categoria: 'Contas',
+          data: DateTime(2025, 9, 29),
+          horario: 10 * 60 + 1,
+        ),
+      );
+      _agora = DateTime(2025, 9, 29, 10, 0, 59);
+      _escopo(t).dados.mudou();
+      await t.pump(const Duration(seconds: 1));
+      expect(_sino(inicial), findsOneWidget);
+
+      // Chega o horário: poucos segundos bastam, muito antes dos 60 s do
+      // ciclo periódico.
+      _agora = DateTime(2025, 9, 29, 10, 1, 0, 100);
+      await t.pump(const Duration(seconds: 2));
+      await t.pump();
+      expect(_sino(inicial + 1), findsOneWidget);
+      await encerrar(t);
+    });
+
+    testWidgets('servidor atrasado: o sino tenta de novo em segundos', (
+      t,
+    ) async {
+      final aparelho = _AparelhoFalso();
+      final repo = await _abrir(t, aparelho);
+      final inicial = await repo.totalNaoLidas();
+      await repo.criarImportancia(
+        ImportanciaForm(
+          nome: 'Internet',
+          categoria: 'Contas',
+          data: DateTime(2025, 9, 29),
+          horario: 10 * 60 + 1,
+        ),
+      );
+      _agora = DateTime(2025, 9, 29, 10, 0, 59);
+      _escopo(t).dados.mudou();
+      await t.pump(const Duration(seconds: 1));
+
+      // O relógio do "servidor" ainda não chegou ao horário nas primeiras
+      // consultas (aviso ainda não gravado).
+      await t.pump(const Duration(seconds: 3));
+      expect(_sino(inicial), findsOneWidget);
+      _agora = DateTime(2025, 9, 29, 10, 1, 2);
+      await t.pump(const Duration(seconds: 8));
+      await t.pump();
+      expect(_sino(inicial + 1), findsOneWidget);
+      await encerrar(t);
+    });
+
     testWidgets('sino se atualiza sozinho a cada minuto', (t) async {
       final aparelho = _AparelhoFalso();
       final repo = await _abrir(t, aparelho);

@@ -1308,7 +1308,7 @@ async def processar_lembrete(s, lembrete, agora):
 ```
 
 - O processo roda com `uv run python -m api_gestao_pessoal.jobs.processar_lembretes [--uma-vez]`.
-- Em modo contínuo, executa um ciclo a cada `LEMBRETES_INTERVALO_S`.
+- Em modo contínuo, executa um ciclo a cada `LEMBRETES_INTERVALO_S`, alinhado ao relógio (com 60 s, 0,2 s após cada virada de minuto), para a notificação interna surgir no horário do aviso. O aplicativo consulta o sino no horário de cada aviso da agenda, com novas tentativas em 1, 2, 4, 8, 15 e 30 s.
 - Ao receber `SIGTERM` ou `SIGINT`, termina o item corrente e encerra.
 - A engine é descartada no fim.
 

@@ -2,8 +2,9 @@
 
 Uso: `uv run python -m api_gestao_pessoal.jobs.processar_lembretes
 [--uma-vez]`. Em modo contínuo executa um ciclo a cada
-`LEMBRETES_INTERVALO_S`; `SIGTERM`/`SIGINT` terminam o ciclo corrente e
-encerram o processo.
+`LEMBRETES_INTERVALO_S`, alinhado ao relógio (com 60 s, logo após cada
+virada de minuto, que é a precisão dos horários dos avisos);
+`SIGTERM`/`SIGINT` terminam o ciclo corrente e encerram o processo.
 """
 
 import argparse
@@ -24,6 +25,18 @@ from api_gestao_pessoal.services.processamento_lembretes import (
 from api_gestao_pessoal.settings import Settings, obter_settings
 
 logger = logging.getLogger("api_gestao_pessoal.lembretes")
+
+# Folga depois da virada: o despertar nunca cai antes do horário do aviso.
+FOLGA_S = 0.2
+
+
+def espera_ate_o_proximo_ciclo(agora: float, intervalo: int) -> float:
+    """Segundos até o próximo múltiplo de `intervalo` no relógio, com folga.
+
+    Esperar `intervalo` a partir do fim do ciclo deixava o sino até um minuto
+    atrás da notificação do aparelho.
+    """
+    return intervalo - (agora - FOLGA_S) % intervalo
 
 
 def _agora() -> datetime:
@@ -61,7 +74,10 @@ async def executar(settings: Settings, *, uma_vez: bool) -> ResultadoCiclo:
                 break
             with contextlib.suppress(TimeoutError):
                 await asyncio.wait_for(
-                    parar.wait(), timeout=settings.LEMBRETES_INTERVALO_S
+                    parar.wait(),
+                    timeout=espera_ate_o_proximo_ciclo(
+                        _agora().timestamp(), settings.LEMBRETES_INTERVALO_S
+                    ),
                 )
             if parar.is_set():
                 break

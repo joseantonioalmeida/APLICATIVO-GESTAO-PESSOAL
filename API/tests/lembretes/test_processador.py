@@ -1,14 +1,18 @@
 """CT-F9: processador de lembretes (arquitetura §8.6.3)."""
 
 import asyncio
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 
 import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from api_gestao_pessoal.jobs.processar_lembretes import executar
+from api_gestao_pessoal.jobs.processar_lembretes import (
+    FOLGA_S,
+    espera_ate_o_proximo_ciclo,
+    executar,
+)
 from api_gestao_pessoal.services import processamento_lembretes
 from api_gestao_pessoal.settings import Settings
 
@@ -294,3 +298,13 @@ async def test_job_uma_vez_termina_sem_falhas(
 ) -> None:
     resultado = await executar(settings_teste, uma_vez=True)
     assert resultado.falhas == 0
+
+
+@pytest.mark.parametrize("segundo", [0.0, 0.2, 0.5, 17.3, 59.0, 59.999])
+def test_ciclo_acorda_logo_apos_a_virada_do_minuto(segundo: float) -> None:
+    """O sino acende junto com o horário do aviso, não até um minuto depois."""
+    base = datetime(2026, 12, 3, 18, 30, tzinfo=UTC).timestamp()
+    espera = espera_ate_o_proximo_ciclo(base + segundo, 60)
+    assert 0 < espera <= 60
+    acorda = base + segundo + espera
+    assert acorda % 60 == pytest.approx(FOLGA_S, abs=1e-3)
