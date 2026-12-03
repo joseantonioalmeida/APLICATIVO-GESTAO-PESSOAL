@@ -446,7 +446,7 @@ Este arquivo contém as regras absolutas de arquitetura, negócio e fluxo de tra
 
 		7.3.4 - Para importâncias sem despesa, “Marcar como concluída” deverá registrar a conclusão e atualizar a lista e a tela Inicial. “Reabrir” deverá devolver o item para 			Pendente, recalculando seu prazo e reativando somente lembretes ainda futuros. Essas ações não produzirão movimentações financeiras.
 
-		7.3.5 - Para importâncias com despesa, “Registrar pagamento” deverá permitir vincular uma despesa existente ou abrir a tela 11 com nome, categoria e valor previsto 				preenchidos. O usuário deverá confirmar o valor efetivamente pago, maior que zero, e a data do pagamento, que não poderá ser futura. A data do pagamento poderá ser 			diferente do vencimento.
+		7.3.5 - Para importâncias com despesa, “Registrar pagamento” deverá abrir diretamente a tela 11, sem perguntas intermediárias, com nome, categoria e valor previsto 				preenchidos. O usuário deverá confirmar o valor efetivamente pago, maior que zero, e a data do pagamento, que não poderá ser futura. A data do pagamento poderá ser 			diferente do vencimento.
 
 		7.3.6 - Somente após o pagamento ser salvo ou vinculado com sucesso, marcar a ocorrência como Concluída/Pago e atualizar o Financeiro. Ao vincular uma despesa existente, 			não criar outro lançamento nem somar seu valor novamente. Manter o valor previsto e o valor pago disponíveis nos detalhes. Cada ocorrência poderá ter apenas uma 			despesa vinculada, e a mesma despesa não poderá quitar duas ocorrências. Novas tentativas não deverão gerar lançamentos duplicados.
 
@@ -740,7 +740,7 @@ Este arquivo contém as regras absolutas de arquitetura, negócio e fluxo de tra
 
 		11.5.4 - Cada ocorrência poderá ter somente uma despesa vinculada, e a mesma despesa poderá quitar somente uma ocorrência. Validar o vínculo também ao confirmar o envio, 			inclusive se outro acesso tiver registrado o pagamento enquanto o formulário estava aberto. Nesse conflito, informar “Esta importância já possui um pagamento 				registrado” e permitir consultar o pagamento, sem salvar outra despesa. Evitar lançamentos duplicados em cliques repetidos ou novas tentativas.
 
-		11.5.5 - Oferecer a alternativa “Vincular despesa existente” no fluxo de registro de pagamento. Permitir buscar despesas do usuário ainda sem vínculo, mostrando nome, data 			e valor para confirmação. Após a escolha, atualizar apenas o vínculo e a situação da importância: o lançamento continuará sendo contabilizado uma única vez, sem 			alterar seu valor, sua categoria ou sua data.
+		11.5.5 - “Registrar pagamento” abre diretamente o cadastro da despesa (tela 11), sem oferecer escolha entre registrar e vincular. O aplicativo não oferece “Vincular despesa existente” nesse fluxo. A API mantém a operação de vínculo (consulta de despesas sem vínculo e atualização apenas do vínculo, sem alterar valor, categoria ou data e sem contabilizar o lançamento duas vezes).
 
 		11.5.6 - Na edição de uma despesa vinculada, alterações no valor e na data deverão refletir nos dados do pagamento exibidos em Importâncias. Trocar ou remover o vínculo 			exigirá confirmação: a importância anterior voltará a Pendente, com prazo recalculado e reativação apenas de lembretes futuros; a nova, quando houver, ficará 				Concluída/Pago. Preservar o lançamento financeiro, sem registrar outra despesa. A troca completa deverá ocorrer de forma consistente.
 
@@ -754,7 +754,7 @@ Este arquivo contém as regras absolutas de arquitetura, negócio e fluxo de tra
 
 		11.6.3 - Para uma importância com previsão de R$ 99,90 e pagamento de R$ 105,00, contabilizar somente R$ 105,00 como despesa. Mostrar a importância como Concluída/Pago e 			manter a previsão de R$ 99,90 nos detalhes.
 
-		11.6.4 - Vincular uma despesa existente de R$ 105,00 deverá concluir a importância sem alterar o total de despesas do mês. Uma nova tentativa da mesma operação deverá 				preservar esse resultado, sem criar outro lançamento.
+		11.6.4 - Pela API, vincular uma despesa existente de R$ 105,00 deverá concluir a importância sem alterar o total de despesas do mês. Uma nova tentativa da mesma operação deverá 				preservar esse resultado, sem criar outro lançamento.
 
 		11.6.5 - Se o valor pago de uma despesa vinculada mudar de R$ 105,00 para R$ 100,00, reduzir as despesas em R$ 5,00, atualizar o saldo e exibir R$ 100,00 como valor pago 			na importância. Ao mudar a data para outro mês, transferir a contabilização entre os meses correspondentes.
 

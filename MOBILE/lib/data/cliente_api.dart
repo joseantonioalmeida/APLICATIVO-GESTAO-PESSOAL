@@ -40,6 +40,11 @@ class ClienteApi {
 
   final Map<String, String> _chavesPendentes = {};
 
+  /// Leituras em andamento: pedidos idênticos e simultâneos (vários blocos
+  /// da mesma tela) compartilham uma única chamada. Nada fica guardado
+  /// depois da resposta.
+  final Map<String, Future<dynamic>> _emVoo = {};
+
   Uri _uri(String caminho, Map<String, String?>? consulta) {
     final limpa = <String, String>{
       for (final e in (consulta ?? {}).entries)
@@ -63,7 +68,22 @@ class ClienteApi {
     String caminho, {
     Map<String, String?>? consulta,
     bool autenticado = true,
-  }) => _enviar('GET', caminho, consulta: consulta, autenticado: autenticado);
+  }) {
+    final chave = '$autenticado $token ${_uri(caminho, consulta)}';
+    final emAndamento = _emVoo[chave];
+    if (emAndamento != null) return emAndamento;
+    late final Future<dynamic> pedido;
+    pedido =
+        _enviar(
+          'GET',
+          caminho,
+          consulta: consulta,
+          autenticado: autenticado,
+        ).whenComplete(() {
+          if (identical(_emVoo[chave], pedido)) _emVoo.remove(chave);
+        });
+    return _emVoo[chave] = pedido;
+  }
 
   Future<dynamic> put(String caminho, Object corpo) =>
       _enviar('PUT', caminho, corpo: corpo);
@@ -104,6 +124,10 @@ class ClienteApi {
     String? chaveIdempotencia,
     void Function(bool resultadoDefinitivo)? aoConcluir,
   }) async {
+    // Uma gravação muda os dados: leituras já em andamento não servem para
+    // quem perguntar daqui em diante.
+    if (metodo != 'GET') _emVoo.clear();
+
     final requisicao = http.Request(metodo, _uri(caminho, consulta))
       ..headers['Accept'] = 'application/json';
     if (corpo != null) {
@@ -127,6 +151,7 @@ class ClienteApi {
       throw const ErroApp(mensagemSemConexao);
     }
 
+    if (metodo != 'GET') _emVoo.clear();
     final status = resposta.statusCode;
     // 5xx e 408 podem ter sido processados: mantém a chave.
     aoConcluir?.call(status < 500 && status != 408);

@@ -42,7 +42,6 @@ class RepositorioApi implements Repositorio {
   Usuario? _usuario;
   _Catalogos? _catalogos;
   final Map<String, Map<int, String>> _cursores = {};
-  Future<Map<String, dynamic>>? _painelImp;
 
   @override
   void Function()? aoSessaoExpirada;
@@ -56,7 +55,6 @@ class RepositorioApi implements Repositorio {
     _usuario = null;
     _catalogos = null;
     _cursores.clear();
-    _painelImp = null;
     cliente.token = null;
     _tokenSalvo = null;
     _persistir((a) => a.apagar());
@@ -73,7 +71,6 @@ class RepositorioApi implements Repositorio {
   /// Chamado após qualquer gravação: descarta caches de leitura.
   void _mudou() {
     _cursores.clear();
-    _painelImp = null;
   }
 
   // ======================================================== Conversões
@@ -658,13 +655,8 @@ class RepositorioApi implements Repositorio {
     return [for (final i in itens) _importancia(_mapa(i))];
   }
 
-  Future<Map<String, dynamic>> _painelImportancias() => _painelImp ??= cliente
-      .get('/api/v1/painel/importancias')
-      .then(_mapa)
-      .catchError((Object e) {
-        _painelImp = null;
-        throw e;
-      });
+  Future<Map<String, dynamic>> _painelImportancias() =>
+      cliente.get('/api/v1/painel/importancias').then(_mapa);
 
   @override
   Future<List<Importancia>> proximasImportancias({int limite = 3}) async {

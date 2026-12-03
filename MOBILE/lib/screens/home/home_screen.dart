@@ -83,8 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
         color: Cores.primaria,
         backgroundColor: Cores.cartao,
         onRefresh: () async => escopo.dados.mudou(),
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
+        child: RolagemDeBlocos(
           // Fundo maior: o botão da assistente não cobre o último bloco.
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
@@ -107,7 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 12),
             BlocoAsync<int>(
               chave: chaveDia,
-              alturaCarregando: 40,
+              alturaCarregando: 0,
               carregar: repo.totalAtrasadas,
               construir: (ctx, n) => n == 0
                   ? const SizedBox.shrink()
@@ -121,11 +120,14 @@ class _HomeScreenState extends State<HomeScreen> {
               mensagemErro:
                   'Não foi possível carregar suas atividades. Tente novamente',
               carregar: () async {
-                final c = await repo.consultarAtividades(
-                  FiltroAtividades(data: hoje),
-                  limite: 1000,
-                );
-                final p = await repo.pendenciasAnteriores();
+                // Em paralelo: uma não depende da outra.
+                final (c, p) = await (
+                  repo.consultarAtividades(
+                    FiltroAtividades(data: hoje),
+                    limite: 1000,
+                  ),
+                  repo.pendenciasAnteriores(),
+                ).wait;
                 return _DadosHoje(c, p);
               },
               construir: (ctx, d) => _CartaoHoje(

@@ -925,6 +925,8 @@ class EstadoCarregando extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Altura zero: carrega em silêncio, sem ocupar espaço.
+    if (altura == 0) return const SizedBox.shrink();
     return SizedBox(
       height: altura,
       child: const Center(
@@ -1011,6 +1013,35 @@ class EstadoVazio extends StatelessWidget {
 
 /// Carrega dados de forma assíncrona com carregamento, erro e nova tentativa.
 /// Recarrega automaticamente quando os dados do aplicativo mudam.
+/// Rolagem de uma tela feita de blocos que carregam dados.
+///
+/// Diferente de um [ListView], monta TODOS os filhos e os mantém: um bloco
+/// que sai da área visível não é descartado nem consultado de novo na volta
+/// (o que fazia a rolagem travar e pular). Use só para poucos blocos; listas
+/// longas continuam com [ListView].
+class RolagemDeBlocos extends StatelessWidget {
+  const RolagemDeBlocos({
+    super.key,
+    required this.padding,
+    required this.children,
+  });
+  final EdgeInsets padding;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      // Permite "puxar para atualizar" mesmo com pouco conteúdo.
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: padding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+  }
+}
+
 class BlocoAsync<T> extends StatefulWidget {
   const BlocoAsync({
     super.key,

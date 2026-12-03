@@ -27,6 +27,18 @@ class _MainShellState extends State<MainShell> {
   Navegacao? _nav;
   CoordenadorAvisos? _avisos;
 
+  /// Abas já abertas: cada uma só é montada (e consulta o servidor) na
+  /// primeira visita, e depois fica guardada.
+  final _visitadas = <Aba>{};
+
+  static const _telas = <Aba, Widget>{
+    Aba.inicio: HomeScreen(),
+    Aba.atividades: AtividadesScreen(),
+    Aba.financeiro: FinanceiroScreen(),
+    Aba.importancias: ImportanciasScreen(),
+    Aba.perfil: PerfilScreen(),
+  };
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -86,6 +98,7 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final nav = AppScope.of(context).navegacao;
+    _visitadas.add(nav.aba);
     return PopScope(
       canPop: nav.aba == Aba.inicio,
       onPopInvokedWithResult: (didPop, _) {
@@ -96,12 +109,11 @@ class _MainShellState extends State<MainShell> {
         child: Scaffold(
           body: IndexedStack(
             index: nav.aba.index,
-            children: const [
-              HomeScreen(),
-              AtividadesScreen(),
-              FinanceiroScreen(),
-              ImportanciasScreen(),
-              PerfilScreen(),
+            children: [
+              for (final aba in Aba.values)
+                _visitadas.contains(aba)
+                    ? _telas[aba]!
+                    : const SizedBox.shrink(),
             ],
           ),
           // Assistente de voz em todas as abas, menos no Perfil.

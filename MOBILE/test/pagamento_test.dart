@@ -1,5 +1,5 @@
 // Regressão: "Registrar pagamento" fechava o painel e o fluxo parava em
-// silêncio (o contexto do painel já não existia). Cobre os dois caminhos.
+// silêncio (o contexto do painel já não existia).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minhavida/models/modelos.dart';
@@ -18,19 +18,19 @@ Future<Importancia> _abrirPendente(WidgetTester t) async {
   await assentar(t);
   await t.tap(find.text('Registrar pagamento'));
   await assentar(t);
-  // Folha de escolha aberta depois do painel de detalhes fechar.
-  expect(find.text('Registrar nova despesa'), findsOneWidget);
-  expect(find.text('Vincular despesa existente'), findsOneWidget);
   return imp;
 }
 
 void main() {
   setUpAll(iniciarLocale);
 
-  testWidgets('registrar nova despesa abre o formulário preenchido', (t) async {
+  testWidgets('registrar pagamento abre direto o formulário preenchido', (
+    t,
+  ) async {
     final imp = await _abrirPendente(t);
-    await t.tap(find.text('Registrar nova despesa'));
-    await assentar(t);
+    // Sem folha de escolha no meio do caminho (11.5.5).
+    expect(find.text('Registrar nova despesa'), findsNothing);
+    expect(find.text('Vincular despesa existente'), findsNothing);
     expect(find.byType(MovimentacaoFormScreen), findsOneWidget);
     expect(find.text('Salvar despesa e registrar pagamento'), findsOneWidget);
     expect(find.text(imp.nome), findsWidgets);
@@ -41,24 +41,6 @@ void main() {
     expect(find.text('Pagamento registrado com sucesso'), findsOneWidget);
     // Volta aos detalhes da importância, agora paga (11.4.5).
     expect(find.text('Ver despesa'), findsOneWidget);
-  });
-
-  testWidgets('vincular despesa existente conclui a importância', (t) async {
-    final imp = await _abrirPendente(t);
-    await t.tap(find.text('Vincular despesa existente'));
-    await assentar(t);
-    expect(find.text('Escolha a despesa'), findsOneWidget);
-    final opcao = find.descendant(
-      of: find.byType(BottomSheet).last,
-      matching: find.textContaining('R\$'),
-    );
-    await t.tap(opcao.first);
-    await assentar(t);
-    await t.tap(find.text('Vincular'));
-    await assentar(t);
-    expect(find.text('Pagamento registrado com sucesso'), findsOneWidget);
-    expect(find.text('Ver despesa'), findsOneWidget);
-    expect(find.text(imp.nome), findsWidgets);
   });
 
   // BUG-03: o botão principal precisa ser um botão para o leitor de tela,

@@ -402,63 +402,16 @@ class _DetalheImportancia extends StatelessWidget {
   }
 }
 
-/// "Registrar pagamento": nova despesa ou vincular uma existente (11.5.5).
+/// "Registrar pagamento": abre direto o cadastro da despesa, preenchido com
+/// os dados da importância (11.5.5).
 ///
 /// Usa o contexto do navegador: quem chama costuma ser um painel que se
-/// fecha em seguida, e o fluxo continua depois de várias etapas.
+/// fecha em seguida, e o fluxo continua depois.
 Future<void> registrarPagamento(BuildContext origem, Importancia i) async {
   final context = Navigator.of(origem).context;
-  final escolha = await escolherOpcao<String>(
-    context,
-    titulo: 'Registrar pagamento',
-    opcoes: const ['nova', 'existente'],
-    rotuloDe: (v) =>
-        v == 'nova' ? 'Registrar nova despesa' : 'Vincular despesa existente',
-  );
-  if (escolha == null || !context.mounted) return;
-  if (escolha == 'nova') {
-    final salvo = await abrirFormDespesa(context, importancia: i);
-    if (salvo == true && context.mounted) {
-      abrirDetalheImportancia(context, i.id);
-    }
-    return;
-  }
-  final escopo = AppScope.of(context);
-  final lista = await escopo.repositorio.despesasSemVinculo();
-  if (!context.mounted) return;
-  if (lista.isEmpty) {
-    mostrarMensagem(
-      context,
-      'Você não tem despesas sem vínculo para associar',
-      erro: true,
-    );
-    return;
-  }
-  final m = await escolherOpcao<Movimentacao>(
-    context,
-    titulo: 'Escolha a despesa',
-    opcoes: lista,
-    rotuloDe: (m) => '${m.nome} · ${Fmt.data(m.data)} · ${Fmt.moeda(m.valor)}',
-  );
-  if (m == null || !context.mounted) return;
-  final ok = await confirmar(
-    context,
-    titulo: 'Vincular esta despesa?',
-    mensagem:
-        '“${m.nome}” (${Fmt.moeda(m.valor)}) passará a quitar “${i.nome}”. '
-        'O lançamento não será duplicado nem alterado.',
-    confirmarTexto: 'Vincular',
-  );
-  if (!ok || !context.mounted) return;
-  try {
-    await escopo.repositorio.vincularDespesa(i.id, m.id);
-    escopo.dados.mudou();
-    if (context.mounted) {
-      mostrarMensagem(context, 'Pagamento registrado com sucesso');
-      abrirDetalheImportancia(context, i.id);
-    }
-  } on ErroApp catch (e) {
-    if (context.mounted) mostrarMensagem(context, e.mensagem, erro: true);
+  final salvo = await abrirFormDespesa(context, importancia: i);
+  if (salvo == true && context.mounted) {
+    abrirDetalheImportancia(context, i.id);
   }
 }
 

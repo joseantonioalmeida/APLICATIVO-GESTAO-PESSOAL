@@ -93,8 +93,7 @@ class _FinanceiroScreenState extends State<FinanceiroScreen> {
         color: Cores.primaria,
         backgroundColor: Cores.cartao,
         onRefresh: () async => escopo.dados.mudou(),
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
+        child: RolagemDeBlocos(
           // Fundo maior: o botão da assistente não cobre o último item.
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [

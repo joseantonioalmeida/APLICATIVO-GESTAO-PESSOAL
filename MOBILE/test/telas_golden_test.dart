@@ -2,6 +2,7 @@
 // Execute: flutter test --update-goldens test/telas_golden_test.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:minhavida/widgets/comuns.dart';
 import 'package:minhavida/models/modelos.dart';
 import 'package:minhavida/shell/rotas.dart';
 import 'package:minhavida/state/app_scope.dart';
@@ -57,7 +58,7 @@ void main() {
   testWidgets('06 inicio', (t) async {
     await abrirApp(t);
     await foto(t, '06_inicio');
-    await t.drag(find.byType(ListView).first, const Offset(0, -600));
+    await t.drag(find.byType(RolagemDeBlocos).first, const Offset(0, -600));
     await assentar(t);
     await foto(t, '06b_inicio_rolado');
     await encerrar(t);

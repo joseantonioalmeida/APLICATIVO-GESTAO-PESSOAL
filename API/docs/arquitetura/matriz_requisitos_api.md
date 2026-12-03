@@ -325,7 +325,7 @@
 | 11.5.2 | Uma operação consistente | Transação única | arq §8.7 | F8 | CT-F8-13 | PLANEJADO |
 | 11.5.3 | Pago diferente do previsto. Sem pagamento parcial | — | — | F8 | CT-F8-01 | PLANEJADO |
 | 11.5.4 | Uma despesa por ocorrência e vice-versa. Conflito com mensagem literal | `IMPORTANCIA_JA_PAGA` | X + UNIQUE | F8 | CT-F8-05, 06, 12 | PLANEJADO |
-| 11.5.5 | Vincular despesa existente → `PUT /importancias/{id}/pagamento` e `GET /financeiro/despesas/disponiveis-vinculo` | Sem alterar valor, categoria ou data | X | F8 | CT-F8-02, 14 | PLANEJADO |
+| 11.5.5 | O app abre direto a despesa; o vínculo de despesa existente fica só na API → `PUT /importancias/{id}/pagamento` e `GET /financeiro/despesas/disponiveis-vinculo` | Sem alterar valor, categoria ou data | X | F8 | CT-F8-02, 14 | PLANEJADO |
 | 11.5.6 | Edição do vínculo com confirmação. Troca atômica | `confirmar_alteracao_vinculo` | X | F8 | CT-F8-03, 09, 10 | PLANEJADO |
 | 11.5.7 | Exclusões cruzadas | — | — | F8 | CT-F8-04, 11 | PLANEJADO |
 | 11.6.1 | Mensagens. Data futura | — | — | F6 | CT-F6-03 | PLANEJADO |
