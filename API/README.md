@@ -1,4 +1,4 @@
-# API MinhaVida
+# API Agefin
 
 FastAPI + SQLAlchemy (async) + PostgreSQL. Documentação em `docs/` e prompts em `PROMPTS/`.
 
@@ -22,7 +22,7 @@ A documentação interativa fica em `http://127.0.0.1:8000/docs`.
 ## Testes e qualidade
 ```bash
 uv run pytest                  # usa Testcontainers (precisa de Docker)
-TESTE_POSTGRES_URL=postgresql+psycopg://USUARIO@127.0.0.1:5432/minhavida_teste uv run pytest   # sem Docker
+TESTE_POSTGRES_URL=postgresql+psycopg://USUARIO@127.0.0.1:5432/agefin_teste uv run pytest   # sem Docker
 uv run ruff check . && uv run ruff format --check . && uv run pyright
 ```
 

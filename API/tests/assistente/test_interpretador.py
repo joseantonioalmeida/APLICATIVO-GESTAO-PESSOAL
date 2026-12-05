@@ -29,7 +29,7 @@ from .util import fala
 
 ENTRADA = EntradaInterpretacao(
     texto="Quero estudar matemática amanhã",
-    pergunta="Olá, como posso ajudar?",
+    pergunta="Seja bem-vindo à Agefin, o que você deseja?",
     rascunho={},
     categorias={"ATIVIDADE": ["Estudo", "Outros"]},
     hoje=date(2026, 10, 13),

@@ -1,4 +1,4 @@
-"""Modelos ORM da API MinhaVida (F2, sessão da assistente, limite de login)."""
+"""Modelos ORM da API Agefin (F2, sessão da assistente, limite de login)."""
 
 from api_gestao_pessoal.models.atividade import Atividade
 from api_gestao_pessoal.models.base import Base, CriadoAtualizadoMixin

@@ -22,105 +22,90 @@ Future<void> _abrirFolha(
       initialChildSize: 0.82,
       minChildSize: 0.4,
       maxChildSize: 0.95,
-      builder: (ctx, rolagem) => Column(
-        children: [
-          const SizedBox(height: 10),
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Cores.borda,
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-          Expanded(
-            child: ListView(
-              controller: rolagem,
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-              children: [construir(ctx)],
-            ),
-          ),
-        ],
+      builder: (ctx, rolagem) => ListView(
+        controller: rolagem,
+        padding: const EdgeInsets.fromLTRB(
+          Espaco.tela,
+          0,
+          Espaco.tela,
+          Espaco.x24,
+        ),
+        children: [construir(ctx)],
       ),
     ),
   );
 }
 
-class _Campo extends StatelessWidget {
-  const _Campo(this.rotulo, this.valor, {this.cor});
-  final String rotulo;
-  final String valor;
-  final Color? cor;
+/// Corpo de um painel: nome, situação, dados e ações.
+class _Painel extends StatelessWidget {
+  const _Painel({
+    required this.nome,
+    required this.destaque,
+    required this.dados,
+    required this.acoes,
+    required this.excluir,
+  });
+  final String nome;
+
+  /// Situação ou valor, logo abaixo do nome.
+  final List<Widget> destaque;
+  final List<Widget> dados;
+  final List<Widget> acoes;
+
+  /// Ação que apaga, separada das demais.
+  final Widget excluir;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 7),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 118,
-          child: Text(rotulo, style: Txt.rotulo.copyWith(fontSize: 13.5)),
-        ),
-        Expanded(
-          child: Text(
-            valor,
-            style: Txt.corpo.copyWith(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w600,
-              color: cor ?? Cores.texto,
-            ),
-          ),
-        ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Semantics(header: true, child: Text(nome, style: Tipo.tituloTela)),
+      const SizedBox(height: Espaco.x4),
+      Wrap(
+        spacing: Espaco.x12,
+        runSpacing: Espaco.x4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: destaque,
+      ),
+      const SizedBox(height: Espaco.x8),
+      for (var i = 0; i < dados.length; i++) ...[
+        if (i > 0) const Divider(),
+        dados[i],
       ],
-    ),
+      const SizedBox(height: Espaco.x16),
+      for (final a in acoes) ...[a, const SizedBox(height: Espaco.x8)],
+      const Divider(),
+      const SizedBox(height: Espaco.x8),
+      excluir,
+    ],
   );
 }
 
-class _Acao extends StatelessWidget {
-  const _Acao(
-    this.texto,
-    this.onTap, {
-    this.perigo = false,
-    this.principal = false,
-  });
+/// Ação principal que grava: mostra "Salvando…" até haver resposta e não
+/// aceita um segundo toque nesse meio tempo.
+class _AcaoQueGrava extends StatefulWidget {
+  const _AcaoQueGrava(this.texto, this.gravar);
   final String texto;
-  final VoidCallback onTap;
-  final bool perigo;
-  final bool principal;
+  final Future<void> Function() gravar;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: principal
-          ? BotaoPrimario(texto: texto, onPressed: onTap, altura: 48)
-          : SizedBox(
-              width: double.infinity,
-              height: 46,
-              child: OutlinedButton(
-                onPressed: onTap,
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(
-                    color: perigo
-                        ? Cores.perigo.withValues(alpha: 0.6)
-                        : Cores.borda,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: Text(
-                  texto,
-                  style: Txt.corpoNegrito.copyWith(
-                    color: perigo ? Cores.perigo : Cores.texto,
-                    fontSize: 14.5,
-                  ),
-                ),
-              ),
-            ),
-    );
-  }
+  State<_AcaoQueGrava> createState() => _AcaoQueGravaState();
+}
+
+class _AcaoQueGravaState extends State<_AcaoQueGrava> {
+  bool _gravando = false;
+
+  @override
+  Widget build(BuildContext context) => BotaoPrimario(
+    texto: widget.texto,
+    textoCarregando: 'Salvando…',
+    carregando: _gravando,
+    onPressed: () async {
+      setState(() => _gravando = true);
+      await widget.gravar();
+      if (mounted) setState(() => _gravando = false);
+    },
+  );
 }
 
 // ------------------------------------------------------------------- Avisos
@@ -190,13 +175,15 @@ class _DetalheAtividade extends StatelessWidget {
   Widget build(BuildContext context) {
     final escopo = AppScope.of(context);
     final nav = Navigator.of(context);
+    // Só fecha o painel quando a mudança foi confirmada.
     Future<void> alternar() async {
       try {
         await escopo.repositorio.alterarConclusaoAtividade(a.id, !a.concluida);
         escopo.dados.mudou();
-        if (context.mounted) {
+        if (nav.mounted) {
+          nav.pop();
           mostrarMensagem(
-            context,
+            nav.context,
             a.concluida ? 'Atividade reaberta' : 'Atividade concluída',
           );
         }
@@ -205,49 +192,50 @@ class _DetalheAtividade extends StatelessWidget {
       }
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(a.nome, style: Txt.tituloForm),
-        const SizedBox(height: 4),
-        TextoSituacao(
+    return _Painel(
+      nome: a.nome,
+      destaque: [
+        Situacao(
           a.concluida ? 'Concluída' : 'Pendente',
-          a.concluida ? Cores.sucesso : Cores.alerta,
-          tamanho: 14,
+          a.concluida ? Tom.sucesso : Tom.atencao,
         ),
-        const SizedBox(height: 12),
-        _Campo('Categoria', a.categoria),
-        _Campo('Prioridade', a.prioridade.rotulo, cor: a.prioridade.cor),
-        _Campo('Data', Fmt.dataCompleta(a.data)),
-        _Campo('Horário', '${Fmt.hora(a.inicio)} – ${Fmt.hora(a.fim)}'),
-        _Campo('Duração', Fmt.duracao(a.duracaoMin)),
+      ],
+      dados: [
+        LinhaDado('Categoria', a.categoria),
+        LinhaDado('Prioridade', a.prioridade.rotulo),
+        LinhaDado('Data', Fmt.dataCompleta(a.data)),
+        LinhaDado('Horário', '${Fmt.hora(a.inicio)} – ${Fmt.hora(a.fim)}'),
+        LinhaDado('Duração', Fmt.duracao(a.duracaoMin)),
         if (a.concluida)
-          _Campo(
+          LinhaDado(
             'Concluída em',
-            '${Fmt.data(a.concluidaEm!)} às ${Fmt.hora(a.concluidaEm!.hour * 60 + a.concluidaEm!.minute)}',
-            cor: Cores.sucesso,
+            '${Fmt.data(a.concluidaEm!)} às '
+                '${Fmt.hora(a.concluidaEm!.hour * 60 + a.concluidaEm!.minute)}',
           ),
-        _Campo(
+        LinhaDado(
           'Repetição',
           a.periodicidade == Periodicidade.nenhuma
               ? 'Não repete'
               : a.periodicidade.rotulo,
         ),
-        if (a.descricao.isNotEmpty) _Campo('Descrição', a.descricao),
-        const SizedBox(height: 6),
-        _Acao(
+        if (a.descricao.isNotEmpty) LinhaDado('Descrição', a.descricao),
+      ],
+      acoes: [
+        _AcaoQueGrava(
           a.concluida ? 'Reabrir atividade' : 'Concluir atividade',
-          () async {
-            await alternar();
-            if (nav.mounted) nav.pop();
-          },
-          principal: true,
+          alternar,
         ),
-        _Acao('Editar', () {
-          nav.pop();
-          abrirFormAtividade(nav.context, editar: a);
-        }),
-        _Acao('Excluir', () async {
+        BotaoSecundario(
+          texto: 'Editar atividade',
+          onPressed: () {
+            nav.pop();
+            abrirFormAtividade(nav.context, editar: a);
+          },
+        ),
+      ],
+      excluir: BotaoDestrutivo(
+        texto: 'Excluir atividade',
+        onPressed: () async {
           final escopoSerie = await confirmarExclusaoAtividade(context, a);
           if (escopoSerie == null) return;
           try {
@@ -262,8 +250,8 @@ class _DetalheAtividade extends StatelessWidget {
               mostrarMensagem(context, e.mensagem, erro: true);
             }
           }
-        }, perigo: true),
-      ],
+        },
+      ),
     );
   }
 }
@@ -303,85 +291,99 @@ class _DetalheImportancia extends StatelessWidget {
         ? 'Concluída · Pago'
         : (i.concluida ? 'Concluída' : 'Pendente');
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(i.nome, style: Txt.tituloForm),
-        const SizedBox(height: 4),
-        Row(
-          children: [
-            TextoSituacao(
-              situacao,
-              i.concluida ? Cores.sucesso : Cores.alerta,
-              tamanho: 14,
-            ),
-            if (prazo != null) ...[
-              const SizedBox(width: 10),
-              TextoSituacao(prazo.texto, prazo.cor, tamanho: 14),
-            ],
-          ],
-        ),
-        const SizedBox(height: 12),
-        _Campo('Categoria', i.categoria),
-        _Campo(
+    Future<void> alternar() async {
+      try {
+        await escopo.repositorio.alterarConclusaoImportancia(
+          i.id,
+          !i.concluida,
+        );
+        escopo.dados.mudou();
+        if (nav.mounted) {
+          nav.pop();
+          mostrarMensagem(
+            nav.context,
+            i.concluida ? 'Importância reaberta' : 'Importância concluída',
+          );
+        }
+      } on ErroApp catch (e) {
+        if (context.mounted) mostrarMensagem(context, e.mensagem, erro: true);
+      }
+    }
+
+    final lembrete = i.lembrete;
+    return _Painel(
+      nome: i.nome,
+      destaque: [
+        Situacao(situacao, i.concluida ? Tom.sucesso : Tom.atencao),
+        if (prazo != null) Situacao(prazo.texto, prazo.tom),
+      ],
+      dados: [
+        LinhaDado('Categoria', i.categoria),
+        LinhaDado(
           'Data',
-          '${Fmt.dataCompleta(i.data)}${i.horario != null ? ' · ${Fmt.hora(i.horario!)}' : ''}',
+          '${Fmt.dataCompleta(i.data)}'
+              '${i.horario != null ? ' · ${Fmt.hora(i.horario!)}' : ''}',
         ),
-        if (i.descricao.isNotEmpty) _Campo('Referência', i.descricao),
+        if (i.descricao.isNotEmpty) LinhaDado('Referência', i.descricao),
         if (i.temDespesa)
-          _Campo('Valor previsto', Fmt.moeda(i.valorPrevisto))
+          LinhaDado('Valor previsto', Fmt.moeda(i.valorPrevisto))
         else
-          _Campo('Despesa', 'Sem despesa'),
+          const LinhaDado('Despesa', 'Sem despesa'),
         if (i.paga) ...[
-          _Campo('Valor pago', Fmt.moeda(i.valorPago ?? 0), cor: Cores.sucesso),
+          LinhaDado('Valor pago', Fmt.moeda(i.valorPago ?? 0)),
           if (i.dataPagamento != null)
-            _Campo('Data do pagamento', Fmt.data(i.dataPagamento!)),
+            LinhaDado('Data do pagamento', Fmt.data(i.dataPagamento!)),
         ],
-        _Campo(
+        LinhaDado(
           'Repetição',
           i.periodicidade == Periodicidade.nenhuma
               ? 'Não repete'
               : i.periodicidade.rotulo,
         ),
-        if (i.lembrete != null)
-          _Campo(
+        if (lembrete != null)
+          LinhaDado(
             'Lembrete',
-            '${i.lembrete!.diasAntes == 0 ? 'No dia' : '${i.lembrete!.diasAntes} dia${i.lembrete!.diasAntes == 1 ? '' : 's'} antes'} às ${Fmt.hora(i.lembrete!.horario)}',
+            '${lembrete.diasAntes == 0 ? 'No dia' : '${lembrete.diasAntes} '
+                          'dia${lembrete.diasAntes == 1 ? '' : 's'} antes'} '
+                'às ${Fmt.hora(lembrete.horario)}',
           ),
-        const SizedBox(height: 6),
+      ],
+      acoes: [
         if (i.temDespesa && !i.paga && !i.concluida)
-          _Acao('Registrar pagamento', () {
-            nav.pop();
-            // O painel fechado deixa de existir: segue pelo navegador.
-            registrarPagamento(nav.context, i);
-          }, principal: true),
+          BotaoPrimario(
+            texto: 'Registrar pagamento',
+            onPressed: () {
+              nav.pop();
+              // O painel fechado deixa de existir: segue pelo navegador.
+              registrarPagamento(nav.context, i);
+            },
+          ),
         if (i.paga)
-          _Acao('Ver despesa', () async {
-            nav.pop();
-            if (i.movimentacaoId != null) {
-              abrirDetalheMovimentacao(nav.context, i.movimentacaoId!);
-            }
-          }, principal: true),
-        if (!i.temDespesa)
-          _Acao(i.concluida ? 'Reabrir' : 'Marcar como concluída', () async {
-            try {
-              await escopo.repositorio.alterarConclusaoImportancia(
-                i.id,
-                !i.concluida,
-              );
-              escopo.dados.mudou();
-              if (nav.mounted) nav.pop();
-            } on ErroApp catch (e) {
-              if (context.mounted) {
-                mostrarMensagem(context, e.mensagem, erro: true);
+          BotaoPrimario(
+            texto: 'Ver despesa',
+            onPressed: () {
+              nav.pop();
+              if (i.movimentacaoId != null) {
+                abrirDetalheMovimentacao(nav.context, i.movimentacaoId!);
               }
-            }
-          }, principal: true),
-        _Acao('Editar', () {
-          nav.pop();
-          abrirFormImportancia(nav.context, editar: i);
-        }),
-        _Acao('Excluir', () async {
+            },
+          ),
+        if (!i.temDespesa)
+          _AcaoQueGrava(
+            i.concluida ? 'Reabrir importância' : 'Marcar como concluída',
+            alternar,
+          ),
+        BotaoSecundario(
+          texto: 'Editar importância',
+          onPressed: () {
+            nav.pop();
+            abrirFormImportancia(nav.context, editar: i);
+          },
+        ),
+      ],
+      excluir: BotaoDestrutivo(
+        texto: 'Excluir importância',
+        onPressed: () async {
           final alcance = await confirmarExclusaoImportancia(context, i);
           if (alcance == null) return;
           try {
@@ -396,8 +398,8 @@ class _DetalheImportancia extends StatelessWidget {
               mostrarMensagem(context, e.mensagem, erro: true);
             }
           }
-        }, perigo: true),
-      ],
+        },
+      ),
     );
   }
 }
@@ -436,45 +438,52 @@ class _DetalheMovimentacao extends StatelessWidget {
   Widget build(BuildContext context) {
     final escopo = AppScope.of(context);
     final nav = Navigator.of(context);
-    final cor = m.receita ? Cores.sucesso : Cores.perigo;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(m.nome, style: Txt.tituloForm),
-        const SizedBox(height: 4),
+    final nome = m.receita ? 'receita' : 'despesa';
+    return _Painel(
+      nome: m.nome,
+      destaque: [
         Text(
           Fmt.moedaComSinal(m.valor, entrada: m.receita),
-          style: Txt.titulo.copyWith(fontSize: 26, color: cor),
+          style: Tipo.tituloTela.copyWith(
+            color: m.receita ? context.cores.sucesso : context.cores.texto,
+          ),
         ),
-        const SizedBox(height: 12),
-        _Campo('Tipo', m.tipo.rotulo, cor: cor),
-        _Campo('Categoria', m.categoria),
-        _Campo(m.receita ? 'Recebimento' : 'Pagamento', Fmt.data(m.data)),
-        if (m.descricao.isNotEmpty) _Campo('Descrição', m.descricao),
+      ],
+      dados: [
+        LinhaDado('Tipo', m.tipo.rotulo),
+        LinhaDado('Categoria', m.categoria),
+        LinhaDado(m.receita ? 'Recebimento' : 'Pagamento', Fmt.data(m.data)),
+        if (m.descricao.isNotEmpty) LinhaDado('Descrição', m.descricao),
         if (m.contraparte.isNotEmpty)
-          _Campo(m.receita ? 'Origem' : 'Destinatário', m.contraparte),
+          LinhaDado(m.receita ? 'Origem' : 'Destinatário', m.contraparte),
         if (m.forma != null)
-          _Campo(
+          LinhaDado(
             m.receita ? 'Forma de recebimento' : 'Forma de pagamento',
             m.forma!,
           ),
         if (m.importanciaId != null)
-          _Campo(
-            'Importância',
-            'Vinculada a uma importância',
-            cor: Cores.primaria,
-          ),
-        const SizedBox(height: 6),
+          const LinhaDado('Importância', 'Vinculada a uma importância'),
+      ],
+      acoes: [
         if (m.importanciaId != null)
-          _Acao('Ver importância', () {
+          BotaoPrimario(
+            texto: 'Ver importância',
+            onPressed: () {
+              nav.pop();
+              abrirDetalheImportancia(nav.context, m.importanciaId!);
+            },
+          ),
+        BotaoSecundario(
+          texto: 'Editar $nome',
+          onPressed: () {
             nav.pop();
-            abrirDetalheImportancia(nav.context, m.importanciaId!);
-          }, principal: true),
-        _Acao('Editar', () {
-          nav.pop();
-          abrirFormMovimentacao(nav.context, m);
-        }),
-        _Acao('Excluir', () async {
+            abrirFormMovimentacao(nav.context, m);
+          },
+        ),
+      ],
+      excluir: BotaoDestrutivo(
+        texto: 'Excluir $nome',
+        onPressed: () async {
           final ok = await confirmarExclusaoMovimentacao(context, m);
           if (!ok) return;
           try {
@@ -492,8 +501,8 @@ class _DetalheMovimentacao extends StatelessWidget {
               mostrarMensagem(context, e.mensagem, erro: true);
             }
           }
-        }, perigo: true),
-      ],
+        },
+      ),
     );
   }
 }
@@ -505,6 +514,7 @@ Future<EscopoSerie?> perguntarEscopo(
   required String titulo,
   required String confirmar,
   String? mensagem,
+  bool perigo = false,
 }) {
   var escolhido = EscopoSerie.somenteEsta;
   return showDialog<EscopoSerie>(
@@ -512,6 +522,8 @@ Future<EscopoSerie?> perguntarEscopo(
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setState) => AlertDialog(
         title: Text(titulo),
+        scrollable: true,
+        actionsAlignment: MainAxisAlignment.center,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -527,13 +539,11 @@ Future<EscopoSerie?> perguntarEscopo(
                 children: [
                   RadioListTile<EscopoSerie>(
                     contentPadding: EdgeInsets.zero,
-                    activeColor: Cores.primaria,
                     value: EscopoSerie.somenteEsta,
                     title: Text('Somente esta ocorrência'),
                   ),
                   RadioListTile<EscopoSerie>(
                     contentPadding: EdgeInsets.zero,
-                    activeColor: Cores.primaria,
                     value: EscopoSerie.estaEProximas,
                     title: Text('Esta e as próximas pendentes'),
                   ),
@@ -543,19 +553,16 @@ Future<EscopoSerie?> perguntarEscopo(
           ],
         ),
         actions: [
-          TextButton(
+          OutlinedButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              'Cancelar',
-              style: Txt.corpoNegrito.copyWith(color: Cores.textoSuave),
-            ),
+            child: const Text('Cancelar'),
           ),
-          TextButton(
+          FilledButton(
+            style: perigo
+                ? FilledButton.styleFrom(backgroundColor: ctx.cores.erro)
+                : null,
             onPressed: () => Navigator.pop(ctx, escolhido),
-            child: Text(
-              confirmar,
-              style: Txt.corpoNegrito.copyWith(color: Cores.primaria),
-            ),
+            child: Text(confirmar),
           ),
         ],
       ),
@@ -572,14 +579,19 @@ Future<EscopoSerie?> confirmarExclusaoAtividade(
     return perguntarEscopo(
       context,
       titulo: 'Excluir atividade recorrente',
-      mensagem: 'Deseja excluir a atividade ${a.nome}? Escolha o alcance:',
-      confirmar: 'Excluir',
+      mensagem:
+          'Excluir "${a.nome}" não pode ser desfeito. Escolha o que '
+          'apagar:',
+      confirmar: 'Excluir atividade',
+      perigo: true,
     );
   }
   final ok = await confirmar(
     context,
-    titulo: 'Deseja excluir a atividade ${a.nome}?',
-    confirmarTexto: 'Excluir',
+    titulo: 'Excluir a atividade "${a.nome}"?',
+    mensagem: 'Não é possível desfazer.',
+    confirmarTexto: 'Excluir atividade',
+    cancelarTexto: 'Manter atividade',
     perigo: true,
   );
   return ok ? EscopoSerie.somenteEsta : null;
@@ -589,22 +601,24 @@ Future<EscopoSerie?> confirmarExclusaoImportancia(
   BuildContext context,
   Importancia i,
 ) async {
-  final aviso = i.paga
+  final consequencia = i.paga
       ? 'A despesa já registrada será mantida no Financeiro, sem vínculo.'
-      : null;
+      : 'Não é possível desfazer.';
   if (i.serieId != null && !i.concluida) {
     return perguntarEscopo(
       context,
-      titulo: 'Deseja excluir esta importância?',
-      mensagem: aviso,
-      confirmar: 'Excluir',
+      titulo: 'Excluir a importância "${i.nome}"?',
+      mensagem: consequencia,
+      confirmar: 'Excluir importância',
+      perigo: true,
     );
   }
   final ok = await confirmar(
     context,
-    titulo: 'Deseja excluir esta importância?',
-    mensagem: aviso,
-    confirmarTexto: 'Excluir',
+    titulo: 'Excluir a importância "${i.nome}"?',
+    mensagem: consequencia,
+    confirmarTexto: 'Excluir importância',
+    cancelarTexto: 'Manter importância',
     perigo: true,
   );
   return ok ? EscopoSerie.somenteEsta : null;
@@ -614,19 +628,19 @@ Future<bool> confirmarExclusaoMovimentacao(
   BuildContext context,
   Movimentacao m,
 ) {
+  final nome = m.receita ? 'receita' : 'despesa';
   final partes = <String>[
-    '${m.nome} · ${Fmt.data(m.data)} · ${Fmt.moeda(m.valor)}',
-    'A exclusão atualizará os totais.',
+    '${Fmt.moeda(m.valor)}, em ${Fmt.data(m.data)}.',
+    'Os totais serão atualizados.',
     if (m.importanciaId != null)
       'A importância vinculada voltará a ficar pendente.',
   ];
   return confirmar(
     context,
-    titulo: m.receita
-        ? 'Deseja excluir esta receita?'
-        : 'Deseja excluir esta despesa?',
+    titulo: 'Excluir a $nome "${m.nome}"?',
     mensagem: partes.join('\n'),
-    confirmarTexto: 'Excluir',
+    confirmarTexto: 'Excluir $nome',
+    cancelarTexto: 'Manter $nome',
     perigo: true,
   );
 }

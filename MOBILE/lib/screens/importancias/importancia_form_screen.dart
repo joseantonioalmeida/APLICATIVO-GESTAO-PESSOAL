@@ -241,7 +241,7 @@ class _ImportanciaFormScreenState extends State<ImportanciaFormScreen> {
           CampoTexto(
             rotulo: 'Nome da importância',
             obrigatorio: true,
-            dica: 'Ex.: Pagamento da internet',
+            ajuda: 'Ex.: Pagamento da internet',
             controller: _nome,
             maxCaracteres: 100,
             capitalizacao: TextCapitalization.sentences,
@@ -251,7 +251,7 @@ class _ImportanciaFormScreenState extends State<ImportanciaFormScreen> {
               setState(() {});
             },
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: Espaco.x16),
           CampoSelecao<String>(
             rotulo: 'Categoria',
             obrigatorio: true,
@@ -265,7 +265,7 @@ class _ImportanciaFormScreenState extends State<ImportanciaFormScreen> {
               _erros['categoria'] = null;
             }),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: Espaco.x16),
           CampoData(
             rotulo: 'Data do compromisso ou vencimento',
             obrigatorio: true,
@@ -280,33 +280,21 @@ class _ImportanciaFormScreenState extends State<ImportanciaFormScreen> {
             const TextoAjuda(
               'Esta data já passou: a importância aparecerá como atrasada.',
             ),
-          const SizedBox(height: 14),
+          const SizedBox(height: Espaco.x16),
           const Rotulo('Possui despesa?', obrigatorio: true),
-          Row(
-            children: [
-              Expanded(
-                child: _OpcaoSimNao(
-                  texto: 'Sim',
-                  selecionada: _temDespesa,
-                  onTap: _paga ? null : () => _mudarDespesa(true),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _OpcaoSimNao(
-                  texto: 'Não',
-                  selecionada: !_temDespesa,
-                  onTap: _paga ? null : () => _mudarDespesa(false),
-                ),
-              ),
-            ],
+          Segmentado<bool>(
+            opcoes: const [true, false],
+            valor: _temDespesa,
+            rotuloDe: (v) => v ? 'Sim' : 'Não',
+            habilitado: !_paga,
+            aoMudar: _mudarDespesa,
           ),
           if (_paga)
             const TextoAjuda(
               'Esta importância já foi paga. Altere o pagamento em “Ver despesa”.',
             ),
           if (_temDespesa) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: Espaco.x16),
             CampoValor(
               rotulo: 'Valor previsto',
               obrigatorio: true,
@@ -317,99 +305,63 @@ class _ImportanciaFormScreenState extends State<ImportanciaFormScreen> {
             if (_erros['valor'] == null)
               const TextoAjuda('Maior que zero, com até duas casas decimais.'),
           ],
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: Espaco.x24),
+          MaisDetalhes(
+            resumo: _edicao
+                ? 'horário e descrição'
+                : 'horário, repetição e descrição',
+            aberto:
+                _horario != null ||
+                _descricao.text.isNotEmpty ||
+                _erros['dataFinal'] != null,
             children: [
-              Expanded(
-                child: CampoHora(
-                  rotulo: 'Horário\n(opcional)',
-                  valor: _horario,
-                  dica: '--:--',
-                  aoLimpar: () => setState(() => _horario = null),
-                  aoEscolher: (v) => setState(() => _horario = v),
-                ),
+              CampoHora(
+                rotulo: 'Horário (opcional)',
+                valor: _horario,
+                dica: '--:--',
+                aoLimpar: () => setState(() => _horario = null),
+                aoEscolher: (v) => setState(() => _horario = v),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: CampoSelecao<Periodicidade>(
-                  rotulo: 'Repetir\n(opcional)',
+              const SizedBox(height: Espaco.x16),
+              if (_edicao)
+                const TextoAjuda(
+                  'A repetição é escolhida no cadastro e não pode ser '
+                  'mudada aqui.',
+                )
+              else
+                CampoSelecao<Periodicidade>(
+                  rotulo: 'Repetir (opcional)',
                   valor: _repetir,
                   opcoes: Periodicidade.values,
                   rotuloDe: (p) => p.rotulo,
-                  aoEscolher: _edicao
-                      ? (_) {}
-                      : (p) => setState(() => _repetir = p),
+                  aoEscolher: (p) => setState(() => _repetir = p),
                 ),
+              if (_repetir != Periodicidade.nenhuma && !_edicao) ...[
+                const SizedBox(height: Espaco.x16),
+                TerminoRepeticao(
+                  ateData: _ateData,
+                  controller: _dataFinal,
+                  erro: _erros['dataFinal'],
+                  aoMudar: (v) => setState(() => _ateData = v),
+                  aoDigitar: () => _limpa('dataFinal'),
+                ),
+              ],
+              const SizedBox(height: Espaco.x16),
+              CampoTexto(
+                rotulo: 'Descrição ou referência (opcional)',
+                ajuda: 'Ex.: Vivo Fibra',
+                controller: _descricao,
+                linhas: 2,
+                maxCaracteres: 200,
+                contador: '${_descricao.text.length}/200',
+                capitalizacao: TextCapitalization.sentences,
+                onChanged: (_) => setState(() {}),
               ),
             ],
           ),
-          if (_repetir != Periodicidade.nenhuma && !_edicao) ...[
-            const SizedBox(height: 14),
-            TerminoRepeticao(
-              ateData: _ateData,
-              controller: _dataFinal,
-              erro: _erros['dataFinal'],
-              aoMudar: (v) => setState(() => _ateData = v),
-              aoDigitar: () => _limpa('dataFinal'),
-            ),
-          ],
-          const SizedBox(height: 14),
-          CampoTexto(
-            rotulo: 'Descrição ou referência (opcional)',
-            dica: 'Ex.: Vivo Fibra',
-            controller: _descricao,
-            linhas: 2,
-            maxCaracteres: 200,
-            contador: '${_descricao.text.length}/200',
-            capitalizacao: TextCapitalization.sentences,
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Espaco.x16),
           _AvisoAutomatico(horario: _horario),
         ],
-      ),
-    );
-  }
-}
-
-class _OpcaoSimNao extends StatelessWidget {
-  const _OpcaoSimNao({
-    required this.texto,
-    required this.selecionada,
-    required this.onTap,
-  });
-  final String texto;
-  final bool selecionada;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selecionada,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          height: 44,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: selecionada ? Cores.borda : Cores.cartao,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: selecionada
-                  ? Cores.primaria.withValues(alpha: 0.7)
-                  : Colors.transparent,
-            ),
-          ),
-          child: Text(
-            texto,
-            style: Txt.corpoNegrito.copyWith(
-              fontSize: 15,
-              color: selecionada ? Cores.texto : Cores.textoSuave,
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -423,29 +375,27 @@ class _AvisoAutomatico extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hora = Fmt.hora(Lembrete.automatico(horario).horario);
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Cores.cartao,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.notifications_active_outlined,
-            color: Cores.primaria,
-            size: 22,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExcludeSemantics(
+          child: Icon(
+            Icons.notifications_none,
+            size: 20,
+            color: context.cores.textoSecundario,
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              'Você será avisado no dia do vencimento, às $hora, no '
-              'celular e no sino do aplicativo.',
-              style: Txt.pequeno.copyWith(fontSize: 13),
+        ),
+        const SizedBox(width: Espaco.x8),
+        Expanded(
+          child: Text(
+            'Você será avisado no dia do vencimento, às $hora, no '
+            'celular e no sino do aplicativo.',
+            style: Tipo.secundario.copyWith(
+              color: context.cores.textoSecundario,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

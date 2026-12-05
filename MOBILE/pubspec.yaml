@@ -1,7 +1,7 @@
-name: minhavida
-description: "MinhaVida - aplicativo de gestão pessoal e finanças (cliente Flutter)."
+name: agefin
+description: "Agefin - aplicativo de agenda e finanças (cliente Flutter)."
 publish_to: 'none'
-version: 0.3.4+8
+version: 0.4.0+9
 
 environment:
   sdk: '>=3.13.0 <4.0.0'
@@ -26,16 +26,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  fonts:
-    - family: PlusJakartaSans
-      fonts:
-        - asset: assets/fonts/PlusJakartaSans-400.ttf
-          weight: 400
-        - asset: assets/fonts/PlusJakartaSans-500.ttf
-          weight: 500
-        - asset: assets/fonts/PlusJakartaSans-600.ttf
-          weight: 600
-        - asset: assets/fonts/PlusJakartaSans-700.ttf
-          weight: 700
-        - asset: assets/fonts/PlusJakartaSans-800.ttf
-          weight: 800

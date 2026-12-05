@@ -1,1 +1,1 @@
-"""Schemas Pydantic (DTOs) da API MinhaVida."""
+"""Schemas Pydantic (DTOs) da API Agefin."""

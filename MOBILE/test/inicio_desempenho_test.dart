@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:minhavida/app.dart';
-import 'package:minhavida/avisos/avisos_aparelho.dart';
-import 'package:minhavida/data/cliente_api.dart';
-import 'package:minhavida/data/repositorio_memoria.dart';
-import 'package:minhavida/models/modelos.dart';
+import 'package:agefin/app.dart';
+import 'package:agefin/avisos/avisos_aparelho.dart';
+import 'package:agefin/data/cliente_api.dart';
+import 'package:agefin/data/repositorio_memoria.dart';
+import 'package:agefin/models/modelos.dart';
 
 import 'apoio/app_teste.dart';
 
@@ -50,7 +50,7 @@ Future<_RepoContador> _abrir(WidgetTester t) async {
   final repo = _RepoContador();
   await repo.entrar('julio@email.com', 'Senha@123');
   await t.pumpWidget(
-    MinhaVidaApp(
+    AgefinApp(
       repositorio: repo,
       relogio: relogioFixo,
       avisosAparelho: AvisosIndisponiveis(),

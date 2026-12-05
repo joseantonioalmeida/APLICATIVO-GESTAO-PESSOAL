@@ -6,9 +6,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:minhavida/data/cliente_api.dart';
-import 'package:minhavida/data/repositorio_api.dart';
-import 'package:minhavida/models/modelos.dart';
+import 'package:agefin/data/cliente_api.dart';
+import 'package:agefin/data/repositorio_api.dart';
+import 'package:agefin/models/modelos.dart';
 
 void main() {
   final url = Platform.environment['API_URL_TESTE'];

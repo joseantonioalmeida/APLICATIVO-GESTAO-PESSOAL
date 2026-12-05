@@ -15,7 +15,7 @@ enum ResultadoRestauracao {
 
 /// Contrato de dados do aplicativo.
 ///
-/// Implementações: [RepositorioApi] (API MinhaVida, padrão) e
+/// Implementações: [RepositorioApi] (API Agefin, padrão) e
 /// [RepositorioMemoria] (dados locais de demonstração, sem servidor).
 /// A escolha é feita em `main.dart`; nenhuma tela depende da implementação.
 abstract class Repositorio {
@@ -163,7 +163,7 @@ abstract class Repositorio {
   Future<VersaoApp?> versaoMaisRecente();
 
   // ------------------------------------------------------- Assistente de voz
-  /// Abre uma conversa ("Olá, como posso ajudar?").
+  /// Abre uma conversa (o servidor devolve a saudação).
   Future<SessaoAssistente> iniciarAssistente();
 
   /// Envia a resposta ao turno lido em [sessao]. Uma nova tentativa com a

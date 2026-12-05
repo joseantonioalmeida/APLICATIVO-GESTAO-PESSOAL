@@ -30,7 +30,7 @@
    - `git add`, `git commit`, `push`, merge e PR;
    - `git reset`, `git checkout -- …`, `git restore`, `git stash`, `git clean`.
 4. Não leia nem exponha o `.env`. Não reproduza credenciais.
-5. **Nunca** execute `ruff format .` nem `ruff check --fix .` antes do passo 6 da §10. Antes da DEC-MV-26 aplicada, `ruff format .` reescreve `docs/arquitetura/arquitetura_api_minhavida.md` (ACH-MV-F1-004).
+5. **Nunca** execute `ruff format .` nem `ruff check --fix .` antes do passo 6 da §10. Antes da DEC-MV-26 aplicada, `ruff format .` reescreve `docs/arquitetura/arquitetura_api_agefin.md` (ACH-MV-F1-004).
 6. Se algum arquivo protegido (§6.2) mudar, **pare imediatamente** e relate o arquivo e o comando. **Não restaure por conta própria.** A restauração é decisão do usuário.
 7. Não execute a suíte completa, `task test`, `task lint`, nem `pytest` sem as seleções da §10.
 8. Não altere testes, rotas ou fixtures além do especificado. Não acrescente supressões (`noqa`, `pyright: ignore`, `type: ignore`), nem dependências, nem configuração além das 3 linhas da DEC-MV-26.
@@ -96,10 +96,10 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  README.md
 b37123fcbbe9acb6a1890d253752bc7e4cebb2d787e6a0fb35387f99907eafba  alembic/script.py.mako
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  alembic/versions/.gitkeep
 bb1d211f5a498400c8ff4e0a4c54da2d6e6647e2c7069fdc3775558dfdcbf997  compose.yaml
-756c944897a4ec8f990ec4bae6062cedb480c2488f4913168341c309e2b38fa2  docs/adr/0001_arquitetura_api_minhavida.md
+756c944897a4ec8f990ec4bae6062cedb480c2488f4913168341c309e2b38fa2  docs/adr/0001_arquitetura_api_agefin.md
 d710c7cc28685a138f615b1070976c12dd39607a2fe31af1b7b99d3035833ec8  docs/adr/0002_identificadores_uuid.md
-44bb46f0c36437305c45c82d7c04a4fa0fe5320dd120c9f79d4d406f67b6364f  docs/arquitetura/analise_projeto_minhavida.md
-2a2f155e92af0fcbb06400234545974b0dff334677cea3c1c734528fc4e6b70b  docs/arquitetura/arquitetura_api_minhavida.md
+44bb46f0c36437305c45c82d7c04a4fa0fe5320dd120c9f79d4d406f67b6364f  docs/arquitetura/analise_projeto_agefin.md
+2a2f155e92af0fcbb06400234545974b0dff334677cea3c1c734528fc4e6b70b  docs/arquitetura/arquitetura_api_agefin.md
 0d100e6d7c95aed221878152c221b8a8dcb4dc95bb7572d41c00d5824f01777e  docs/arquitetura/indice.md
 e0f9c1a485106204f5d64bf3250ef0a1239b36e672fc0f015a9339d2ef6ec09c  docs/arquitetura/matriz_requisitos_api.md
 5f9048f750f7bbc232a68048daad2f8622f150f398d06399fa5010a2a7a26afe  docs/arquitetura/plano_fases_api.md
@@ -137,7 +137,7 @@ Leia, nesta ordem:
 1. `docs/auditorias/AUDITORIA_F1_FUNDACAO_API.md`, integralmente. Em especial §7.1, §7.2, §7.4, §8 e os anexos B e C.
 2. `CLAUDE.md`, seções 1 e 2.
 3. `docs/arquitetura/indice.md`, §3 a §5.
-4. `docs/arquitetura/arquitetura_api_minhavida.md`: §3.4 (logs, seção aceita), §4.4 e §11.
+4. `docs/arquitetura/arquitetura_api_agefin.md`: §3.4 (logs, seção aceita), §4.4 e §11.
 5. `docs/arquitetura/plano_validacao_auditoria.md`: §2, §3 e §5.
 6. `PROMPTS/PROMPT_MASTER_SONNET_5_F1_FUNDACAO_API.md`: §8.5, §9.5, §11 e §14.
 7. Este prompt.
@@ -515,7 +515,7 @@ As sentinelas são valores sintéticos. O CT-F1-13 continua usando `falha_no_com
  
  @pytest.fixture
 @@ -116,3 +118,28 @@
-             "postgresql+psycopg://u:p@outro:5432/minhavida_teste",
+             "postgresql+psycopg://u:p@outro:5432/agefin_teste",
              container_postgres,
          )
 +

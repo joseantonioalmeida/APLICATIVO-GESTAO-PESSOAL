@@ -124,9 +124,7 @@ def criar_app(settings: Settings | None = None) -> FastAPI:
             if interpretador is not None:
                 await interpretador.fechar()
 
-    app = FastAPI(
-        title="API MinhaVida", version="0.1.0", lifespan=ciclo_de_vida
-    )
+    app = FastAPI(title="API Agefin", version="0.1.0", lifespan=ciclo_de_vida)
     app.middleware("http")(middleware_id_requisicao)
     origens = _origens_cors(settings)
     if origens:

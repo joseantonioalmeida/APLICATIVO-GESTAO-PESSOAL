@@ -1,13 +1,13 @@
-# Arquitetura da API MinhaVida
+# Arquitetura da API Agefin
 
 | Campo | Valor |
 | --- | --- |
-| Documento | `docs/arquitetura/arquitetura_api_minhavida.md` (fonte canônica dos contratos) |
-| Estado | **PARCIALMENTE ACEITO** em 2026-10-11: §2 (DEC-MV-01), §4.4 (DEC-MV-03), §5 (DEC-MV-02), §3 nos itens da F1 (detalhe de D-03) e, em §10.1, somente `CONVENCAO_NOMES` e `MetaData(naming_convention=CONVENCAO_NOMES)` (DEC-MV-25). Em 2026-10-13: §10 integral (DEC-MV-07, com ADR-0002 por DEC-MV-06 e os CHECKs de DEC-MV-08). Ainda em 2026-10-13, as partes da F3 (DEC-MV-09 a 13 e DEC-MV-14 em escopo limitado), com os diffs AR-1 a AR-10 do dossiê da F3: itens da F3 de §3.1; §4.2; códigos de identidade de §4.5; §6.2 (linha `recuperacao_senha`), §6.3 (regra 4) e §6.6 (linhas 1, 2 e 2a); §7; §8.2; §8.3; §9.1; linhas da F3 de §11. §1.1 registra instrução do usuário. As demais seções seguem PROPOSTAS, conforme `analise_projeto_minhavida.md` §9 e `indice.md` §4 |
+| Documento | `docs/arquitetura/arquitetura_api_agefin.md` (fonte canônica dos contratos) |
+| Estado | **PARCIALMENTE ACEITO** em 2026-10-11: §2 (DEC-MV-01), §4.4 (DEC-MV-03), §5 (DEC-MV-02), §3 nos itens da F1 (detalhe de D-03) e, em §10.1, somente `CONVENCAO_NOMES` e `MetaData(naming_convention=CONVENCAO_NOMES)` (DEC-MV-25). Em 2026-10-13: §10 integral (DEC-MV-07, com ADR-0002 por DEC-MV-06 e os CHECKs de DEC-MV-08). Ainda em 2026-10-13, as partes da F3 (DEC-MV-09 a 13 e DEC-MV-14 em escopo limitado), com os diffs AR-1 a AR-10 do dossiê da F3: itens da F3 de §3.1; §4.2; códigos de identidade de §4.5; §6.2 (linha `recuperacao_senha`), §6.3 (regra 4) e §6.6 (linhas 1, 2 e 2a); §7; §8.2; §8.3; §9.1; linhas da F3 de §11. §1.1 registra instrução do usuário. As demais seções seguem PROPOSTAS, conforme `analise_projeto_agefin.md` §9 e `indice.md` §4 |
 | Data | 2026-10-09. Atualizado em 2026-10-11 (§1.1, notas em §2.2, §8.7 e §10.1) e em 2026-10-13 (§10: aprovação, §10.3.1, DEC-MV-08 e §10.5; depois da auditoria da F2, seeds de §10.5 conforme a emenda F2-D1; na liberação da F3, diffs AR-1 a AR-10 do dossiê da F3) |
 | Decisões | ADR-0001 (D-01 a D-16) e ADR-0002 (UUID) |
 
-> Convenção: caminhos marcados **PLANEJADO** ainda não existem. **EXISTENTE** indica arquivo presente no baseline (`analise_projeto_minhavida.md` §3.2). Pseudocódigo e exemplos deste documento **não** são código implementado nem testado.
+> Convenção: caminhos marcados **PLANEJADO** ainda não existem. **EXISTENTE** indica arquivo presente no baseline (`analise_projeto_agefin.md` §3.2). Pseudocódigo e exemplos deste documento **não** são código implementado nem testado.
 
 ---
 
@@ -299,7 +299,7 @@ def criar_app(settings: Settings | None = None) -> FastAPI:
             yield
         finally:
             await engine.dispose()
-    app = FastAPI(title="API MinhaVida", version="0.1.0", lifespan=ciclo_de_vida)
+    app = FastAPI(title="API Agefin", version="0.1.0", lifespan=ciclo_de_vida)
     app.middleware("http")(middleware_id_requisicao)
     registrar_tratadores_erro(app)
     app.include_router(routers.saude.router)
@@ -845,11 +845,11 @@ Mensagem (3.4.4). `{Nome}` é o `nome_completo` cadastrado, por interpretação 
 ```text
 Assunto: {Nome}, aqui está seu código
 Olá, {Nome}.
-Recebemos uma solicitação para redefinir a senha de sua conta MinhaVida.
+Recebemos uma solicitação para redefinir a senha de sua conta Agefin.
 {XXXXXXXX}
 Insira este código para concluir a redefinição.
 Obrigado por nos ajudar a manter sua conta segura.
-Equipe MinhaVida.
+Equipe Agefin.
 ```
 
 O envio ocorre **antes** do commit e dentro da transação (D-15). As consequências aceitas (falha antes, durante ou depois do envio, commit que falha, cancelamento e espera pela trava) estão na tabela de D-15 no ADR-0001.

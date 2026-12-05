@@ -1,4 +1,4 @@
-# Índice da arquitetura — API MinhaVida
+# Índice da arquitetura — API Agefin
 
 | Campo | Valor |
 | --- | --- |
@@ -9,10 +9,10 @@
 
 ## 1. Ordem de leitura
 
-1. `docs/arquitetura/analise_projeto_minhavida.md`: baseline (inclusive o conteúdo do commit de baseline, §3.5), fontes, reconciliações (REC), achados (ACH), riscos e **decisões a aprovar (DEC, §9)**.
-2. `docs/adr/0001_arquitetura_api_minhavida.md`: decisões D-01 a D-16.
+1. `docs/arquitetura/analise_projeto_agefin.md`: baseline (inclusive o conteúdo do commit de baseline, §3.5), fontes, reconciliações (REC), achados (ACH), riscos e **decisões a aprovar (DEC, §9)**.
+2. `docs/adr/0001_arquitetura_api_agefin.md`: decisões D-01 a D-16.
 3. `docs/adr/0002_identificadores_uuid.md`: UUIDv7 e diff do contrato.
-4. `docs/arquitetura/arquitetura_api_minhavida.md`: **fonte canônica** dos contratos (escopo financeiro, módulos, HTTP, transações, concorrência, algoritmos, modelo físico, segurança e operação).
+4. `docs/arquitetura/arquitetura_api_agefin.md`: **fonte canônica** dos contratos (escopo financeiro, módulos, HTTP, transações, concorrência, algoritmos, modelo físico, segurança e operação).
 5. `docs/arquitetura/plano_fases_api.md`: fases F0–F11, grafo, fichas e cobertura.
 6. `docs/arquitetura/plano_validacao_auditoria.md`: política de testes, catálogo de CTs, comandos, evidências, severidade, gates e protocolo de auditoria.
 7. `docs/arquitetura/matriz_requisitos_api.md`: rastreabilidade das telas 1–11, do contrato de dados e do escopo financeiro.
@@ -29,10 +29,10 @@
 | --- | --- | --- |
 | `CLAUDE.md` | Norma do projeto (usuário) | Vigente. **Atualizado em 2026-10-13** com autorização do usuário (M10): identificadores UUID (DEC-MV-06, diff de `analise` §10.1), representação textual das enumerações, `JSON(none_as_null=True)` e regra dos timestamps (DEC-MV-07) e CHECKs de nome (DEC-MV-08). As linhas truncadas 3, 10 e 12 não foram tocadas (ACH-MV-ARQ-012). `analise` §10.2 **não aplicado** (DEC-MV-22 pendente). **Atualizado em 2026-10-13 (M16)** só nos trechos dos diffs CM-1 (tabela 2, parâmetros da recuperação, DEC-MV-11) e CM-2 (tabela 1, forma canônica do e-mail, DEC-MV-09), sem tocar nas linhas 3, 10 e 12 |
 | `PROMPTS/PROMPT_MASTER_SONNET_5_IMPLEMENTACAO_BANCO_DADOS.md` | Prompt anterior (banco) | **SUSPENSO**, confirmado pelo usuário em 2026-10-11. Não usar como autorização. Substituído pela F2 do plano. Arquivo não alterado |
-| `docs/adr/0001_arquitetura_api_minhavida.md` | ADR | **PARCIALMENTE ACEITO**: D-01, D-02, D-03, D-04, D-08, D-09 e D-14 aceitas (D-09 integral desde 2026-10-13, DEC-MV-07). D-07, D-13 e D-15 aceitas em 2026-10-13 (DEC-MV-09 e 12, M16), com AD-1 e AD-2. D-05 aceita só nas travas de linha da recuperação (DEC-MV-14, escopo limitado; AD-3). Demais PROPOSTAS |
+| `docs/adr/0001_arquitetura_api_agefin.md` | ADR | **PARCIALMENTE ACEITO**: D-01, D-02, D-03, D-04, D-08, D-09 e D-14 aceitas (D-09 integral desde 2026-10-13, DEC-MV-07). D-07, D-13 e D-15 aceitas em 2026-10-13 (DEC-MV-09 e 12, M16), com AD-1 e AD-2. D-05 aceita só nas travas de linha da recuperação (DEC-MV-14, escopo limitado; AD-3). Demais PROPOSTAS |
 | `docs/adr/0002_identificadores_uuid.md` | ADR | **ACEITO** em 2026-10-13 (DEC-MV-06) |
-| `docs/arquitetura/analise_projeto_minhavida.md` | Análise | PROPOSTO, com DEC-MV-01 a 08, 25 e 26 aprovadas. REC-MV-033 e 034 acrescentadas em 2026-10-13. Na preparação da F3 (M14): ACH-MV-ARQ-018 encerrado, ACH-MV-ARQ-026 a 038 registrados e nota da §9. Na liberação da F3 (M16): DEC-MV-09 a 13 e DEC-MV-14 (escopo da F3) aprovadas; RECs 007, 011, 017, 019 e 020 e riscos 03 e 04 atualizados; ACH-MV-ARQ-015 e 026 a 038 encerrados; sincronizações do dossiê §13.4 |
-| `docs/arquitetura/arquitetura_api_minhavida.md` | Arquitetura | **PARCIALMENTE ACEITO**: §2, §4.4, §5, §3 (itens da F1) e §10.1 somente na convenção de nomes. §1.1 registra instrução do usuário. §3.4 ganhou o limite de `hide_parameters` e o contrato de log do 500 de banco (P-DOC-03). §10 aceito integralmente em 2026-10-13 (DEC-MV-07, com ADR-0002 e DEC-MV-08), incluindo §10.3.1 (timestamps). Seeds de §10.5 conforme a emenda F2-D1, incorporada depois da auditoria da F2 (A1, M13). Partes da F3 aceitas em 2026-10-13 (M16), com os diffs AR-1 a AR-10 do dossiê da F3: itens da F3 de §3.1, §4.2, códigos de identidade de §4.5, linhas da F3 de §6.2, §6.3 e §6.6, §7, §8.2, §8.3, §9.1 e linhas da F3 de §11. §2.2 com as arestas da F3 (AR-8 revisto), sem mudar D-02 nem a DEC-MV-24 |
+| `docs/arquitetura/analise_projeto_agefin.md` | Análise | PROPOSTO, com DEC-MV-01 a 08, 25 e 26 aprovadas. REC-MV-033 e 034 acrescentadas em 2026-10-13. Na preparação da F3 (M14): ACH-MV-ARQ-018 encerrado, ACH-MV-ARQ-026 a 038 registrados e nota da §9. Na liberação da F3 (M16): DEC-MV-09 a 13 e DEC-MV-14 (escopo da F3) aprovadas; RECs 007, 011, 017, 019 e 020 e riscos 03 e 04 atualizados; ACH-MV-ARQ-015 e 026 a 038 encerrados; sincronizações do dossiê §13.4 |
+| `docs/arquitetura/arquitetura_api_agefin.md` | Arquitetura | **PARCIALMENTE ACEITO**: §2, §4.4, §5, §3 (itens da F1) e §10.1 somente na convenção de nomes. §1.1 registra instrução do usuário. §3.4 ganhou o limite de `hide_parameters` e o contrato de log do 500 de banco (P-DOC-03). §10 aceito integralmente em 2026-10-13 (DEC-MV-07, com ADR-0002 e DEC-MV-08), incluindo §10.3.1 (timestamps). Seeds de §10.5 conforme a emenda F2-D1, incorporada depois da auditoria da F2 (A1, M13). Partes da F3 aceitas em 2026-10-13 (M16), com os diffs AR-1 a AR-10 do dossiê da F3: itens da F3 de §3.1, §4.2, códigos de identidade de §4.5, linhas da F3 de §6.2, §6.3 e §6.6, §7, §8.2, §8.3, §9.1 e linhas da F3 de §11. §2.2 com as arestas da F3 (AR-8 revisto), sem mudar D-02 nem a DEC-MV-24 |
 | `docs/arquitetura/matriz_requisitos_api.md` | Rastreabilidade | PROPOSTO. Contrato de dados atualizado em 2026-10-13 (DEC-MV-06 a 08). Comprovação estrutural da F2 registrada nas linhas do contrato de dados (M14). Telas 1 a 3 e 4.1.1 em `PLANEJADO`, com as decisões da F3 aprovadas; MZ-1 aplicado; exclusões de Perfil e de logout no servidor decididas (M16) |
 | `docs/arquitetura/plano_fases_api.md` | Plano | PROPOSTO. F1 integrada (`90412ec`). F2 `APROVADO_COM_P3` e integrada (`91be324`). F3 com decisões aprovadas e Prompt F3 em `PRONTO_PARA_ETAPA_A`; ficha atualizada pelo PF-1 (M16) |
 | `docs/arquitetura/plano_validacao_auditoria.md` | Validação e auditoria | **PARCIALMENTE ACEITO**: §2, §3, §5 e catálogo da F1 (DEC-MV-04), com CT-F1-21 e 22 acrescentados (P-DOC-04). Catálogo da F2 vigente desde 2026-10-13 (DEC-MV-06 a 08); §3.4 precisado (REC-MV-034); texto do CT-F2-07 alinhado à emenda F2-D1 depois da auditoria (B4, M13). Catálogo da F3 vigente desde 2026-10-13, com o PV-1 (CT-F3-22 a 24 e 26 a 29 acrescentados; M16) |
@@ -52,7 +52,7 @@
 1. Instruções explícitas do usuário na sessão corrente, dentro do escopo.
 2. `CLAUDE.md`.
 3. ADRs **ACEITOS**, por decisão. Um ADR aceito que substitua expressamente uma cláusula do `CLAUDE.md` (ADR-0002 → tipos de ID) prevalece sobre ela. O gate da fase afetada, porém, exige o `CLAUDE.md` já atualizado, para que não haja duas fontes contraditórias vigentes.
-4. `arquitetura_api_minhavida.md`, `plano_fases_api.md`, `plano_validacao_auditoria.md` e `matriz_requisitos_api.md`, que precisam estar conformes a 2 e 3.
+4. `arquitetura_api_agefin.md`, `plano_fases_api.md`, `plano_validacao_auditoria.md` e `matriz_requisitos_api.md`, que precisam estar conformes a 2 e 3.
 5. Prompt Master da fase (operacional).
 6. O prompt anterior do banco não tem precedência (SUSPENSO).
 
@@ -70,7 +70,7 @@ Regras complementares:
 
 Referências das mensagens do usuário na sessão `8f60e6c4-621a-44be-a17d-8b16d858086c`. M1 a M6 são de 2026-10-11; M7 a M16, de 2026-10-13:
 
-- **M1:** primeira mensagem do dia, com o texto “Aprovo as seguintes decisões, conforme descritas em `docs/arquitetura/analise_projeto_minhavida.md`, seção 9: DEC-MV-01. DEC-MV-02. DEC-MV-03. DEC-MV-04. DEC-MV-05.”
+- **M1:** primeira mensagem do dia, com o texto “Aprovo as seguintes decisões, conforme descritas em `docs/arquitetura/analise_projeto_agefin.md`, seção 9: DEC-MV-01. DEC-MV-02. DEC-MV-03. DEC-MV-04. DEC-MV-05.”
 - **M2:** segunda mensagem do dia, com o texto “Aprovo expressamente a DEC-MV-25.”
 - **M3:** mensagem que pediu a auditoria independente da F1 (“Prompt Master — Opus 5.5 — Auditoria independente da F1 e preparação condicionada da F2”). Ela declara, no seu §1.2, aprovações dadas antes ao Sonnet, em sessão que não está disponível aqui.
 - **M4:** mensagem com o texto “Aprovo a DEC-MV-26, opção B”.

@@ -1,4 +1,4 @@
-# Matriz de rastreabilidade de requisitos — API MinhaVida
+# Matriz de rastreabilidade de requisitos — API Agefin
 
 | Campo | Valor |
 | --- | --- |
@@ -14,7 +14,7 @@
   - **X** = trava EXCLUSIVA do usuário;
   - **C** = trava COMPARTILHADA;
   - **Idem** = idempotência por `Idempotency-Key`;
-  - **arq** = `arquitetura_api_minhavida.md`.
+  - **arq** = `arquitetura_api_agefin.md`.
 - Situação:
   - `PLANEJADO` (fase e CT definidos);
   - `AGUARDANDO_DECISAO (DEC-…)`;

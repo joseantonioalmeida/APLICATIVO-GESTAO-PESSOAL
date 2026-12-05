@@ -52,9 +52,9 @@ A aprovação vale somente para o objeto identificado na §2. O G6 da F3 depende
 | Emenda F3-E1 (`~/minhavida_evidencias/f3_emenda_8NC4DtlF/EMENDA_F3_E1.md`) | `9b3ae10b8f64c5df16bfa4118fd98a24e9f9d05ff850f3b6b5a0769e346ca103` | Igual ao esperado; lida integralmente |
 | `CLAUDE.md` | `515dd70023275e566b65a762804964a875144f222d0f46c3a76931f49c6c112a` | Igual ao Prompt F3 §1.2 |
 | `docs/arquitetura/indice.md` | `53c4995947e50b82141641e0333be1dc9e2c8dec08a9736d2004da287d2a39c4` | Igual |
-| `docs/adr/0001_arquitetura_api_minhavida.md` | `74a9b6bfb50200816e9f126f147896f206962711c490867b70e27a342735474f` | Igual |
+| `docs/adr/0001_arquitetura_api_agefin.md` | `74a9b6bfb50200816e9f126f147896f206962711c490867b70e27a342735474f` | Igual |
 | `docs/adr/0002_identificadores_uuid.md` | `951fb3936affa3eb1dcab67f89507eb9620630e938b2868b2f3ebf4b632b7593` | Igual ao baseline |
-| `docs/arquitetura/arquitetura_api_minhavida.md` | `a2630f21f6360968daebbeb226906e66835404521d7df2bca185f352d31dc242` | Igual |
+| `docs/arquitetura/arquitetura_api_agefin.md` | `a2630f21f6360968daebbeb226906e66835404521d7df2bca185f352d31dc242` | Igual |
 | `docs/arquitetura/preparacao_f3_identidade_acesso.md` | `62ffd7250e5262d9bead12551ba654694aab2f446b4dc2565290e3c0b7e59af2` | Igual |
 | `docs/arquitetura/plano_validacao_auditoria.md` | `de8d8c848001af5f44a900da875cdf710265f7d4e72c0a99213f4eca374e7690` | Igual |
 | `docs/arquitetura/plano_fases_api.md` | `54ccbab4346c926607f867a993d17a8b2d4e9ad40b47995f0dbe4dd76bb98876` | Igual |

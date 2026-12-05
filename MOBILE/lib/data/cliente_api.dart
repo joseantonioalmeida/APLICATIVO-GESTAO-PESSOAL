@@ -7,10 +7,10 @@ import 'package:http/http.dart' as http;
 import '../models/modelos.dart';
 
 const mensagemSemConexao =
-    'Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente';
+    'Não foi possível conectar. Verifique sua internet e tente novamente';
 const mensagemSessaoExpirada = 'Sua sessão expirou. Entre novamente.';
 
-/// Camada de transporte HTTP da API MinhaVida.
+/// Camada de transporte HTTP da API Agefin.
 ///
 /// - Converte erros da API (`{codigo, mensagem, campos}`) em [ErroApp].
 /// - Envia o token Bearer e avisa quando a sessão expira (401).

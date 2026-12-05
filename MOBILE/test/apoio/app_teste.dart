@@ -5,34 +5,38 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:minhavida/app.dart';
-import 'package:minhavida/avisos/avisos_aparelho.dart';
-import 'package:minhavida/data/repositorio_memoria.dart';
-import 'package:minhavida/state/app_scope.dart';
+import 'package:agefin/app.dart';
+import 'package:agefin/avisos/avisos_aparelho.dart';
+import 'package:agefin/data/repositorio_memoria.dart';
+import 'package:agefin/state/app_scope.dart';
 
 /// Segunda-feira, 29/09/2025, 10:00 - a mesma data dos protótipos.
 final agoraFixo = DateTime(2025, 9, 29, 10, 0);
 DateTime relogioFixo() => agoraFixo;
 
-/// Prepara locale e fontes (o flutter_test não carrega fontes do pubspec).
+/// Prepara locale e fontes (o flutter_test não carrega a fonte do sistema:
+/// usa a Roboto e os ícones que vêm com o Flutter, como no Android).
 Future<void> iniciarLocale() async {
   await initializeDateFormatting('pt_BR');
-  final jakarta = FontLoader('PlusJakartaSans');
-  for (final peso in [400, 500, 600, 700, 800]) {
-    final bytes = File('assets/fonts/PlusJakartaSans-$peso.ttf')
-        .readAsBytesSync();
-    jakarta.addFont(Future.value(ByteData.sublistView(bytes)));
+  final raiz = Platform.environment['FLUTTER_ROOT'] ?? '/opt/flutter';
+  final pasta = '$raiz/bin/cache/artifacts/material_fonts';
+  Future<void> carregar(String familia, List<String> arquivos) async {
+    final fonte = FontLoader(familia);
+    for (final nome in arquivos) {
+      final arquivo = File('$pasta/$nome');
+      if (!arquivo.existsSync()) continue;
+      final bytes = arquivo.readAsBytesSync();
+      fonte.addFont(Future.value(ByteData.sublistView(bytes)));
+    }
+    await fonte.load();
   }
-  await jakarta.load();
-  final dir = Platform.environment['FLUTTER_ROOT'] ?? '/opt/flutter';
-  final icones = File(
-    '$dir/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
-  );
-  if (icones.existsSync()) {
-    final l = FontLoader('MaterialIcons')
-      ..addFont(Future.value(ByteData.sublistView(icones.readAsBytesSync())));
-    await l.load();
-  }
+
+  await carregar('Roboto', [
+    'Roboto-Regular.ttf',
+    'Roboto-Medium.ttf',
+    'Roboto-Bold.ttf',
+  ]);
+  await carregar('MaterialIcons', ['MaterialIcons-Regular.otf']);
 }
 
 /// Cria o app com o repositório em memória e relógio fixo.
@@ -54,7 +58,7 @@ Future<RepositorioMemoria> abrirApp(
   );
   if (logado) await repo.entrar('julio@email.com', 'Senha@123');
   await tester.pumpWidget(
-    MinhaVidaApp(
+    AgefinApp(
       repositorio: repo,
       relogio: relogioFixo,
       avisosAparelho: AvisosIndisponiveis(),

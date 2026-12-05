@@ -41,7 +41,7 @@ def container_postgres() -> Iterator[PostgresContainer]:
         return
     with PostgresContainer(
         IMAGEM_POSTGRES,
-        username="minhavida",
+        username="agefin",
         password=secrets.token_urlsafe(16),
         dbname=NOME_BANCO_TESTE,
         driver="psycopg",

@@ -26,7 +26,7 @@ enum ResultadoInstalacao {
   /// O instalador do Android abriu; falta o usuário tocar em "Instalar".
   iniciada,
 
-  /// Falta permitir "instalar apps desconhecidos" para o MinhaVida; a tela
+  /// Falta permitir "instalar apps desconhecidos" para a Agefin; a tela
   /// dessa configuração foi aberta.
   semPermissao,
 }

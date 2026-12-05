@@ -1,4 +1,4 @@
-# Operação da API MinhaVida
+# Operação da API Agefin
 
 Guia independente de plataforma (a plataforma de deploy ainda não foi escolhida). Nada aqui foi executado em ambiente real.
 

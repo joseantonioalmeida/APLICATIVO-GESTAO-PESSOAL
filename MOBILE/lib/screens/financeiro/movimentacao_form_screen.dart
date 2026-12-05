@@ -227,12 +227,18 @@ class _MovimentacaoFormScreenState extends State<MovimentacaoFormScreen> {
   }
 
   Future<void> _escolherImportancia() async {
-    final repo = AppScope.of(context).repositorio;
-    final lista = (await repo.consultarImportancias(
-      FiltroImportancia.todos,
-      ano: DateTime.now().year,
-      mes: DateTime.now().month,
-    )).where((i) => !i.concluida && i.temDespesa && !i.paga).toList();
+    final escopo = AppScope.of(context);
+    final List<Importancia> lista;
+    try {
+      lista = (await escopo.repositorio.consultarImportancias(
+        FiltroImportancia.todos,
+        ano: escopo.hoje.year,
+        mes: escopo.hoje.month,
+      )).where((i) => !i.concluida && i.temDespesa && !i.paga).toList();
+    } on ErroApp catch (er) {
+      if (mounted) mostrarMensagem(context, er.mensagem, erro: true);
+      return;
+    }
     if (!mounted) return;
     if (lista.isEmpty) {
       mostrarMensagem(
@@ -257,7 +263,6 @@ class _MovimentacaoFormScreenState extends State<MovimentacaoFormScreen> {
   @override
   Widget build(BuildContext context) {
     final vinculada = _importancia != null;
-    final cor = _receita ? Cores.sucesso : Cores.perigo;
     final titulo = _edicao
         ? (_receita ? 'Editar receita' : 'Editar despesa')
         : (_receita ? 'Cadastrar receita' : 'Cadastrar despesa');
@@ -296,7 +301,7 @@ class _MovimentacaoFormScreenState extends State<MovimentacaoFormScreen> {
           CampoTexto(
             rotulo: _receita ? 'Nome da receita' : 'Nome da despesa',
             obrigatorio: true,
-            dica: _receita ? 'Ex.: Salário' : 'Ex.: Compra no mercado',
+            ajuda: _receita ? 'Ex.: Salário' : 'Ex.: Compra no mercado',
             controller: _nome,
             maxCaracteres: 100,
             capitalizacao: TextCapitalization.sentences,
@@ -306,12 +311,11 @@ class _MovimentacaoFormScreenState extends State<MovimentacaoFormScreen> {
               setState(() {});
             },
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: Espaco.x16),
           CampoValor(
             rotulo: _receita ? 'Valor recebido' : 'Valor pago',
             obrigatorio: true,
             destaque: true,
-            corValor: cor,
             controller: _valor,
             erro: _erros['valor'],
             onChanged: (_) {
@@ -323,7 +327,7 @@ class _MovimentacaoFormScreenState extends State<MovimentacaoFormScreen> {
             const TextoAjuda(
               'Confirme o valor realmente pago. Ele pode ser diferente do previsto.',
             ),
-          const SizedBox(height: 14),
+          const SizedBox(height: Espaco.x16),
           CampoSelecao<String>(
             rotulo: 'Categoria',
             obrigatorio: true,
@@ -337,7 +341,7 @@ class _MovimentacaoFormScreenState extends State<MovimentacaoFormScreen> {
               _erros['categoria'] = null;
             }),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: Espaco.x16),
           CampoData(
             rotulo: _receita ? 'Data do recebimento' : 'Data do pagamento',
             obrigatorio: true,
@@ -355,47 +359,52 @@ class _MovimentacaoFormScreenState extends State<MovimentacaoFormScreen> {
                   ? 'Datas passadas são permitidas. Datas futuras, não.'
                   : 'Pode ser diferente do vencimento. Datas futuras, não.',
             ),
-          const SizedBox(height: 18),
-          Text(
-            'Informações opcionais',
-            style: Txt.corpoNegrito.copyWith(fontSize: 14),
-          ),
-          const SizedBox(height: 10),
-          CampoTexto(
-            rotulo: 'Descrição ou observação',
-            dica: _receita
-                ? 'Ex.: Pagamento referente ao serviço entregue em setembro'
-                : 'Ex.: Pagamento com juros por atraso',
-            controller: _descricao,
-            linhas: 2,
-            maxCaracteres: 200,
-            contador: '${_descricao.text.length}/200',
-            capitalizacao: TextCapitalization.sentences,
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 14),
-          CampoTexto(
-            rotulo: _receita
-                ? 'Origem ou pagador'
-                : 'Destinatário ou estabelecimento',
-            dica: _receita
-                ? 'Nome da empresa ou da pessoa'
-                : 'Ex.: Mercado Central',
-            controller: _contraparte,
-            maxCaracteres: 100,
-            capitalizacao: TextCapitalization.words,
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 14),
-          CampoSelecao<String>(
-            rotulo: _receita ? 'Forma de recebimento' : 'Forma de pagamento',
-            dica: 'Selecione',
-            valor: _forma,
-            opcoes: _receita
-                ? Categorias.formasRecebimento
-                : Categorias.formasPagamento,
-            rotuloDe: (c) => c,
-            aoEscolher: (f) => setState(() => _forma = f),
+          const SizedBox(height: Espaco.x24),
+          MaisDetalhes(
+            resumo: _receita
+                ? 'descrição, origem e forma de recebimento'
+                : 'descrição, destinatário e forma de pagamento',
+            aberto:
+                _descricao.text.isNotEmpty ||
+                _contraparte.text.isNotEmpty ||
+                _forma != null,
+            children: [
+              CampoTexto(
+                rotulo: 'Descrição ou observação',
+                controller: _descricao,
+                linhas: 2,
+                maxCaracteres: 200,
+                contador: '${_descricao.text.length}/200',
+                capitalizacao: TextCapitalization.sentences,
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: Espaco.x16),
+              CampoTexto(
+                rotulo: _receita
+                    ? 'Origem ou pagador'
+                    : 'Destinatário ou estabelecimento',
+                ajuda: _receita
+                    ? 'Nome da empresa ou da pessoa'
+                    : 'Ex.: Mercado Central',
+                controller: _contraparte,
+                maxCaracteres: 100,
+                capitalizacao: TextCapitalization.words,
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: Espaco.x16),
+              CampoSelecao<String>(
+                rotulo: _receita
+                    ? 'Forma de recebimento'
+                    : 'Forma de pagamento',
+                dica: 'Selecione',
+                valor: _forma,
+                opcoes: _receita
+                    ? Categorias.formasRecebimento
+                    : Categorias.formasPagamento,
+                rotuloDe: (c) => c,
+                aoEscolher: (f) => setState(() => _forma = f),
+              ),
+            ],
           ),
         ],
       ),
@@ -419,63 +428,44 @@ class _CartaoImportancia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final i = importancia;
+    const margem = EdgeInsets.symmetric(horizontal: Espaco.x16);
     if (i == null) {
       if (editando) return const SizedBox.shrink();
-      return Cartao(
-        raio: 16,
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        onTap: aoTrocar,
-        child: Row(
-          children: [
-            const IconeQuadrado(Icons.link, cor: Cores.primaria, tamanho: 36),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                'Vincular a uma importância (opcional)',
-                style: Txt.corpo.copyWith(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
+      return Bloco(
+        padding: margem,
+        child: LinhaLista(
+          titulo: 'Vincular a uma importância',
+          detalhes: [
+            Text(
+              'Opcional',
+              style: Tipo.secundario.copyWith(
+                color: context.cores.textoSecundario,
               ),
             ),
-            Text('Escolher', style: Txt.link.copyWith(fontSize: 13)),
           ],
+          seta: true,
+          onTap: aoTrocar,
         ),
       );
     }
-    return Cartao(
-      raio: 16,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      child: Row(
-        children: [
-          const IconeQuadrado(
-            Icons.calendar_today_outlined,
-            cor: Cores.alerta,
-            tamanho: 36,
+    final secundario = Tipo.secundario.copyWith(
+      color: context.cores.textoSecundario,
+    );
+    return Bloco(
+      padding: margem,
+      child: LinhaLista(
+        titulo: i.nome,
+        detalhes: [
+          Text('Importância vinculada', style: secundario),
+          Text(
+            'Vence em ${Fmt.data(i.data)} · Previsto '
+            '${Fmt.moeda(i.valorPrevisto)}',
+            style: secundario,
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Importância vinculada',
-                  style: Txt.pequeno.copyWith(fontSize: 11.5),
-                ),
-                Text(i.nome, style: Txt.corpoNegrito.copyWith(fontSize: 15)),
-                Text(
-                  'Vence em ${Fmt.data(i.data)} · Previsto ${Fmt.moeda(i.valorPrevisto)}',
-                  style: Txt.pequeno.copyWith(fontSize: 11.5),
-                ),
-              ],
-            ),
-          ),
-          if (!editando)
-            GestureDetector(
-              onTap: aoTrocar,
-              child: Text('Trocar', style: Txt.link.copyWith(fontSize: 13)),
-            ),
         ],
+        fim: editando
+            ? null
+            : TextButton(onPressed: aoTrocar, child: const Text('Trocar')),
       ),
     );
   }

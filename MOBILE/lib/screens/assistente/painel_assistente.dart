@@ -10,8 +10,8 @@ import 'controlador_assistente.dart';
 const rotuloBotaoAssistente = 'Cadastrar por voz';
 const avisoPrivacidade =
     'Sua fala é convertida em texto pelo próprio aparelho. Esse texto é '
-    'enviado ao servidor do MinhaVida e ao provedor de IA para ser '
-    'interpretado; o áudio não é enviado.';
+    'enviado pela internet à Agefin e ao serviço de inteligência artificial '
+    'que o interpreta; o áudio não é enviado.';
 
 /// Botão flutuante do microfone (canto inferior direito do Início).
 class BotaoAssistente extends StatelessWidget {
@@ -22,8 +22,6 @@ class BotaoAssistente extends StatelessWidget {
     return FloatingActionButton(
       heroTag: 'assistente',
       tooltip: rotuloBotaoAssistente,
-      backgroundColor: Cores.primaria,
-      foregroundColor: Cores.sobrePrimaria,
       onPressed: () => abrirAssistente(context),
       child: const Icon(
         Icons.mic_rounded,
@@ -41,7 +39,6 @@ Future<void> abrirAssistente(BuildContext context) async {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: Cores.cartao,
     builder: (_) => PainelAssistente(voz: criarVoz()),
   );
   if (resultado == null || resultado.etapa != EtapaAssistente.concluida) {
@@ -124,26 +121,26 @@ class _PainelAssistenteState extends State<PainelAssistente> {
       child: ListenableBuilder(
         listenable: c,
         builder: (context, _) => SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          padding: const EdgeInsets.fromLTRB(
+            Espaco.tela,
+            0,
+            Espaco.tela,
+            Espaco.tela,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Cores.borda,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
               Row(
                 children: [
-                  const Expanded(
-                    child: Text('Assistente de voz', style: Txt.secao),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: const Text(
+                        'Assistente de voz',
+                        style: Tipo.titulo,
+                      ),
+                    ),
                   ),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
@@ -151,18 +148,23 @@ class _PainelAssistenteState extends State<PainelAssistente> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: Espaco.x12),
               _Pergunta(controlador: c),
-              const SizedBox(height: 16),
+              const SizedBox(height: Espaco.x16),
               _Situacao(controlador: c),
-              const SizedBox(height: 16),
+              const SizedBox(height: Espaco.x16),
               _Resposta(
                 controlador: c,
                 texto: _texto,
                 aoEnviar: _enviarDigitado,
               ),
-              const SizedBox(height: 12),
-              const Text(avisoPrivacidade, style: Txt.pequeno),
+              const SizedBox(height: Espaco.x12),
+              Text(
+                avisoPrivacidade,
+                style: Tipo.legenda.copyWith(
+                  color: context.cores.textoSecundario,
+                ),
+              ),
             ],
           ),
         ),
@@ -182,11 +184,8 @@ class _Pergunta extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            c.erro ?? 'Algo deu errado.',
-            style: Txt.corpo.copyWith(color: Cores.perigo),
-          ),
-          const SizedBox(height: 12),
+          Situacao(c.erro ?? 'Algo deu errado.', Tom.erro, estilo: Tipo.corpo),
+          const SizedBox(height: Espaco.x12),
           BotaoPrimario(
             texto: 'Tentar novamente',
             onPressed: c.tentarNovamente,
@@ -197,7 +196,7 @@ class _Pergunta extends StatelessWidget {
     final texto = c.mensagem.isEmpty ? 'Preparando…' : c.mensagem;
     return Semantics(
       liveRegion: true,
-      child: Text(texto, style: Txt.tituloForm),
+      child: Text(texto, style: Tipo.tituloTela),
     );
   }
 }
@@ -209,62 +208,46 @@ class _Situacao extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = controlador;
-    final (rotulo, icone, cor) = switch (c.estado) {
+    final (rotulo, icone, tom) = switch (c.estado) {
       EstadoAssistente.iniciando => (
         'Preparando…',
         Icons.hourglass_top,
-        Cores.dica,
+        Tom.neutro,
       ),
       EstadoAssistente.falando => (
         'Falando…',
         Icons.volume_up_rounded,
-        Cores.primaria,
+        Tom.neutro,
       ),
       EstadoAssistente.ouvindo => (
         'Ouvindo…',
         Icons.mic_rounded,
-        Cores.sucesso,
+        Tom.informacao,
       ),
-      EstadoAssistente.pensando => (
-        'Pensando…',
-        Icons.more_horiz,
-        Cores.primaria,
-      ),
+      EstadoAssistente.pensando => ('Pensando…', Icons.more_horiz, Tom.neutro),
       EstadoAssistente.aguardando => (
         c.microfone
             ? 'Toque no microfone para responder ou digite abaixo.'
             : 'Microfone indisponível. Digite sua resposta.',
         Icons.keyboard_rounded,
-        Cores.textoSuave,
+        Tom.neutro,
       ),
-      EstadoAssistente.erro => (
-        'Sem resposta',
-        Icons.error_outline,
-        Cores.perigo,
-      ),
-      EstadoAssistente.encerrado => (
-        'Concluído',
-        Icons.check_circle_outline,
-        Cores.sucesso,
-      ),
+      EstadoAssistente.erro => ('Sem resposta', Icons.error_outline, Tom.erro),
+      // "Concluído" só quando algo foi de fato cadastrado.
+      EstadoAssistente.encerrado =>
+        c.sessao?.etapa == EtapaAssistente.concluida
+            ? ('Concluído', Icons.check_circle_outline, Tom.sucesso)
+            : ('Conversa encerrada', Icons.close, Tom.neutro),
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Icon(icone, size: 18, color: cor),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(rotulo, style: Txt.corpo.copyWith(color: cor)),
-            ),
-          ],
-        ),
+        Semantics(liveRegion: true, child: Situacao(rotulo, tom, icone: icone)),
         if (c.transcricao.isNotEmpty) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: Espaco.x8),
           Text(
             '“${c.transcricao}”',
-            style: Txt.corpo.copyWith(color: Cores.textoSuave),
+            style: Tipo.corpo.copyWith(color: context.cores.textoSecundario),
           ),
         ],
       ],
@@ -295,12 +278,12 @@ class _Resposta extends StatelessWidget {
             textInputAction: TextInputAction.send,
             onSubmitted: (_) => aoEnviar(),
             decoration: const InputDecoration(
-              hintText: 'Ou digite sua resposta',
+              labelText: 'Ou digite sua resposta',
               border: OutlineInputBorder(),
             ),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: Espaco.x8),
         IconButton(
           tooltip: 'Enviar resposta',
           onPressed: ativo ? aoEnviar : null,

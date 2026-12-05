@@ -10,7 +10,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncEngine
 from testcontainers.community.postgres import PostgresContainer
 
-NOME_BANCO_TESTE = "minhavida_teste"
+NOME_BANCO_TESTE = "agefin_teste"
 PORTA_POSTGRES = 5432
 INTERVALO_POLLING_S = 0.02
 
@@ -34,7 +34,7 @@ class ContainerLocal:
     """Substituto de `PostgresContainer` para um Postgres já em execução.
 
     Ativado por `TESTE_POSTGRES_URL` (ex.: ambiente sem Docker). O banco
-    precisa se chamar `minhavida_teste` e ser descartável.
+    precisa se chamar `agefin_teste` e ser descartável.
     """
 
     def __init__(self, url: str) -> None:

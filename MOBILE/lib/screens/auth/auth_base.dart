@@ -29,7 +29,12 @@ class AuthScaffold extends StatelessWidget {
               child: SingleChildScrollView(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(24, 26, 24, 16),
+                padding: const EdgeInsets.fromLTRB(
+                  Espaco.tela,
+                  Espaco.x16,
+                  Espaco.tela,
+                  Espaco.x16,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -45,7 +50,7 @@ class AuthScaffold extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.only(bottom: 28, top: 8),
+              padding: const EdgeInsets.symmetric(vertical: Espaco.x12),
               child: rodape,
             ),
           ],
@@ -63,96 +68,92 @@ class IndicadorPassos extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.cores;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 4),
-        Row(
-          children: [
-            for (var i = 1; i <= total; i++) ...[
-              Expanded(
-                child: Container(
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: i <= passo ? Cores.primaria : Cores.borda,
-                    borderRadius: BorderRadius.circular(4),
+        ExcludeSemantics(
+          child: Row(
+            spacing: Espaco.x4,
+            children: [
+              for (var i = 1; i <= total; i++)
+                Expanded(
+                  child: Container(
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: i <= passo ? c.acao : c.bordaControle,
+                      borderRadius: BorderRadius.circular(Raio.selo),
+                    ),
                   ),
                 ),
-              ),
-              if (i < total) const SizedBox(width: 6),
             ],
-          ],
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: Espaco.x8),
         Text(
           'Passo $passo de $total',
-          style: Txt.rotulo.copyWith(fontSize: 14),
+          style: Tipo.secundario.copyWith(color: c.textoSecundario),
         ),
       ],
     );
   }
 }
 
-/// Logotipo "MinhaVida" com o ícone de barras.
+/// Símbolo e nome da Agefin. As cores do símbolo são as da marca e não
+/// mudam com o tema.
 class Logotipo extends StatelessWidget {
   const Logotipo({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: 60,
-          height: 60,
-          decoration: BoxDecoration(
-            color: Cores.primaria,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: CustomPaint(painter: _BarrasPainter()),
-        ),
-        const SizedBox(height: 14),
-        RichText(
-          text: const TextSpan(
-            style: TextStyle(
-              fontFamily: AppTema.fonte,
-              fontSize: 26,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
-            ),
-            children: [
-              TextSpan(
-                text: 'Minha',
-                style: TextStyle(color: Cores.texto),
-              ),
-              TextSpan(
-                text: 'Vida',
-                style: TextStyle(color: Cores.primaria),
-              ),
-            ],
-          ),
-        ),
-      ],
+    return Semantics(
+      label: 'Agefin',
+      excludeSemantics: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CustomPaint(size: const Size.square(72), painter: _SimboloPainter()),
+          const SizedBox(height: Espaco.x12),
+          Text('Agefin', style: Tipo.tituloTela.copyWith(fontSize: 28)),
+        ],
+      ),
     );
   }
 }
 
-class _BarrasPainter extends CustomPainter {
+/// "A" com check, nas medidas da logo (grade de 355).
+class _SimboloPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = Cores.sobrePrimaria
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    final c = size.center(Offset.zero);
-    const alturas = [10.0, 18.0, 13.0];
-    for (var i = 0; i < 3; i++) {
-      final x = c.dx - 9 + i * 9;
-      canvas.drawLine(
-        Offset(x, c.dy + alturas[i] / 2),
-        Offset(x, c.dy - alturas[i] / 2),
-        p,
-      );
-    }
+    canvas.scale(size.width / 355);
+    canvas.drawRRect(
+      RRect.fromLTRBR(0, 0, 355, 355, const Radius.circular(86)),
+      Paint()..color = const Color(0xFF013212),
+    );
+    final letra = Path()
+      ..addPolygon(const [
+        Offset(148, 49),
+        Offset(208, 49),
+        Offset(313, 301),
+        Offset(247, 301),
+        Offset(177, 109),
+        Offset(107, 301),
+        Offset(41, 301),
+      ], true);
+    canvas.drawPath(letra, Paint()..color = const Color(0xFFFCFCFC));
+    final check = Path()
+      ..moveTo(112, 205)
+      ..lineTo(141, 233)
+      ..lineTo(274, 163);
+    canvas.drawPath(
+      check,
+      Paint()
+        ..color = const Color(0xFF6EEE95)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 37
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
   }
 
   @override

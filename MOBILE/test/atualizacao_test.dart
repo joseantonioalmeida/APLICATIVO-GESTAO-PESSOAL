@@ -7,18 +7,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:minhavida/atualizacao/atualizacao.dart';
-import 'package:minhavida/atualizacao/aviso_atualizacao.dart';
-import 'package:minhavida/app.dart';
-import 'package:minhavida/avisos/avisos_aparelho.dart';
-import 'package:minhavida/data/repositorio_memoria.dart';
+import 'package:agefin/atualizacao/atualizacao.dart';
+import 'package:agefin/atualizacao/aviso_atualizacao.dart';
+import 'package:agefin/app.dart';
+import 'package:agefin/avisos/avisos_aparelho.dart';
+import 'package:agefin/data/repositorio_memoria.dart';
 
 import 'apoio/app_teste.dart';
 
 const _v2 = VersaoApp(
   codigo: 2,
   nome: '0.2.0',
-  apkUrl: 'https://exemplo.com/MinhaVida-0.2.0.apk',
+  apkUrl: 'https://exemplo.com/Agefin-0.2.0.apk',
   novidades: 'Aviso de atualização',
 );
 
@@ -144,7 +144,7 @@ void main() {
       await _abrir(t, publicada: _v2, instalada: 1);
       expect(find.text('Nova versão disponível'), findsOneWidget);
       expect(
-        find.text('A versão 0.2.0 do MinhaVida está disponível.'),
+        find.text('A versão 0.2.0 da Agefin está disponível.'),
         findsOneWidget,
       );
       expect(find.text('Aviso de atualização'), findsOneWidget);
@@ -187,7 +187,7 @@ void main() {
         await iniciarLocale();
         final repo = _RepoComVersao(_v2);
         await t.pumpWidget(
-          MinhaVidaApp(
+          AgefinApp(
             repositorio: repo,
             relogio: relogioFixo,
             avisosAparelho: AvisosIndisponiveis(),
@@ -200,7 +200,7 @@ void main() {
         await t.tap(find.text('Agora não'));
         await t.pumpAndSettle();
         expect(find.text('Nova versão disponível'), findsNothing);
-        expect(find.text('Bem-vindo de volta'), findsOneWidget);
+        expect(find.text('Entrar na sua conta'), findsOneWidget);
       },
     );
 

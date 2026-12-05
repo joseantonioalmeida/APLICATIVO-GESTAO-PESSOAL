@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | --- | --- |
-| Projeto | API MinhaVida — gestão pessoal e finanças |
+| Projeto | API Agefin — gestão pessoal e finanças |
 | Papel | Engenheiro de Software Principal, arquiteto e auditor independente |
 | Data de preparação | 2026-10-13 |
 | Fase | F2 — Esquema de dados |
@@ -97,13 +97,13 @@ Leia o conteúdo real necessário, sem se limitar ao resumo do Sonnet:
 1. Esta instrução, a autorização da Etapa B e a emenda F2-D1 consolidada na seção 3.
 2. `CLAUDE.md`: diretrizes, contrato das treze tabelas, restrições, índices e mapeamento SQLAlchemy.
 3. `docs/arquitetura/indice.md`: precedência, aprovações, gates e pendências.
-4. `docs/adr/0001_arquitetura_api_minhavida.md`: decisões aceitas aplicáveis, especialmente D-04, D-09 e D-14.
+4. `docs/adr/0001_arquitetura_api_agefin.md`: decisões aceitas aplicáveis, especialmente D-04, D-09 e D-14.
 5. `docs/adr/0002_identificadores_uuid.md`, aceito.
-6. `docs/arquitetura/arquitetura_api_minhavida.md`: §1.1, §2.1, §3.2, §10 integral e demais trechos diretamente citados.
+6. `docs/arquitetura/arquitetura_api_agefin.md`: §1.1, §2.1, §3.2, §10 integral e demais trechos diretamente citados.
 7. `docs/arquitetura/plano_fases_api.md`: ficha da F2.
 8. `docs/arquitetura/plano_validacao_auditoria.md`: política de testes, infraestrutura, catálogo F2, CT-F1-02 e CT-F1-17 a 19, severidade e auditoria.
 9. `docs/arquitetura/matriz_requisitos_api.md`: contrato de dados e cobertura da F2.
-10. `docs/arquitetura/analise_projeto_minhavida.md`: decisões DEC-MV-06 a 08 e reconciliações REC-MV-001, 008, 014, 033 e 034.
+10. `docs/arquitetura/analise_projeto_agefin.md`: decisões DEC-MV-06 a 08 e reconciliações REC-MV-001, 008, 014, 033 e 034.
 11. `PROMPTS/PROMPT_MASTER_SONNET_5_F2_ESQUEMA_DADOS.md` integral.
 12. Relatório final do Sonnet, logs originais e arquivos entregues.
 13. Auditoria e reauditoria da F1 somente nos pontos herdados que afetam esta entrega.

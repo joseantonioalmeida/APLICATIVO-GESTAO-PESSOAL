@@ -1,11 +1,11 @@
 {
-    "name": "MinhaVida",
-    "short_name": "MinhaVida",
+    "name": "Agefin",
+    "short_name": "Agefin",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0A0E17",
-    "theme_color": "#0A0E17",
-    "description": "MinhaVida - gestão pessoal e finanças",
+    "background_color": "#F2F3F5",
+    "theme_color": "#0F4D25",
+    "description": "Agefin - agenda e finanças",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

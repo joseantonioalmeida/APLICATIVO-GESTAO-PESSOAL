@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../core/categorias.dart';
 import '../core/formatadores.dart';
 import '../core/theme.dart';
 import '../models/modelos.dart';
+import 'blocos.dart';
 
 /// Linha de movimentação (receita/despesa) usada na Início e no Financeiro.
 class LinhaMovimentacao extends StatelessWidget {
@@ -25,103 +25,107 @@ class LinhaMovimentacao extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cor = mov.receita ? Cores.sucesso : Cores.perigo;
-    final icone = mov.receita
-        ? Icons.file_download_outlined
-        : Categorias.icone(mov.categoria);
+    final c = context.cores;
     final subtitulo = detalhada
         ? '${mov.tipo.rotulo} · ${mov.categoria} · ${Fmt.data(mov.data)}'
         : '${Fmt.data(mov.data)} · ${mov.tipo.rotulo}';
-    return InkWell(
+    final secundario = Tipo.secundario.copyWith(color: c.textoSecundario);
+    return LinhaLista(
+      titulo: mov.nome,
+      destaque: destaque,
       onTap: onTap,
-      child: Container(
-        color: destaque ? Cores.selecionado.withValues(alpha: 0.5) : null,
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: Cores.fundo.withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: Icon(icone, size: 18, color: cor),
+      detalhes: [
+        Text(subtitulo, style: secundario),
+        if (mov.importanciaId != null)
+          Text('Vinculada a uma importância', style: secundario),
+      ],
+      // O sinal diz se entrou ou saiu; a cor só reforça.
+      valor: Text(
+        Fmt.moedaComSinal(mov.valor, entrada: mov.receita),
+        style: Tipo.corpoForte.copyWith(
+          color: mov.receita ? c.sucesso : c.texto,
+        ),
+      ),
+      fim: onMenu == null
+          ? null
+          : PopupMenuButton<String>(
+              tooltip: 'Mais ações de ${mov.nome}',
+              icon: Icon(Icons.more_vert, color: c.textoSecundario),
+              onSelected: onMenu,
+              itemBuilder: (_) => const [
+                PopupMenuItem(
+                  value: 'editar',
+                  child: Text('Editar lançamento'),
+                ),
+                PopupMenuItem(
+                  value: 'excluir',
+                  child: Text('Excluir lançamento'),
+                ),
+              ],
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    mov.nome,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Txt.corpo.copyWith(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitulo,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Txt.pequeno.copyWith(fontSize: 12.5),
-                  ),
-                  if (mov.importanciaId != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        'Vinculada a uma importância',
-                        style: Txt.pequeno.copyWith(
-                          color: Cores.primaria,
-                          fontSize: 12,
-                        ),
+    );
+  }
+}
+
+/// Círculo para concluir/reabrir uma atividade (alvo de 48).
+class ControleConclusao extends StatelessWidget {
+  const ControleConclusao({
+    super.key,
+    required this.concluida,
+    required this.onTap,
+    this.ocupado = false,
+  });
+  final bool concluida;
+  final VoidCallback onTap;
+  final bool ocupado;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores;
+    final semAnimacao = MediaQuery.disableAnimationsOf(context);
+    return Semantics(
+      container: true,
+      button: true,
+      label: concluida ? 'Reabrir atividade' : 'Concluir atividade',
+      child: InkResponse(
+        onTap: ocupado ? null : onTap,
+        radius: alturaAcao / 2,
+        child: SizedBox.square(
+          dimension: alturaAcao,
+          child: Center(
+            child: ocupado
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : AnimatedContainer(
+                    duration: Duration(milliseconds: semAnimacao ? 0 : 150),
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: concluida ? c.acao : Colors.transparent,
+                      border: Border.all(
+                        color: concluida ? c.acao : c.bordaControle,
+                        width: 2,
                       ),
                     ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              Fmt.moedaComSinal(mov.valor, entrada: mov.receita),
-              style: Txt.corpoNegrito.copyWith(color: cor, fontSize: 15),
-            ),
-            if (onMenu != null)
-              PopupMenuButton<String>(
-                padding: EdgeInsets.zero,
-                icon: const Icon(
-                  Icons.more_vert,
-                  size: 18,
-                  color: Cores.textoSuave,
-                ),
-                onSelected: onMenu,
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'editar', child: Text('Editar')),
-                  PopupMenuItem(value: 'excluir', child: Text('Excluir')),
-                ],
-              ),
-          ],
+                    child: concluida
+                        ? Icon(Icons.check, size: 16, color: c.sobreAcao)
+                        : null,
+                  ),
+          ),
         ),
       ),
     );
   }
 }
 
-/// Divisor fino entre linhas de uma lista dentro de um cartão.
-class DivisorFino extends StatelessWidget {
-  const DivisorFino({super.key});
-  @override
-  Widget build(BuildContext context) =>
-      const Divider(height: 1, thickness: 1, color: Cores.borda);
-}
-
 /// Texto "Hoje", "Amanhã", "Em X dias", "Atrasada há X dias".
 class PrazoImportancia {
-  const PrazoImportancia(this.texto, this.cor);
+  const PrazoImportancia(this.texto, this.tom);
   final String texto;
-  final Color cor;
+  final Tom tom;
 
   static PrazoImportancia? de(Importancia i, DateTime hoje) {
     if (i.concluida) return null;
@@ -130,11 +134,11 @@ class PrazoImportancia {
       final n = -d;
       return PrazoImportancia(
         'Atrasada há $n dia${n == 1 ? '' : 's'}',
-        Cores.perigo,
+        Tom.erro,
       );
     }
-    if (d == 0) return const PrazoImportancia('Hoje', Cores.alerta);
-    if (d == 1) return const PrazoImportancia('Amanhã', Cores.textoSuave);
-    return PrazoImportancia('Em $d dias', Cores.textoSuave);
+    if (d == 0) return const PrazoImportancia('Hoje', Tom.atencao);
+    if (d == 1) return const PrazoImportancia('Amanhã', Tom.neutro);
+    return PrazoImportancia('Em $d dias', Tom.neutro);
   }
 }

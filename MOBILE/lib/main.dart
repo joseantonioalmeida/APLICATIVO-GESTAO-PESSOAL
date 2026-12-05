@@ -6,6 +6,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'app.dart';
 import 'data/armazenamento_sessao.dart';
 import 'data/cliente_api.dart';
+import 'data/preferencia_tema.dart';
 import 'data/repositorio.dart';
 import 'data/repositorio_api.dart';
 import 'data/repositorio_memoria.dart';
@@ -46,6 +47,10 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('pt_BR');
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
-  runApp(MinhaVidaApp(repositorio: await _criarRepositorio()));
+  runApp(
+    AgefinApp(
+      repositorio: await _criarRepositorio(),
+      tema: await ControleTema.doAparelho(),
+    ),
+  );
 }

@@ -35,7 +35,7 @@ android {
         multiDexEnabled = true
     }
 
-    // Chave de release do MinhaVida: android/key.properties (fora do Git)
+    // Chave de release do Agefin: android/key.properties (fora do Git)
     // aponta para o .jks. Toda atualização do APK precisa da MESMA chave.
     // Sem o arquivo, a release usa a chave de debug (só para testes locais).
     val chaveRelease = rootProject.file("key.properties")

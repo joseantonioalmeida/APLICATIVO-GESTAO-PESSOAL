@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Abertura do Android 12+: logotipo MinhaVida sobre o fundo da marca. -->
+<!-- Abertura do Android 12+: símbolo da Agefin sobre o fundo do tema. -->
 <resources>
     <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowSplashScreenBackground">@color/fundo_app</item>

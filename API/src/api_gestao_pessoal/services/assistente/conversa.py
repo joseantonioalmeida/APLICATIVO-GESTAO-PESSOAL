@@ -76,7 +76,7 @@ DURACAO_SESSAO = timedelta(minutes=30)
 TURNOS_NO_HISTORICO = 10
 TURNOS_ENVIADOS_AO_MODELO = 6
 
-SAUDACAO = "Olá, como posso ajudar?"
+SAUDACAO = "Seja bem-vindo à Agefin, o que você deseja?"
 MENSAGEM_NAO_ENTENDI = "Desculpe, não entendi. Pode repetir ou digitar?"
 MENSAGEM_CANCELADO = "Tudo bem, cancelei o cadastro."
 MENSAGEM_PAGAMENTO_FUTURO = (

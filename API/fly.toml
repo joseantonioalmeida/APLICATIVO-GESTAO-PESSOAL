@@ -1,4 +1,4 @@
-# MinhaVida — API e processador de lembretes no Fly.io (região São Paulo).
+# Agefin — API e processador de lembretes no Fly.io (região São Paulo).
 #
 # Deploy (a partir da pasta API):  fly deploy
 # Segredos (nunca neste arquivo):  fly secrets list

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Abertura (até o Android 11): fundo da marca com o logotipo. -->
+<!-- Abertura (até o Android 11): fundo do tema com o símbolo da Agefin. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/fundo_app" />
     <item

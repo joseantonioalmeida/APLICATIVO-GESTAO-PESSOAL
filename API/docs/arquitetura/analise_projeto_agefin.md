@@ -1,8 +1,8 @@
-# Análise do projeto e reconciliação normativa — API MinhaVida
+# Análise do projeto e reconciliação normativa — API Agefin
 
 | Campo | Valor |
 | --- | --- |
-| Documento | `docs/arquitetura/analise_projeto_minhavida.md` |
+| Documento | `docs/arquitetura/analise_projeto_agefin.md` |
 | Fase | F0 — Arquitetura e reconciliação |
 | Estado | PROPOSTO. DEC-MV-01 a 05, DEC-MV-25 (escopo limitado) e DEC-MV-26 **aprovadas** em 2026-10-11. DEC-MV-06, 07 e 08 **aprovadas** em 2026-10-13 (`indice.md` §4). DEC-MV-09 a 13 e DEC-MV-14 no escopo limitado da F3 **aprovadas** em 2026-10-13 (M16). DEC-MV-14 no restante e DEC-MV-15 a 24 pendentes |
 | Data | 2026-10-09. Atualizado em 2026-10-11 (aprovações, escopo financeiro, §3.5, REC-MV-028 a 032, ACH-MV-ARQ-021 a 025, DEC-MV-24 e 25) e em 2026-10-13 (DEC-MV-06 a 08, §10.1 aplicado, REC-MV-033 e 034, ACH-MV-ARQ-001, 002, 006 e 018; depois, na preparação da F3: ACH-MV-ARQ-018 encerrado, ACH-MV-ARQ-026 a 038 e nota da §9; na liberação da F3 (M16): decisões da F3, RECs correspondentes, riscos 03 e 04 e ACH-MV-ARQ-015 e 026 a 038 encerrados) |
@@ -180,10 +180,10 @@ src/api_gestao_pessoal/database.py
 src/api_gestao_pessoal/models/base.py
 src/api_gestao_pessoal/models/usuario.py
 src/api_gestao_pessoal/schemas/message.py
-docs/adr/0001_arquitetura_api_minhavida.md
+docs/adr/0001_arquitetura_api_agefin.md
 docs/adr/0002_identificadores_uuid.md
-docs/arquitetura/analise_projeto_minhavida.md
-docs/arquitetura/arquitetura_api_minhavida.md
+docs/arquitetura/analise_projeto_agefin.md
+docs/arquitetura/arquitetura_api_agefin.md
 docs/arquitetura/indice.md
 docs/arquitetura/matriz_requisitos_api.md
 docs/arquitetura/plano_fases_api.md
@@ -214,8 +214,8 @@ git add -- .gitignore .python-version CLAUDE.md README.md pyproject.toml uv.lock
   src/api_gestao_pessoal/main.py src/api_gestao_pessoal/settings.py \
   src/api_gestao_pessoal/database.py src/api_gestao_pessoal/models/base.py \
   src/api_gestao_pessoal/models/usuario.py src/api_gestao_pessoal/schemas/message.py \
-  docs/adr/0001_arquitetura_api_minhavida.md docs/adr/0002_identificadores_uuid.md \
-  docs/arquitetura/analise_projeto_minhavida.md docs/arquitetura/arquitetura_api_minhavida.md \
+  docs/adr/0001_arquitetura_api_agefin.md docs/adr/0002_identificadores_uuid.md \
+  docs/arquitetura/analise_projeto_agefin.md docs/arquitetura/arquitetura_api_agefin.md \
   docs/arquitetura/indice.md docs/arquitetura/matriz_requisitos_api.md \
   docs/arquitetura/plano_fases_api.md docs/arquitetura/plano_validacao_auditoria.md \
   PROMPTS/PROMPT_MASTER_SONNET_5_F1_FUNDACAO_API.md \
@@ -267,7 +267,7 @@ Os identificadores `REC-MV-NNN` são estáveis. Uma divergência resolvida perma
 | REC-MV-025 | `CLAUDE.md` linha 3 do 3.3 (“3.1.1 - CAMPOS OBRIGATÓRIOS” dentro de 3.3) | Numeração repetida | Rastreabilidade | Tratado como `3.3.1` na matriz, sem alterar o requisito | Não | — | Matriz usa `3.3.1*` |
 | REC-MV-026 | `CLAUDE.md` 4.1.6 e 4.1.10 (botão “+”, navegação) | Comportamento puramente visual | — | `NÃO SE APLICA AO BACKEND` na matriz | Não | — | Matriz |
 | REC-MV-027 | Tabela 7/8 (importância com lembrete) × materialização sob demanda | Ocorrências de série nunca consultadas não teriam lembrete criado | Lembretes de séries não disparariam | O processador de lembretes materializa antecipadamente as ocorrências de séries com lembrete (janela de 8 dias) | Incluída em DEC-MV-20 | F9 | Pendente |
-| REC-MV-028 | Instrução do usuário de 2026-10-11 (escopo financeiro). `CLAUDE.md` 8.5.3, 9.2.1–9.2.3, 10.2.3, 10.4.3, 11.2.3 e 11.4.3. `plano_fases_api.md` (F8 “Integração de pagamentos”) | Nenhuma divergência de conteúdo: integrações financeiras externas **nunca estiveram previstas** nos documentos da F0. O nome “Integração de pagamentos” da F8 podia sugerir integração externa | Escopo e nomenclatura | Escopo consolidado em `arquitetura_api_minhavida.md` §1.1. F8 renomeada para “Vínculo interno entre despesas e importâncias”, com o mesmo identificador. CT-F6-14 com o exemplo do usuário. Verificação de escopo na auditoria (`plano_validacao_auditoria.md` §9) | Não. Instrução explícita do usuário | — | Aplicado em 2026-10-11: arquitetura §1.1 e §8.7, ADR-0001 §2, plano de fases, plano de validação, matriz e Prompt F1 §4 |
+| REC-MV-028 | Instrução do usuário de 2026-10-11 (escopo financeiro). `CLAUDE.md` 8.5.3, 9.2.1–9.2.3, 10.2.3, 10.4.3, 11.2.3 e 11.4.3. `plano_fases_api.md` (F8 “Integração de pagamentos”) | Nenhuma divergência de conteúdo: integrações financeiras externas **nunca estiveram previstas** nos documentos da F0. O nome “Integração de pagamentos” da F8 podia sugerir integração externa | Escopo e nomenclatura | Escopo consolidado em `arquitetura_api_agefin.md` §1.1. F8 renomeada para “Vínculo interno entre despesas e importâncias”, com o mesmo identificador. CT-F6-14 com o exemplo do usuário. Verificação de escopo na auditoria (`plano_validacao_auditoria.md` §9) | Não. Instrução explícita do usuário | — | Aplicado em 2026-10-11: arquitetura §1.1 e §8.7, ADR-0001 §2, plano de fases, plano de validação, matriz e Prompt F1 §4 |
 | REC-MV-029 | ADR-0001 D-02: importações entre services “apenas para módulos de suporte (`recorrencia`, `idempotencia`, `trava`, `situacao`)”. Arquitetura §2.2: suporte = `trava`, `idempotencia`, `paginacao`, `recorrencia`, `situacao_importancia`, `lembretes` e `autorizacao`, mais as importações de domínio `pagamentos → financeiro, importancias`, `painel → atividades, resumo_financeiro, importancias, notificacoes` e `processamento_lembretes → importancias`. **Os dois textos foram aprovados por DEC-MV-01** | D-02 é mais restritiva: omite `paginacao`, `lembretes` e `autorizacao`, cita `situacao.py` (o arquivo previsto é `situacao_importancia.py`) e proíbe os orquestradores de §2.2 | Os algoritmos de §8.6.3, §8.7, §8.8 (exclusão vinculada) e §8.10 dependem das importações de §2.2. Primeira fase afetada: F5 (`atividades` importa `autorizacao` e `paginacao`). F1 a F4 não têm importação entre services que viole qualquer das duas regras | Recomendação: D-02 passa a remeter à matriz de §2.2 como regra exaustiva (DEC-MV-24). Até a decisão, vale D-02, por precedência (ADR aceito prevalece sobre a arquitetura, `indice.md` §3) | Sim (DEC-MV-24) | F5 em diante (G1 da F5) | Pendente. Conflito anotado em ADR-0001 D-02 e na arquitetura §2.2, sem alterar as regras |
 | REC-MV-030 | ADR-0001 D-09 (“Fases afetadas: F1 (Alembic), F2”) e §5 (“F1: … e o Alembic de D-09”). `plano_fases_api.md`, F1 (gate “G1 para … o Alembic de D-09”; esquema “`MetaData` com convenção de nomes”). Arquitetura §2.1, aprovada por DEC-MV-01 (“`base.py` … F1: naming convention”). §9: DEC-MV-07, que inclui a convenção de nomes, bloqueava só a F2. Prompt F1: bloqueios restritos a DEC-MV-01 a 05 | O mapeamento de gates omitia que a F1 implementa um item de D-09, cuja aprovação (DEC-MV-07) está pendente | O Prompt F1 seria liberado com conteúdo não aprovado (convenção de nomes, arquitetura §10.1) | Análise por item: (a) o **ambiente Alembic sem revisões** está coberto por decisões aprovadas: stack com Alembic async (REC-MV-003, DEC-MV-01), árvore e regra de importação do `env.py` (arquitetura §2, DEC-MV-01), engine própria do Alembic (D-03) e fixture síncrona com CT-F1-17 a 19 (D-14 e plano de validação, DEC-MV-04); (b) a **convenção de nomes** tem lugar aprovado (§2.1), mas o conteúdo está pendente (§10.1, D-09). Recomendação: aprovar esse item antecipadamente (DEC-MV-25). Alternativa: adiá-lo para a F2, o que exige alterar a anotação aprovada de §2.1 e o Prompt F1 | Sim (DEC-MV-25) | **F1** (G2) | **Resolvido em 2026-10-11:** DEC-MV-25 aprovada com escopo limitado (`indice.md` §4). Mapeamentos corrigidos em ADR-0001 (tabela e §5), plano de fases (F1) e Prompt F1 (cabeçalho, §2, §3 e §6) |
 | REC-MV-031 | ACH-MV-ARQ-019 classificado como P2 (§7). `plano_validacao_auditoria.md` §7: P2 “bloqueia a fase até correção ou decisão explícita do usuário”. Prompt F1: “Recomendado, mas não bloqueante”. `indice.md` §7: “Opcional e recomendado”. `plano_fases_api.md`, F1: “recomendado” | A severidade P2 era apresentada como opcional | A F1 poderia começar sem base Git verificável, contrariando o tratamento de P2 | Severidade mantida em P2. Alcance do bloqueio definido em §3.1: a Etapa A (somente leitura) pode ocorrer; a Etapa B exige commit de baseline do usuário ou exceção aceita explicitamente por ele | Não para a correção, que aplica o critério de P2 já usado na classificação. Uma exceção, se desejada, é decisão do usuário | F1 (Etapa B) | Corrigido em 2026-10-11: §3.1, §7, índice, plano de fases, plano de validação §6 e Prompt F1. Conteúdo do baseline e revalidação: §3.5 e Prompt F1 §1.1 e §1.2 (REC-MV-032). O achado continua ABERTO |

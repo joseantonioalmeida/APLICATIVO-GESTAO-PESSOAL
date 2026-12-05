@@ -8,7 +8,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 /// Fala e escuta da assistente.
 ///
 /// A transcrição usa o reconhecimento de voz do próprio aparelho (no
-/// navegador, o do Chrome); o áudio não é enviado à API do MinhaVida,
+/// navegador, o do Chrome); o áudio não é enviado à API da Agefin,
 /// só o texto reconhecido. A fala usa a síntese de voz do aparelho.
 abstract class Voz {
   /// Prepara fala e escuta. Devolve se o microfone pode ser usado
@@ -28,6 +28,9 @@ abstract class Voz {
 
 /// Fábrica usada pelo botão da assistente (substituída nos testes).
 Voz Function() criarVoz = VozDispositivo.new;
+
+/// Grafia que a síntese de voz recebe: o nome é dito "a-je-fin".
+String textoParaVoz(String texto) => texto.replaceAll('Agefin', 'a-je-fin');
 
 /// [Voz] com `speech_to_text` (escuta) e `flutter_tts` (fala).
 class VozDispositivo implements Voz {
@@ -80,7 +83,9 @@ class VozDispositivo implements Voz {
     try {
       // Limite generoso: um motor de voz travado não prende a conversa.
       final limite = Duration(seconds: 5 + texto.length ~/ 10);
-      await _fala.speak(texto).timeout(limite, onTimeout: () => null);
+      await _fala
+          .speak(textoParaVoz(texto))
+          .timeout(limite, onTimeout: () => null);
     } on Object {
       // Falha na síntese não impede a conversa (o texto está na tela).
     }

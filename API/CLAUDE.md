@@ -25,6 +25,23 @@ Este arquivo contém as regras absolutas de arquitetura, negócio e fluxo de tra
 
 ---
 
+## ATUALIZAÇÃO DA INTERFACE - REDESENHO AGEFIN (04/12/2026)
+
+Aprovada pelo usuário. **Onde divergir do texto das telas abaixo, vale este bloco.** Detalhes em `docs/DESIGN.md`.
+
+- Tema claro e escuro; padrão do sistema; troca no Perfil, em "Aparência" (Sistema, Claro, Escuro).
+- Filtros de Atividades, Importâncias e Movimentações ficam na folha "Filtros", com resumo removível.
+- Início: os atalhos viraram o botão "Adicionar" e links nas seções.
+- Cada aba tem um botão principal: "Adicionar", "Nova atividade", "Adicionar lançamento" (receita ou despesa) ou "Nova importância".
+- Campos opcionais dos cadastros ficam em "Mais detalhes".
+- Atividades: os quatro indicadores viraram uma linha ("4 de 6 concluídas · 10h30 planejadas"); concluída não é riscada.
+- Recuperação de senha: "Enviar código" e "Confirmar código" no lugar de "Enviar".
+- Categorias de despesas e linhas de lançamentos não têm ícone por categoria (nome e valor).
+- Exemplos e formatos aparecem abaixo do campo, não como texto cinza dentro dele; a busca mostra só "Buscar".
+- Falha ao atualizar mantém os dados anteriores com aviso; trocar de mês não mostra valores do mês anterior.
+
+---
+
 1 - TELA DE LOGIN
 	1.1 - CAMPOS OBRIGATÓRIO:
 		EMAIL
@@ -69,11 +86,11 @@ Este arquivo contém as regras absolutas de arquitetura, negócio e fluxo de tra
 			Assunto: Nome da pessoa, aqui está seu código
 			Mensagem:
 			Olá, {Nome da pessoa}. 
-			Recebemos uma solicitação para redefinir a senha de sua conta MinhaVida.
+			Recebemos uma solicitação para redefinir a senha de sua conta Agefin.
 			{XXXXXXXX}
 			Insira este código para concluir a redefinição.
 			Obrigado por nos ajudar a manter sua conta segura.
-			Equipe MinhaVida.
+			Equipe Agefin.
 
 		3.4.5 - O código de verificação deve conter 8 dígitos numéricos.
 
@@ -771,7 +788,7 @@ Este modelo considera os cadastros, as repetições, os pagamentos, os lembretes
 
 Os nomes de tabelas e colunas serão escritos em `snake_case`, sem espaços e sem acentos. “Obrigatório” significa `NOT NULL`; “opcional” significa que a coluna aceita `NULL`. Todos os campos `id` serão UUID (tipo `uuid` do PostgreSQL), chaves primárias, versão 7, gerados pela aplicação com `uuid.uuid7()` (ver docs/adr/0002_identificadores_uuid.md). As chaves estrangeiras que referenciam um `id` também serão UUID.
 
-SGBD: PostgreSQL (decisão do usuário). Esta é uma especificação lógica com tipos e restrições mapeados no SQLAlchemy; o modelo físico (convenções, nomes e migração) está em docs/arquitetura/arquitetura_api_minhavida.md §10.
+SGBD: PostgreSQL (decisão do usuário). Esta é uma especificação lógica com tipos e restrições mapeados no SQLAlchemy; o modelo físico (convenções, nomes e migração) está em docs/arquitetura/arquitetura_api_agefin.md §10.
 
 
 DECISÕES DA MODELAGEM:
@@ -1154,7 +1171,7 @@ Dinheiro: DECIMAL(12,2) estabelece um máximo por lançamento de R$ 9.999.999.99
 
 Datas: o formato DD/MM/AAAA pertence à apresentação. Datas de nascimento, atividades e pagamentos serão valores Date; instantes como criação, conclusão e envio serão normalizados para UTC. A flag timezone=True não garante suporte uniforme a fuso em todos os bancos; confirmar o comportamento do dialeto.
 
-Timestamps (DEC-MV-07): `criado_em` e `criada_em` usam `server_default=now()`, aplicado pelo banco em toda inserção que omite a coluna. `atualizado_em` usa `server_default=now()` na inserção e `onupdate=now()`, que o SQLAlchemy acrescenta aos UPDATEs que ele mesmo emite (ORM e Core); um UPDATE em SQL textual não altera `atualizado_em`. O `now()` do PostgreSQL é o início da transação. Com `eager_defaults`, os valores gerados voltam por `RETURNING`. Detalhe em docs/arquitetura/arquitetura_api_minhavida.md §10.3.
+Timestamps (DEC-MV-07): `criado_em` e `criada_em` usam `server_default=now()`, aplicado pelo banco em toda inserção que omite a coluna. `atualizado_em` usa `server_default=now()` na inserção e `onupdate=now()`, que o SQLAlchemy acrescenta aos UPDATEs que ele mesmo emite (ORM e Core); um UPDATE em SQL textual não altera `atualizado_em`. O `now()` do PostgreSQL é o início da transação. Com `eager_defaults`, os valores gerados voltam por `RETURNING`. Detalhe em docs/arquitetura/arquitetura_api_agefin.md §10.3.
 
 O uso de `relationship` para expressar um pagamento único não basta para impor essa regra no banco: manter também a restrição única de `movimentacao_financeira.importancia_id`.
 

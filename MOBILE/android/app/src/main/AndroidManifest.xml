@@ -18,7 +18,7 @@
          cofre em outro aparelho (a chave do Keystore não acompanha). -->
     <application
         android:allowBackup="false"
-        android:label="MinhaVida"
+        android:label="Agefin"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -9,7 +9,7 @@
 
 ## 1. Decisões tomadas
 
-As propostas já descritas em `arquitetura_api_minhavida.md` e no ADR-0001 foram adotadas **como estão**, por serem coerentes entre si e com os requisitos do `CLAUDE.md`.
+As propostas já descritas em `arquitetura_api_agefin.md` e no ADR-0001 foram adotadas **como estão**, por serem coerentes entre si e com os requisitos do `CLAUDE.md`.
 
 | Decisão | Resolução |
 | --- | --- |
@@ -28,7 +28,7 @@ As propostas já descritas em `arquitetura_api_minhavida.md` e no ADR-0001 foram
 
 ## 3. Ambiente de testes
 
-- O ambiente da sessão não tem daemon do Docker. Foi acrescentado um modo opcional: com `TESTE_POSTGRES_URL` apontando para um PostgreSQL descartável chamado `minhavida_teste`, os testes o usam em vez do Testcontainers (`tests/conftest.py`, `tests/apoio/banco.py::ContainerLocal`). Sem a variável, o comportamento original (Testcontainers) é mantido.
+- O ambiente da sessão não tem daemon do Docker. Foi acrescentado um modo opcional: com `TESTE_POSTGRES_URL` apontando para um PostgreSQL descartável chamado `agefin_teste`, os testes o usam em vez do Testcontainers (`tests/conftest.py`, `tests/apoio/banco.py::ContainerLocal`). Sem a variável, o comportamento original (Testcontainers) é mantido.
 - Os testes desta sessão foram executados em PostgreSQL 16 (o contêiner oficial usa a 15). Nenhuma construção específica da 16 é usada.
 
 ## 4. Resultado

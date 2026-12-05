@@ -92,7 +92,7 @@ class ControleAtualizacao extends ChangeNotifier {
       final pasta = await aparelho.pastaDownload();
       _caminho = (await _baixar(
         versao.apkUrl,
-        '$pasta/MinhaVida-${versao.codigo}.apk',
+        '$pasta/Agefin-${versao.codigo}.apk',
         aoProgredir: (p) {
           _progresso = p;
           if (!_descartado) notifyListeners();
@@ -174,27 +174,27 @@ class _Cartao extends StatelessWidget {
         return const SizedBox.shrink();
       case FaseAtualizacao.oferta:
         return AlertDialog(
+          scrollable: true,
+          actionsAlignment: MainAxisAlignment.center,
           title: const Text('Nova versão disponível'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('A versão ${versao?.nome} do MinhaVida está disponível.'),
-                if (versao?.novidades != null) ...[
-                  const SizedBox(height: 12),
-                  Text(versao!.novidades!),
-                ],
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('A versão ${versao?.nome} da Agefin está disponível.'),
+              if (versao?.novidades != null) ...[
                 const SizedBox(height: 12),
-                const Text(
-                  'Seus dados ficam guardados no servidor e não serão '
-                  'perdidos.',
-                ),
+                Text(versao!.novidades!),
               ],
-            ),
+              const SizedBox(height: 12),
+              const Text(
+                'Seus dados continuam salvos na sua conta e não serão '
+                'perdidos.',
+              ),
+            ],
           ),
           actions: [
-            TextButton(
+            OutlinedButton(
               onPressed: controle.dispensar,
               child: const Text('Agora não'),
             ),
@@ -207,6 +207,8 @@ class _Cartao extends StatelessWidget {
       case FaseAtualizacao.baixando:
         final p = controle.progresso;
         return AlertDialog(
+          scrollable: true,
+          actionsAlignment: MainAxisAlignment.center,
           title: const Text('Baixando atualização'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -219,13 +221,15 @@ class _Cartao extends StatelessWidget {
         );
       case FaseAtualizacao.permissao:
         return AlertDialog(
+          scrollable: true,
+          actionsAlignment: MainAxisAlignment.center,
           title: const Text('Permita a instalação'),
           content: const Text(
             'Na tela que abriu, ative "Permitir desta fonte" para o '
-            'MinhaVida e volte para cá. Depois toque em Instalar.',
+            'Agefin e volte para cá. Depois toque em Instalar.',
           ),
           actions: [
-            TextButton(
+            OutlinedButton(
               onPressed: controle.dispensar,
               child: const Text('Cancelar'),
             ),
@@ -237,6 +241,8 @@ class _Cartao extends StatelessWidget {
         );
       case FaseAtualizacao.falha:
         return AlertDialog(
+          scrollable: true,
+          actionsAlignment: MainAxisAlignment.center,
           title: const Text('Não foi possível atualizar'),
           content: const Text(
             'Não foi possível baixar a atualização. Verifique sua conexão e '

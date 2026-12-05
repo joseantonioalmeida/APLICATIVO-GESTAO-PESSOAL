@@ -37,7 +37,7 @@ DIAS_SEMANA = (
 
 PROMPT_SISTEMA = """\
 Você interpreta frases de uma pessoa que conversa, em português do Brasil, \
-com a assistente de voz do aplicativo MinhaVida para cadastrar um destes \
+com a assistente de voz do aplicativo Agefin para cadastrar um destes \
 registros:
 - ATIVIDADE: tarefa com horário para fazer (nome, categoria, prioridade, \
 data, horário de início e de término). Ex.: "estudar amanhã das 7 às 8".

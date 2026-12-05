@@ -1,9 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/formatadores.dart';
 import '../core/theme.dart';
+import '../data/cliente_api.dart' show mensagemSemConexao;
+import '../models/modelos.dart';
 import '../state/app_scope.dart';
+import 'blocos.dart';
+
+export 'blocos.dart';
 
 // ---------------------------------------------------------------------------
 // Campos de formulário
@@ -24,13 +31,22 @@ class Rotulo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: Espaco.x8),
       child: Row(
         children: [
           Expanded(
-            child: Text(obrigatorio ? '$texto *' : texto, style: Txt.rotulo),
+            child: Text(
+              obrigatorio ? '$texto *' : texto,
+              style: Tipo.secundario.copyWith(fontWeight: FontWeight.w600),
+            ),
           ),
-          if (contador != null) Text(contador!, style: Txt.rotulo),
+          if (contador != null)
+            Text(
+              contador!,
+              style: Tipo.legenda.copyWith(
+                color: context.cores.textoSecundario,
+              ),
+            ),
         ],
       ),
     );
@@ -46,56 +62,81 @@ class TextoAjuda extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Text(
-        texto,
-        style: Txt.pequeno.copyWith(
-          color: erro ? Cores.perigo : Cores.textoSuave,
-        ),
+      padding: const EdgeInsets.only(top: Espaco.x4),
+      child: Semantics(
+        liveRegion: erro,
+        child: erro
+            ? Situacao(texto, Tom.erro, estilo: Tipo.secundario)
+            : Text(
+                texto,
+                style: Tipo.secundario.copyWith(
+                  color: context.cores.textoSecundario,
+                ),
+              ),
       ),
     );
   }
 }
 
-/// Caixa de campo (fundo, raio e borda de erro) reutilizada por todos os campos.
-class CaixaCampo extends StatelessWidget {
+/// Caixa de campo: borda visível, mais forte com foco ou erro. Com [onTap],
+/// funciona como botão (toque, Tab e Enter).
+class CaixaCampo extends StatefulWidget {
   const CaixaCampo({
     super.key,
     required this.child,
     this.erro = false,
     this.onTap,
     this.altura = 52,
-    this.padding = const EdgeInsets.symmetric(horizontal: 16),
-    this.alturaLivre = false,
+    this.padding = const EdgeInsets.only(left: Espaco.x16),
+    this.rotuloAcessivel,
   });
   final Widget child;
   final bool erro;
   final VoidCallback? onTap;
   final double altura;
   final EdgeInsets padding;
-  final bool alturaLivre;
+  final String? rotuloAcessivel;
+
+  @override
+  State<CaixaCampo> createState() => _CaixaCampoState();
+}
+
+class _CaixaCampoState extends State<CaixaCampo> {
+  bool _foco = false;
 
   @override
   Widget build(BuildContext context) {
+    final c = context.cores;
+    final cor = widget.erro ? c.erro : (_foco ? c.acao : c.bordaControle);
     final conteudo = Container(
-      constraints: alturaLivre ? null : BoxConstraints(minHeight: altura),
-      padding: padding,
-      decoration: BoxDecoration(
-        color: Cores.cartao,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: erro ? Cores.perigo : Colors.transparent,
-          width: 1.2,
-        ),
-      ),
-      alignment: alturaLivre ? null : Alignment.centerLeft,
-      child: child,
+      constraints: BoxConstraints(minHeight: widget.altura),
+      padding: widget.padding,
+      alignment: Alignment.centerLeft,
+      child: widget.child,
     );
-    if (onTap == null) return conteudo;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: conteudo,
+    final caixa = Material(
+      color: c.superficie,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Raio.controle),
+        side: BorderSide(color: cor, width: widget.erro || _foco ? 2 : 1),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: widget.onTap == null
+          ? conteudo
+          : InkWell(onTap: widget.onTap, child: conteudo),
+    );
+    final comFoco = Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onFocusChange: (f) => setState(() => _foco = f),
+      child: caixa,
+    );
+    if (widget.onTap == null) return comFoco;
+    return Semantics(
+      container: true,
+      button: true,
+      label: widget.rotuloAcessivel,
+      child: comFoco,
     );
   }
 }
@@ -123,6 +164,7 @@ class CampoTexto extends StatelessWidget {
     this.autofillHints,
     this.capitalizacao = TextCapitalization.none,
     this.alturaCampo = 52,
+    this.ajuda,
   });
 
   final String? rotulo;
@@ -146,22 +188,27 @@ class CampoTexto extends StatelessWidget {
   final TextCapitalization capitalizacao;
   final double alturaCampo;
 
+  /// Exemplo ou formato, abaixo do campo (nunca cinza dentro dele).
+  final String? ajuda;
+
   @override
   Widget build(BuildContext context) {
     final multilinha = linhas > 1;
+    final c = context.cores;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (rotulo != null)
-          Rotulo(rotulo!, contador: contador, obrigatorio: obrigatorio),
+          ExcludeSemantics(
+            child: Rotulo(
+              rotulo!,
+              contador: contador,
+              obrigatorio: obrigatorio,
+            ),
+          ),
         CaixaCampo(
           erro: erro != null,
           altura: alturaCampo,
-          alturaLivre: multilinha,
-          padding: EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: multilinha ? 6 : 0,
-          ),
           child: Row(
             crossAxisAlignment: multilinha
                 ? CrossAxisAlignment.start
@@ -170,51 +217,53 @@ class CampoTexto extends StatelessWidget {
               if (icone != null) ...[
                 Padding(
                   padding: EdgeInsets.only(top: multilinha ? 12 : 0),
-                  child: Icon(icone, size: 20, color: Cores.textoSuave),
+                  child: Icon(icone, size: 20, color: c.textoSecundario),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: Espaco.x12),
               ],
               Expanded(
-                child: TextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  obscureText: obscuro,
-                  keyboardType: multilinha ? TextInputType.multiline : teclado,
-                  textInputAction: acao,
-                  onChanged: onChanged,
-                  onSubmitted: onSubmitted,
-                  minLines: linhas,
-                  maxLines: multilinha ? linhas + 2 : 1,
-                  maxLength: maxCaracteres,
-                  inputFormatters: formatadores,
-                  autofillHints: autofillHints,
-                  textCapitalization: capitalizacao,
-                  style: Txt.corpo.copyWith(fontSize: 16),
-                  cursorColor: Cores.primaria,
-                  decoration: InputDecoration(
-                    hintText: dica,
-                    hintStyle: Txt.corpo.copyWith(
-                      fontSize: 16,
-                      color: Cores.dica,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    counterText: '',
-                    isDense: true,
-                    filled: false,
-                    contentPadding: EdgeInsets.symmetric(
-                      vertical: multilinha ? 10 : 14,
+                child: Semantics(
+                  label: rotulo == null
+                      ? null
+                      : (obrigatorio ? '$rotulo, obrigatório' : rotulo),
+                  child: TextField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    obscureText: obscuro,
+                    keyboardType: multilinha
+                        ? TextInputType.multiline
+                        : teclado,
+                    textInputAction: acao,
+                    onChanged: onChanged,
+                    onSubmitted: onSubmitted,
+                    minLines: linhas,
+                    maxLines: multilinha ? linhas + 2 : 1,
+                    maxLength: maxCaracteres,
+                    inputFormatters: formatadores,
+                    autofillHints: autofillHints,
+                    textCapitalization: capitalizacao,
+                    style: Tipo.corpo.copyWith(color: c.texto),
+                    decoration: InputDecoration(
+                      hintText: dica,
+                      hintMaxLines: 2,
+                      border: InputBorder.none,
+                      counterText: '',
+                      isDense: true,
+                      contentPadding: EdgeInsets.symmetric(
+                        vertical: multilinha ? 10 : 14,
+                      ),
                     ),
                   ),
                 ),
               ),
-              ?sufixo,
+              sufixo ?? const SizedBox(width: Espaco.x16),
             ],
           ),
         ),
-        if (erro != null) TextoAjuda(erro!, erro: true),
+        if (erro != null)
+          TextoAjuda(erro!, erro: true)
+        else if (ajuda != null)
+          TextoAjuda(ajuda!),
       ],
     );
   }
@@ -224,16 +273,16 @@ class CampoSenha extends StatefulWidget {
   const CampoSenha({
     super.key,
     required this.rotulo,
-    required this.dica,
     required this.controller,
     this.icone,
     this.erro,
     this.onChanged,
     this.acao,
     this.onSubmitted,
+    this.ajuda,
   });
+  final String? ajuda;
   final String rotulo;
-  final String dica;
   final TextEditingController controller;
   final IconData? icone;
   final String? erro;
@@ -250,9 +299,8 @@ class _CampoSenhaState extends State<CampoSenha> {
 
   @override
   Widget build(BuildContext context) {
-    return CampoTexto(
+    final campo = CampoTexto(
       rotulo: widget.rotulo,
-      dica: widget.dica,
       controller: widget.controller,
       icone: widget.icone,
       obscuro: !_visivel,
@@ -261,14 +309,16 @@ class _CampoSenhaState extends State<CampoSenha> {
       acao: widget.acao,
       onSubmitted: widget.onSubmitted,
       autofillHints: const [AutofillHints.password],
-      sufixo: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => setState(() => _visivel = !_visivel),
-        child: Padding(
-          padding: const EdgeInsets.only(left: 12),
-          child: Text(_visivel ? 'Ocultar' : 'Mostrar', style: Txt.link),
-        ),
+      sufixo: TextButton(
+        onPressed: () => setState(() => _visivel = !_visivel),
+        child: Text(_visivel ? 'Ocultar' : 'Mostrar'),
       ),
+    );
+    // A ajuda dá lugar à mensagem de erro, que já diz o que falta.
+    if (widget.ajuda == null || widget.erro != null) return campo;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [campo, TextoAjuda(widget.ajuda!)],
     );
   }
 }
@@ -301,12 +351,16 @@ class CampoSelecao<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final suave = context.cores.textoSecundario;
+    final texto = valor == null ? dica : rotuloDe(valor as T);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (rotulo != null) Rotulo(rotulo!, obrigatorio: obrigatorio),
+        if (rotulo != null)
+          ExcludeSemantics(child: Rotulo(rotulo!, obrigatorio: obrigatorio)),
         CaixaCampo(
           erro: erro != null,
+          rotuloAcessivel: rotulo,
           onTap: () async {
             FocusScope.of(context).unfocus();
             final r = await escolherOpcao<T>(
@@ -322,20 +376,15 @@ class CampoSelecao<T> extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  valor == null ? dica : rotuloDe(valor as T),
-                  style: Txt.corpo.copyWith(
-                    fontSize: 16,
-                    fontWeight: valor == null
-                        ? FontWeight.w700
-                        : FontWeight.w600,
-                    color: Cores.texto,
+                  texto,
+                  style: Tipo.corpo.copyWith(
+                    color: valor == null ? suave : null,
                   ),
                 ),
               ),
-              const Icon(
-                Icons.keyboard_arrow_down,
-                size: 20,
-                color: Cores.textoSuave,
+              Padding(
+                padding: const EdgeInsets.only(right: Espaco.x16),
+                child: Icon(Icons.keyboard_arrow_down, size: 20, color: suave),
               ),
             ],
           ),
@@ -354,70 +403,26 @@ Future<T?> escolherOpcao<T>(
   required String Function(T) rotuloDe,
   T? atual,
 }) {
-  // Sem isto, ao fechar a lista o foco volta ao último campo digitado e o
-  // teclado reabre por cima do formulário.
-  FocusManager.instance.primaryFocus?.unfocus();
-  return showModalBottomSheet<T>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Cores.cartao,
-    builder: (ctx) {
-      return SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(ctx).size.height * 0.7,
+  return abrirFolha<T>(
+    context,
+    titulo: titulo,
+    construir: (ctx) => Column(
+      children: [
+        for (final o in opcoes)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            selected: o == atual,
+            title: Text(
+              rotuloDe(o),
+              style: Tipo.corpo.copyWith(
+                fontWeight: o == atual ? FontWeight.w700 : FontWeight.w400,
+              ),
+            ),
+            trailing: o == atual ? const Icon(Icons.check) : null,
+            onTap: () => Navigator.pop(ctx, o),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 10),
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Cores.borda,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 18, 24, 8),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(titulo, style: Txt.secao),
-                ),
-              ),
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  children: [
-                    for (final o in opcoes)
-                      ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                        ),
-                        title: Text(
-                          rotuloDe(o),
-                          style: Txt.corpo.copyWith(
-                            fontWeight: o == atual
-                                ? FontWeight.w800
-                                : FontWeight.w500,
-                            color: o == atual ? Cores.primaria : Cores.texto,
-                          ),
-                        ),
-                        trailing: o == atual
-                            ? const Icon(Icons.check, color: Cores.primaria)
-                            : null,
-                        onTap: () => Navigator.pop(ctx, o),
-                      ),
-                    const SizedBox(height: 12),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    },
+      ],
+    ),
   );
 }
 
@@ -487,7 +492,7 @@ class CampoData extends StatelessWidget {
     this.onChanged,
     this.primeira,
     this.ultima,
-    this.dica = 'DD/MM/AAAA',
+    this.ajuda = 'Dia, mês e ano.',
     this.obrigatorio = false,
     this.comIcone = true,
     this.somenteLeitura = false,
@@ -498,7 +503,7 @@ class CampoData extends StatelessWidget {
   final ValueChanged<DateTime?>? onChanged;
   final DateTime? primeira;
   final DateTime? ultima;
-  final String dica;
+  final String? ajuda;
   final bool obrigatorio;
   final bool comIcone;
   final bool somenteLeitura;
@@ -524,7 +529,7 @@ class CampoData extends StatelessWidget {
   Widget build(BuildContext context) {
     return CampoTexto(
       rotulo: rotulo,
-      dica: dica,
+      ajuda: ajuda,
       controller: controller,
       erro: erro,
       obrigatorio: obrigatorio,
@@ -532,17 +537,10 @@ class CampoData extends StatelessWidget {
       formatadores: [MascaraData()],
       onChanged: (t) => onChanged?.call(Conv.data(t)),
       sufixo: comIcone
-          ? GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => _abrir(context),
-              child: const Padding(
-                padding: EdgeInsets.only(left: 12),
-                child: Icon(
-                  Icons.calendar_today_outlined,
-                  size: 18,
-                  color: Cores.textoSuave,
-                ),
-              ),
+          ? IconButton(
+              tooltip: 'Escolher no calendário',
+              onPressed: () => _abrir(context),
+              icon: const Icon(Icons.calendar_today_outlined, size: 20),
             )
           : null,
     );
@@ -584,9 +582,11 @@ class CampoHora extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (rotulo != null) Rotulo(rotulo!, obrigatorio: obrigatorio),
+        if (rotulo != null)
+          ExcludeSemantics(child: Rotulo(rotulo!, obrigatorio: obrigatorio)),
         CaixaCampo(
           erro: erro != null,
+          rotuloAcessivel: rotulo,
           onTap: () async {
             FocusScope.of(context).unfocus();
             if (!habilitado) {
@@ -620,19 +620,18 @@ class CampoHora extends StatelessWidget {
               Expanded(
                 child: Text(
                   valor == null ? dica : Fmt.hora(valor!),
-                  style: Txt.corpo.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                  style: Tipo.corpo.copyWith(
                     color: valor == null || !habilitado
-                        ? Cores.dica
-                        : Cores.texto,
+                        ? context.cores.textoSecundario
+                        : null,
                   ),
                 ),
               ),
               if (valor != null && aoLimpar != null)
-                GestureDetector(
-                  onTap: aoLimpar,
-                  child: const Icon(Icons.close, size: 18, color: Cores.dica),
+                IconButton(
+                  tooltip: 'Limpar horário',
+                  onPressed: aoLimpar,
+                  icon: const Icon(Icons.close, size: 20),
                 ),
             ],
           ),
@@ -665,52 +664,38 @@ class CampoValor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tam = destaque ? 24.0 : 16.0;
+    final c = context.cores;
+    final estilo = destaque
+        ? Tipo.tituloTela.copyWith(color: corValor ?? c.texto)
+        : Tipo.corpo.copyWith(color: corValor ?? c.texto);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (rotulo != null) Rotulo(rotulo!, obrigatorio: obrigatorio),
+        if (rotulo != null)
+          ExcludeSemantics(child: Rotulo(rotulo!, obrigatorio: obrigatorio)),
         CaixaCampo(
           erro: erro != null,
           altura: destaque ? 62 : 52,
           child: Row(
             children: [
-              Text(
-                'R\$',
-                style: Txt.corpo.copyWith(
-                  fontSize: destaque ? 20 : 16,
-                  fontWeight: FontWeight.w700,
-                  color: destaque ? Cores.dica : Cores.textoSuave,
-                ),
-              ),
-              const SizedBox(width: 10),
+              Text('R\$', style: estilo.copyWith(color: c.textoSecundario)),
+              const SizedBox(width: Espaco.x8),
               Expanded(
-                child: TextField(
-                  controller: controller,
-                  onChanged: onChanged,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  inputFormatters: [MascaraMoeda()],
-                  cursorColor: Cores.primaria,
-                  style: Txt.corpo.copyWith(
-                    fontSize: tam,
-                    fontWeight: destaque ? FontWeight.w800 : FontWeight.w700,
-                    color: corValor ?? Cores.texto,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: '0,00',
-                    hintStyle: Txt.corpo.copyWith(
-                      fontSize: tam,
-                      fontWeight: destaque ? FontWeight.w800 : FontWeight.w700,
-                      color: Cores.dica,
+                child: Semantics(
+                  label: '${rotulo ?? 'Valor'} em reais',
+                  child: TextField(
+                    controller: controller,
+                    onChanged: onChanged,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
                     ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    isDense: true,
-                    filled: false,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                    inputFormatters: [MascaraMoeda()],
+                    style: estilo,
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
                   ),
                 ),
               ),
@@ -727,63 +712,100 @@ class CampoValor extends StatelessWidget {
 // Botões e links
 // ---------------------------------------------------------------------------
 
+/// Ação principal da tela (uma por tela). Enquanto trabalha, diz o que faz.
 class BotaoPrimario extends StatelessWidget {
   const BotaoPrimario({
     super.key,
     required this.texto,
     required this.onPressed,
     this.carregando = false,
-    this.altura = 54,
+    this.textoCarregando = 'Aguarde…',
+    this.icone,
   });
   final String texto;
   final VoidCallback? onPressed;
   final bool carregando;
-  final double altura;
+  final String textoCarregando;
+  final IconData? icone;
 
   @override
   Widget build(BuildContext context) {
-    final ativo = onPressed != null && !carregando;
+    final rotulo = Text(
+      carregando ? textoCarregando : texto,
+      textAlign: TextAlign.center,
+    );
+    final aoTocar = carregando ? null : onPressed;
     // Nó de acessibilidade próprio: sem ele o leitor de tela funde o botão
     // ao conteúdo vizinho e não o anuncia como botão.
-    return Semantics(
-      container: true,
-      button: true,
-      enabled: ativo,
-      label: carregando ? texto : null,
+    return MergeSemantics(
       child: SizedBox(
         width: double.infinity,
-        height: altura,
-        child: Material(
-          color: ativo ? Cores.primaria : Cores.primaria.withValues(alpha: 0.4),
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: ativo ? onPressed : null,
-            child: Center(
-              child: carregando
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.4,
-                        color: Cores.sobrePrimaria,
-                      ),
-                    )
-                  : Text(
-                      texto,
-                      style: const TextStyle(
-                        fontFamily: AppTema.fonte,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: Cores.sobrePrimaria,
-                      ),
-                    ),
-            ),
-          ),
-        ),
+        child: icone == null
+            ? FilledButton(onPressed: aoTocar, child: rotulo)
+            : FilledButton.icon(
+                onPressed: aoTocar,
+                icon: Icon(icone, size: 20),
+                label: rotulo,
+              ),
       ),
     );
   }
+}
+
+/// Ação secundária (contorno).
+class BotaoSecundario extends StatelessWidget {
+  const BotaoSecundario({
+    super.key,
+    required this.texto,
+    required this.onPressed,
+    this.icone,
+  });
+  final String texto;
+  final VoidCallback? onPressed;
+  final IconData? icone;
+
+  @override
+  Widget build(BuildContext context) {
+    final rotulo = Text(texto, textAlign: TextAlign.center);
+    return MergeSemantics(
+      child: SizedBox(
+        width: double.infinity,
+        child: icone == null
+            ? OutlinedButton(onPressed: onPressed, child: rotulo)
+            : OutlinedButton.icon(
+                onPressed: onPressed,
+                icon: Icon(icone, size: 20),
+                label: rotulo,
+              ),
+      ),
+    );
+  }
+}
+
+/// Ação que apaga: separada das demais, com ícone e texto.
+class BotaoDestrutivo extends StatelessWidget {
+  const BotaoDestrutivo({
+    super.key,
+    required this.texto,
+    required this.onPressed,
+    this.icone = Icons.delete_outline,
+  });
+  final String texto;
+  final VoidCallback? onPressed;
+  final IconData icone;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: SizedBox(
+      width: double.infinity,
+      child: TextButton.icon(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(foregroundColor: context.cores.erro),
+        icon: Icon(icone, size: 20),
+        label: Text(texto, textAlign: TextAlign.center),
+      ),
+    ),
+  );
 }
 
 /// "Texto comum  Link" centralizado no rodapé das telas de autenticação.
@@ -807,22 +829,11 @@ class RodapeLink extends StatelessWidget {
         children: [
           Text(
             '$texto ',
-            style: Txt.corpo.copyWith(
-              color: Cores.textoSuave,
-              fontWeight: FontWeight.w400,
-              fontSize: 15,
+            style: Tipo.secundario.copyWith(
+              color: context.cores.textoSecundario,
             ),
           ),
-          GestureDetector(
-            onTap: onTap,
-            child: Text(
-              link,
-              style: Txt.link.copyWith(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
+          TextButton(onPressed: onTap, child: Text(link)),
         ],
       ),
     );
@@ -834,90 +845,16 @@ class BotaoVoltar extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap ?? () => Navigator.maybePop(context),
-      child: const SizedBox(
-        width: 40,
-        height: 40,
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: Icon(Icons.chevron_left, size: 28, color: Cores.texto),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => IconButton(
+    tooltip: 'Voltar',
+    onPressed: onTap ?? () => Navigator.maybePop(context),
+    icon: const Icon(Icons.arrow_back),
+  );
 }
 
 // ---------------------------------------------------------------------------
-// Cartões, selos e estados
+// Estados
 // ---------------------------------------------------------------------------
-
-class Cartao extends StatelessWidget {
-  const Cartao({
-    super.key,
-    required this.child,
-    this.padding = const EdgeInsets.all(16),
-    this.onTap,
-    this.cor,
-    this.raio = 20,
-    this.borda,
-  });
-  final Widget child;
-  final EdgeInsets padding;
-  final VoidCallback? onTap;
-  final Color? cor;
-  final double raio;
-  final Color? borda;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: cor ?? Cores.cartao,
-      borderRadius: BorderRadius.circular(raio),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(raio),
-        onTap: onTap,
-        child: Container(
-          padding: padding,
-          decoration: borda == null
-              ? null
-              : BoxDecoration(
-                  borderRadius: BorderRadius.circular(raio),
-                  border: Border.all(color: borda!),
-                ),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
-
-class IconeQuadrado extends StatelessWidget {
-  const IconeQuadrado(
-    this.icone, {
-    super.key,
-    this.cor = Cores.textoSuave,
-    this.tamanho = 40,
-  });
-  final IconData icone;
-  final Color cor;
-  final double tamanho;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: tamanho,
-      height: tamanho,
-      decoration: BoxDecoration(
-        color: Cores.fundo.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Icon(icone, size: tamanho * 0.45, color: cor),
-    );
-  }
-}
 
 class EstadoCarregando extends StatelessWidget {
   const EstadoCarregando({super.key, this.altura = 120});
@@ -927,16 +864,80 @@ class EstadoCarregando extends StatelessWidget {
   Widget build(BuildContext context) {
     // Altura zero: carrega em silêncio, sem ocupar espaço.
     if (altura == 0) return const SizedBox.shrink();
-    return SizedBox(
-      height: altura,
-      child: const Center(
-        child: SizedBox(
-          width: 26,
-          height: 26,
-          child: CircularProgressIndicator(
-            strokeWidth: 2.6,
-            color: Cores.primaria,
-          ),
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: altura),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            ),
+            const SizedBox(height: Espaco.x8),
+            Text(
+              'Carregando…',
+              style: Tipo.secundario.copyWith(
+                color: context.cores.textoSecundario,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Moldura comum dos estados de erro e vazio: ícone discreto, título curto,
+/// motivo e a ação possível. Sem bloco em volta.
+class _Estado extends StatelessWidget {
+  const _Estado({
+    required this.icone,
+    required this.titulo,
+    this.porque,
+    this.acao,
+    this.onAcao,
+    this.tom = Tom.neutro,
+  });
+  final IconData icone;
+  final String titulo;
+  final String? porque;
+  final String? acao;
+  final VoidCallback? onAcao;
+  final Tom tom;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        vertical: Espaco.x24,
+        horizontal: Espaco.x12,
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          children: [
+            ExcludeSemantics(
+              child: Icon(icone, color: corDoTom(context, tom), size: 28),
+            ),
+            const SizedBox(height: Espaco.x8),
+            Text(titulo, textAlign: TextAlign.center, style: Tipo.corpoForte),
+            if (porque != null) ...[
+              const SizedBox(height: Espaco.x4),
+              Text(
+                porque!,
+                textAlign: TextAlign.center,
+                style: Tipo.secundario.copyWith(
+                  color: context.cores.textoSecundario,
+                ),
+              ),
+            ],
+            if (acao != null) ...[
+              const SizedBox(height: Espaco.x8),
+              TextButton(onPressed: onAcao, child: Text(acao!)),
+            ],
+          ],
         ),
       ),
     );
@@ -944,71 +945,50 @@ class EstadoCarregando extends StatelessWidget {
 }
 
 class EstadoErro extends StatelessWidget {
-  const EstadoErro({super.key, required this.mensagem, required this.onTentar});
+  const EstadoErro({
+    super.key,
+    required this.mensagem,
+    required this.onTentar,
+    this.semConexao = false,
+  });
   final String mensagem;
   final VoidCallback onTentar;
+  final bool semConexao;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
-      child: Column(
-        children: [
-          const Icon(Icons.error_outline, color: Cores.perigo, size: 28),
-          const SizedBox(height: 8),
-          Text(
-            mensagem,
-            textAlign: TextAlign.center,
-            style: Txt.corpo.copyWith(color: Cores.textoSuave),
-          ),
-          const SizedBox(height: 10),
-          TextButton(
-            onPressed: onTentar,
-            child: Text('Tentar novamente', style: Txt.link),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _Estado(
+    icone: semConexao ? Icons.wifi_off : Icons.error_outline,
+    tom: Tom.erro,
+    titulo: semConexao ? 'Sem conexão' : mensagem,
+    porque: semConexao ? 'Verifique sua internet e tente de novo.' : null,
+    acao: 'Tentar novamente',
+    onAcao: onTentar,
+  );
 }
 
 class EstadoVazio extends StatelessWidget {
   const EstadoVazio({
     super.key,
     required this.mensagem,
+    this.porque,
     this.acao,
     this.onAcao,
     this.icone = Icons.inbox_outlined,
   });
   final String mensagem;
+  final String? porque;
   final String? acao;
   final VoidCallback? onAcao;
   final IconData icone;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 12),
-      child: Column(
-        children: [
-          Icon(icone, color: Cores.dica, size: 30),
-          const SizedBox(height: 10),
-          Text(
-            mensagem,
-            textAlign: TextAlign.center,
-            style: Txt.corpo.copyWith(color: Cores.textoSuave),
-          ),
-          if (acao != null) ...[
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: onAcao,
-              child: Text(acao!, style: Txt.link),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _Estado(
+    icone: icone,
+    titulo: mensagem,
+    porque: porque,
+    acao: acao,
+    onAcao: onAcao,
+  );
 }
 
 /// Carrega dados de forma assíncrona com carregamento, erro e nova tentativa.
@@ -1050,6 +1030,7 @@ class BlocoAsync<T> extends StatefulWidget {
     this.mensagemErro = 'Não foi possível carregar. Tente novamente',
     this.alturaCarregando = 100,
     this.chave,
+    this.limparAoMudarChave = false,
   });
   final Future<T> Function() carregar;
   final Widget Function(BuildContext, T) construir;
@@ -1058,6 +1039,9 @@ class BlocoAsync<T> extends StatefulWidget {
 
   /// Mudar este valor força um novo carregamento.
   final Object? chave;
+
+  /// Os dados antigos são de outro período: não mostrá-los enquanto carrega.
+  final bool limparAoMudarChave;
 
   @override
   State<BlocoAsync<T>> createState() => _BlocoAsyncState<T>();
@@ -1084,7 +1068,13 @@ class _BlocoAsyncState<T> extends State<BlocoAsync<T>> {
   @override
   void didUpdateWidget(BlocoAsync<T> old) {
     super.didUpdateWidget(old);
-    if (old.chave != widget.chave) _recarregar();
+    if (old.chave != widget.chave) {
+      if (widget.limparAoMudarChave) {
+        _temDados = false;
+        _dados = null;
+      }
+      _recarregar();
+    }
   }
 
   @override
@@ -1109,22 +1099,79 @@ class _BlocoAsyncState<T> extends State<BlocoAsync<T>> {
       });
     } catch (e) {
       if (!mounted || g != _geracao) return;
-      setState(() {
-        _erro = e;
-        _temDados = false;
-        _dados = null;
-      });
+      // Os dados que já estavam na tela continuam, com um aviso.
+      setState(() => _erro = e);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_erro != null) {
-      return EstadoErro(mensagem: widget.mensagemErro, onTentar: _recarregar);
+    final erro = _erro;
+    if (!_temDados) {
+      if (erro == null) {
+        return EstadoCarregando(altura: widget.alturaCarregando);
+      }
+      return EstadoErro(
+        mensagem: widget.mensagemErro,
+        semConexao: _semConexao(erro),
+        onTentar: _recarregar,
+      );
     }
-    if (!_temDados) return EstadoCarregando(altura: widget.alturaCarregando);
-    return widget.construir(context, _dados as T);
+    final conteudo = widget.construir(context, _dados as T);
+    if (erro == null) return conteudo;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AvisoDesatualizado(
+          semConexao: _semConexao(erro),
+          onTentar: _recarregar,
+        ),
+        // Dentro de uma lista rolável a altura é livre; fora dela, o
+        // conteúdo ocupa o que sobrar.
+        Flexible(child: conteudo),
+      ],
+    );
   }
+
+  static bool _semConexao(Object e) =>
+      e is ErroApp && e.mensagem == mensagemSemConexao;
+}
+
+class AvisoDesatualizado extends StatelessWidget {
+  const AvisoDesatualizado({
+    super.key,
+    required this.semConexao,
+    required this.onTentar,
+  });
+  final bool semConexao;
+  final VoidCallback onTentar;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Padding(
+      padding: const EdgeInsets.only(bottom: Espaco.x8),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: Espaco.x8,
+        children: [
+          Situacao(
+            semConexao
+                ? 'Sem conexão. Os dados podem estar desatualizados.'
+                : 'Não foi possível atualizar. Os dados podem estar '
+                      'desatualizados.',
+            Tom.atencao,
+            icone: semConexao ? Icons.wifi_off : Icons.error_outline,
+          ),
+          TextButton(
+            onPressed: onTentar,
+            child: const Text('Tentar novamente'),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -1133,6 +1180,9 @@ class _BlocoAsyncState<T> extends State<BlocoAsync<T>> {
 
 void mostrarMensagem(BuildContext context, String texto, {bool erro = false}) {
   final m = ScaffoldMessenger.of(context);
+  final fundo = Theme.of(context).colorScheme.inverseSurface;
+  // Sobre o fundo invertido, os ícones usam as cores do outro tema.
+  final outra = fundo.computeLuminance() < 0.5 ? Paleta.escura : Paleta.clara;
   m.hideCurrentSnackBar();
   m.showSnackBar(
     SnackBar(
@@ -1140,14 +1190,17 @@ void mostrarMensagem(BuildContext context, String texto, {bool erro = false}) {
         children: [
           Icon(
             erro ? Icons.error_outline : Icons.check_circle_outline,
-            color: erro ? Cores.perigo : Cores.sucesso,
+            color: erro ? outra.erro : outra.sucesso,
             size: 20,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: Espaco.x8),
           Expanded(child: Text(texto)),
         ],
       ),
-      duration: const Duration(seconds: 3),
+      // Erro fica mais tempo e pode ser fechado.
+      duration: Duration(seconds: erro ? 6 : 3),
+      showCloseIcon: erro,
+      persist: false,
     ),
   );
 }
@@ -1167,22 +1220,19 @@ Future<bool> confirmar(
     builder: (ctx) => AlertDialog(
       title: Text(titulo),
       content: mensagem == null ? null : Text(mensagem),
+      scrollable: true,
+      actionsAlignment: MainAxisAlignment.center,
       actions: [
-        TextButton(
+        OutlinedButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: Text(
-            cancelarTexto,
-            style: Txt.corpoNegrito.copyWith(color: Cores.textoSuave),
-          ),
+          child: Text(cancelarTexto),
         ),
-        TextButton(
+        FilledButton(
+          style: perigo
+              ? FilledButton.styleFrom(backgroundColor: ctx.cores.erro)
+              : null,
           onPressed: () => Navigator.pop(ctx, true),
-          child: Text(
-            confirmarTexto,
-            style: Txt.corpoNegrito.copyWith(
-              color: perigo ? Cores.perigo : Cores.primaria,
-            ),
-          ),
+          child: Text(confirmarTexto),
         ),
       ],
     ),
@@ -1286,74 +1336,46 @@ class BarraNavegacao extends StatelessWidget {
     (Aba.perfil, 'Perfil', Icons.person_outline, Icons.person),
   ];
 
+  /// Maior ampliação da letra em que o rótulo mais longo ainda cabe inteiro,
+  /// sem partir a palavra ao meio.
+  double _ampliacaoMaxima(BuildContext context) {
+    final estilo = Theme.of(context).navigationBarTheme.labelTextStyle
+        ?.resolve({WidgetState.selected});
+    var maior = 0.0;
+    for (final (_, nome, _, _) in _itens) {
+      final medida = TextPainter(
+        text: TextSpan(text: nome, style: estilo),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      maior = math.max(maior, medida.width);
+      medida.dispose();
+    }
+    final vaga = MediaQuery.sizeOf(context).width / _itens.length;
+    return math.max(1, (vaga - Espaco.x2) / maior);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Cores.fundo,
-        border: Border(top: BorderSide(color: Cores.borda)),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: context.cores.linha)),
       ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 60,
-          child: Row(
-            children: [
-              for (final (aba, nome, icone, iconeSel) in _itens)
-                Expanded(
-                  child: InkWell(
-                    onTap: () => onTap(aba),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          aba == atual ? iconeSel : icone,
-                          size: 22,
-                          color: aba == atual
-                              ? Cores.primaria
-                              : Cores.textoSuave,
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          nome,
-                          style: TextStyle(
-                            fontFamily: AppTema.fonte,
-                            fontSize: 11,
-                            fontWeight: aba == atual
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: aba == atual
-                                ? Cores.primaria
-                                : Cores.textoSuave,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: _ampliacaoMaxima(context),
+        child: NavigationBar(
+          selectedIndex: atual.index,
+          onDestinationSelected: (i) => onTap(_itens[i].$1),
+          destinations: [
+            for (final (_, nome, icone, iconeSel) in _itens)
+              NavigationDestination(
+                icon: Icon(icone),
+                selectedIcon: Icon(iconeSel),
+                label: nome,
+                tooltip: '',
+              ),
+          ],
         ),
       ),
     );
   }
-}
-
-/// Selo textual (ex.: "Pendente", "Concluída", "Hoje").
-class TextoSituacao extends StatelessWidget {
-  const TextoSituacao(this.texto, this.cor, {super.key, this.tamanho = 13});
-  final String texto;
-  final Color cor;
-  final double tamanho;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    texto,
-    style: TextStyle(
-      fontFamily: AppTema.fonte,
-      fontSize: tamanho,
-      fontWeight: FontWeight.w700,
-      color: cor,
-    ),
-  );
 }

@@ -2,7 +2,7 @@
 
 ## 0. Papel, objetivo e autorização desta sessão
 
-Você é o Engenheiro de Software Principal, arquiteto e revisor crítico independente da API MinhaVida.
+Você é o Engenheiro de Software Principal, arquiteto e revisor crítico independente da API Agefin.
 
 O usuário concluiu o commit da F2 e quer que você confira esse commit, registre o G6 quando comprovado e prepare a F3 — Identidade e acesso — com uma avaliação das decisões DEC-MV-09 a DEC-MV-13.
 
@@ -132,10 +132,10 @@ Depois leia, nas versões reais do repositório:
 
 1. `docs/auditorias/AUDITORIA_F2_ESQUEMA_DADOS.md`, especialmente o objeto, os manifestos, os achados e o anexo de reconciliações.
 2. Os três arquivos de fechamento indicados em §1.2.
-3. `docs/arquitetura/analise_projeto_minhavida.md`: DEC-MV-09 a 13, REC-MV-007, 011, 017, 018 e 019, riscos e achados relevantes.
-4. `docs/adr/0001_arquitetura_api_minhavida.md`: D-04, D-05 no alcance das travas de recuperação, D-07, D-08, D-13, D-14 e D-15.
+3. `docs/arquitetura/analise_projeto_agefin.md`: DEC-MV-09 a 13, REC-MV-007, 011, 017, 018 e 019, riscos e achados relevantes.
+4. `docs/adr/0001_arquitetura_api_agefin.md`: D-04, D-05 no alcance das travas de recuperação, D-07, D-08, D-13, D-14 e D-15.
 5. `docs/adr/0002_identificadores_uuid.md`: contrato já aceito, sem reabrir a escolha de IDs.
-6. `docs/arquitetura/arquitetura_api_minhavida.md`: §§2, 3, 4, 5, 6, 7, 8.2, 8.3, 9.1 e 11, além de referências necessárias.
+6. `docs/arquitetura/arquitetura_api_agefin.md`: §§2, 3, 4, 5, 6, 7, 8.2, 8.3, 9.1 e 11, além de referências necessárias.
 7. `docs/arquitetura/plano_fases_api.md`: dependências, ficha F3 e fronteira com F4.
 8. `docs/arquitetura/plano_validacao_auditoria.md`: política, testes da F3, comandos, evidências, severidades e gates.
 9. `docs/arquitetura/matriz_requisitos_api.md`: telas 1, 2 e 3, item 4.1.1 e rastreabilidade correspondente.
@@ -215,7 +215,7 @@ Se já existir um documento equivalente da F3, leia-o antes e atualize-o preserv
 Pode atualizar:
 
 - `docs/arquitetura/indice.md` para registrar a conferência da F2, os documentos da F3 e seus estados reais;
-- `docs/arquitetura/analise_projeto_minhavida.md` para remeter às propostas da F3, atualizar acompanhamento e registrar achados comprovados;
+- `docs/arquitetura/analise_projeto_agefin.md` para remeter às propostas da F3, atualizar acompanhamento e registrar achados comprovados;
 - `docs/arquitetura/plano_fases_api.md` e `docs/arquitetura/plano_validacao_auditoria.md` para estados e referências coerentes, mantendo propostas não aprovadas claramente separadas;
 - `docs/arquitetura/matriz_requisitos_api.md` para registrar a comprovação **estrutural da F2** nas linhas correspondentes, sem marcar fluxos HTTP futuros como implementados.
 

@@ -5,11 +5,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/io_client.dart';
-import 'package:minhavida/app.dart';
-import 'package:minhavida/avisos/avisos_aparelho.dart';
-import 'package:minhavida/data/cliente_api.dart';
-import 'package:minhavida/data/repositorio_api.dart';
-import 'package:minhavida/models/modelos.dart';
+import 'package:agefin/app.dart';
+import 'package:agefin/avisos/avisos_aparelho.dart';
+import 'package:agefin/data/cliente_api.dart';
+import 'package:agefin/data/repositorio_api.dart';
+import 'package:agefin/models/modelos.dart';
 
 import 'apoio/app_teste.dart';
 
@@ -81,10 +81,10 @@ void main() {
     });
 
     await t.pumpWidget(
-      MinhaVidaApp(repositorio: repo, avisosAparelho: AvisosIndisponiveis()),
+      AgefinApp(repositorio: repo, avisosAparelho: AvisosIndisponiveis()),
     );
     await t.pump(const Duration(milliseconds: 200));
-    expect(find.text('Bem-vindo de volta'), findsOneWidget);
+    expect(find.text('Entrar na sua conta'), findsOneWidget);
 
     // Credenciais erradas: mensagem da API na tela.
     await t.enterText(find.byType(TextField).at(0), email);

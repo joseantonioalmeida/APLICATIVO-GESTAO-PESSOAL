@@ -1,4 +1,6 @@
-# MinhaVida
+# Agefin
+
+> **Agenda + Finanças** (pronuncia-se "a-je-fin"). O projeto se chamava MinhaVida; esse nome continua apenas em identificadores internos (endereço da API, apps no Fly.io e identificador do aplicativo Android), para quem já instalou poder atualizar.
 
 Aplicativo móvel de **gestão pessoal e finanças**: o usuário organiza as atividades do dia, acompanha contas e compromissos (importâncias), controla receitas e despesas e cadastra tudo também por **conversa com um assistente de voz**.
 
@@ -17,12 +19,13 @@ Projeto Integrador. O aplicativo (Flutter) roda no celular Android e conversa co
 ## Funcionalidades
 
 - **Conta:** cadastro, login e recuperação de senha em 3 passos (código de 8 dígitos enviado por e-mail). A sessão fica guardada no cofre do aparelho: o app abre direto na tela inicial, sem pedir o login de novo, até a sessão vencer (24 horas).
-- **Início:** resumo do dia e do mês (saldo, despesas, importâncias pendentes), atividades de hoje, próximas importâncias, movimentações recentes e acessos rápidos.
+- **Início:** resumo do dia e do mês (saldo, despesas, importâncias pendentes), atividades de hoje, próximas importâncias, movimentações recentes e um botão "Adicionar" para os cadastros.
 - **Atividades:** cadastro com categoria, prioridade e horários, repetição diária, semanal ou mensal, conclusão e reabertura, filtros, busca e edição de uma ocorrência ou da série.
 - **Importâncias:** compromissos, contas e vencimentos, com valor previsto, repetição (inclusive anual), situação (pendente, atrasada, concluída/paga) e **registro de pagamento**, que cria uma nova despesa ou vincula uma existente.
 - **Financeiro:** receitas e despesas por mês, saldo, comparação com o período anterior, gráfico diário, categorias e lista de movimentações com filtros.
 - **Avisos automáticos:** toda importância avisa no dia do compromisso (no horário dele ou às 09:00) e toda atividade avisa no horário de início. Os avisos aparecem no sino do aplicativo e como **notificações do Android**, inclusive com o app fechado.
 - **Assistente de voz:** cadastra atividade, importância, receita ou despesa por conversa (fala ou texto), pedindo o que faltar e confirmando antes de salvar. Usa a IA do Google (Gemini) ou, opcionalmente, o Claude.
+- **Aparência:** tema claro ou escuro, escolhido no Perfil; o padrão acompanha o aparelho.
 - **Atualização pelo próprio app:** ao abrir, o aplicativo consulta a API e oferece baixar e instalar a versão nova.
 
 As regras de cada tela estão na especificação do projeto: [`API/CLAUDE.md`](API/CLAUDE.md).
@@ -126,7 +129,7 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
 flutter analyze && flutter test
 ```
 
-Na última rodada completa (30/11/2026): API com 493 testes passando, aplicativo com 73, e lint e tipagem sem erros. A suíte padrão da API não chama a IA real; a bateria de conversas do assistente contra o modelo fica à parte (`uv run pytest -m avaliacao`).
+Na última rodada completa da API (30/11/2026): 493 testes passando. Aplicativo em 04/12/2026: 163 testes passando e 2 de integração pulados. A suíte padrão da API não chama a IA real; a bateria de conversas do assistente contra o modelo fica à parte (`uv run pytest -m avaliacao`).
 
 ## Publicação
 
@@ -148,12 +151,12 @@ Todos os usuários passam a ver a mudança na hora, sem APK novo.
 1. Aumente a versão em `MOBILE/pubspec.yaml` (`0.2.1+3` → `0.2.2+4`). O número depois do `+` precisa **sempre crescer**: é com ele que o app decide se há atualização.
 2. Gere o APK de release assinado, apontando para a API de produção:
    `flutter build apk --release --dart-define=API_URL=https://minhavida-api.fly.dev`
-3. Crie uma Release no GitHub (tag `v0.2.2`) e anexe o `MinhaVida-0.2.2.apk`.
+3. Crie uma Release no GitHub (tag `v0.2.2`) e anexe o `Agefin-0.2.2.apk`.
 4. Anuncie a versão para a API (não precisa de novo deploy):
 
    ```bash
    fly secrets set -a minhavida-api APP_VERSAO_CODIGO=4 APP_VERSAO_NOME=0.2.2 \
-     APP_APK_URL=https://github.com/joseantonioalmeida/APLICATIVO-GESTAO-PESSOAL/releases/download/v0.2.2/MinhaVida-0.2.2.apk \
+     APP_APK_URL=https://github.com/joseantonioalmeida/APLICATIVO-GESTAO-PESSOAL/releases/download/v0.2.2/Agefin-0.2.2.apk \
      "APP_NOVIDADES=O que mudou, em uma frase."
    ```
 

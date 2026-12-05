@@ -1,4 +1,4 @@
-# MinhaVida — pilha completa: banco, migrações, API, processador de lembretes
+# Agefin — pilha completa: banco, migrações, API, processador de lembretes
 # e (opcional) aplicativo web. Um comando sobe tudo:
 #
 #   cp .env.exemplo .env          # e preencha os segredos
@@ -10,7 +10,7 @@ name: minhavida
 x-api: &api
   build:
     context: ./API
-  image: minhavida-api:local
+  image: agefin-api:local
   env_file: .env
   environment:
     # Montada aqui para a senha ter um só lugar (o .env). Use senhas sem
@@ -103,7 +103,7 @@ services:
       args:
         # Endereço da API como o NAVEGADOR enxerga (não o nome interno "api").
         API_URL: ${PUBLIC_API_URL:-/}
-    image: minhavida-web:local
+    image: agefin-web:local
     depends_on:
       api:
         condition: service_healthy

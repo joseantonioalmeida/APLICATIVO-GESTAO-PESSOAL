@@ -15,7 +15,7 @@ from api_gestao_pessoal.settings import Settings
 
 logger = logging.getLogger(__name__)
 
-NOME_REMETENTE = "MinhaVida"
+NOME_REMETENTE = "Agefin"
 MAXIMO_MENSAGENS_EM_MEMORIA = 100
 
 
@@ -159,11 +159,11 @@ def mensagem_codigo(nome: str, email: str, codigo: str) -> MensagemEmail:
     corpo = (
         f"Olá, {nome}.\n"
         "Recebemos uma solicitação para redefinir a senha de sua conta "
-        "MinhaVida.\n"
+        "Agefin.\n"
         f"{codigo}\n"
         "Insira este código para concluir a redefinição.\n"
         "Obrigado por nos ajudar a manter sua conta segura.\n"
-        "Equipe MinhaVida.\n"
+        "Equipe Agefin.\n"
     )
     return MensagemEmail(
         destinatario=email,

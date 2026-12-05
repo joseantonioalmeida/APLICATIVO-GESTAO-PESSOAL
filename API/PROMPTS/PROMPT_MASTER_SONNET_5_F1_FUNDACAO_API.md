@@ -1,4 +1,4 @@
-# Prompt Master — Sonnet 5 — F1: Fundação técnica da API MinhaVida
+# Prompt Master — Sonnet 5 — F1: Fundação técnica da API Agefin
 
 | Campo | Valor |
 | --- | --- |
@@ -73,7 +73,7 @@ Se algum hash divergir, registre o estado real na Etapa A. Se a divergência afe
 
 O usuário cria o commit. Você nunca executa `git add` nem `git commit` (modo LOCAL, §0).
 
-`HEAD` deve conter **exatamente** os 22 arquivos listados em `docs/arquitetura/analise_projeto_minhavida.md` §3.5. Por decisão, ficam fora do commit e continuam não rastreados:
+`HEAD` deve conter **exatamente** os 22 arquivos listados em `docs/arquitetura/analise_projeto_agefin.md` §3.5. Por decisão, ficam fora do commit e continuam não rastreados:
 
 - `compose.yaml`, que tem credenciais literais. Você o reescreve na Etapa B (§9.3). Até lá, o estado de partida é conferido pelo hash da tabela acima;
 - `.env` e `.venv/`, ignorados;
@@ -103,8 +103,8 @@ Leia integralmente, nesta ordem:
 
 1. `CLAUDE.md`: diretrizes (seções 1 e 2) e contrato de tabelas. Na F1 só se aplicam as diretrizes e a parte de Alembic e mapeamento.
 2. `docs/arquitetura/indice.md`: precedência e registro de aprovações.
-3. `docs/adr/0001_arquitetura_api_minhavida.md`: §2, D-01 a D-04, D-08, D-14 (aceitas) e D-09 somente na convenção de nomes (aceita por DEC-MV-25).
-4. `docs/arquitetura/arquitetura_api_minhavida.md`: §1.1, §2, §3, §4.4 e §5 (aceitas nos itens da F1), mais §4.1, §6.5 e §10.1/§10.5 (somente convenção e Alembic) como contexto. O que vale para a F1 nessas seções de contexto está fixado neste prompt.
+3. `docs/adr/0001_arquitetura_api_agefin.md`: §2, D-01 a D-04, D-08, D-14 (aceitas) e D-09 somente na convenção de nomes (aceita por DEC-MV-25).
+4. `docs/arquitetura/arquitetura_api_agefin.md`: §1.1, §2, §3, §4.4 e §5 (aceitas nos itens da F1), mais §4.1, §6.5 e §10.1/§10.5 (somente convenção e Alembic) como contexto. O que vale para a F1 nessas seções de contexto está fixado neste prompt.
 5. `docs/arquitetura/plano_validacao_auditoria.md`: §2, §3, §4 (F1), §5 e §6.
 6. Este prompt.
 
@@ -125,7 +125,7 @@ Precedência: instruções explícitas do usuário na sessão > `CLAUDE.md` > AD
 
 O ambiente Alembic sem revisões (§8.7) está coberto pelas decisões aprovadas acima: stack com Alembic async (DEC-MV-01), engine própria do Alembic (D-03) e fixture síncrona com CT-F1-17 a 19 (DEC-MV-04). Ele não depende de DEC-MV-07.
 
-Reconciliações implementadas nesta fase: REC-MV-002, 003, 004, 006, 009, 010, 015 e 024 (`analise_projeto_minhavida.md` §4).
+Reconciliações implementadas nesta fase: REC-MV-002, 003, 004, 006, 009, 010, 015 e 024 (`analise_projeto_agefin.md` §4).
 
 ## 4. Escopo e exclusões
 
@@ -268,7 +268,7 @@ Implementar exatamente o contrato de arquitetura §3.2:
 
 - `def criar_app(settings: Settings | None = None) -> FastAPI` conforme arquitetura §3.2:
   - `lifespan` que resolve `settings or obter_settings()`, chama `configurar_logging(s.LOG_NIVEL)`, cria a engine e a fábrica em `app.state` (`settings`, `engine`, `fabrica_sessoes`) e faz `await engine.dispose()` no `finally`;
-  - `FastAPI(title="API MinhaVida", version="0.1.0", lifespan=...)`;
+  - `FastAPI(title="API Agefin", version="0.1.0", lifespan=...)`;
   - `app.middleware("http")(middleware_id_requisicao)`;
   - `registrar_tratadores_erro(app)`;
   - `app.include_router(saude.router)`.
@@ -354,7 +354,7 @@ Implementar exatamente o contrato de arquitetura §3.2:
 
 ### 8.8. Pacotes
 
-- `src/api_gestao_pessoal/__init__.py`: docstring `"""API MinhaVida."""`.
+- `src/api_gestao_pessoal/__init__.py`: docstring `"""API Agefin."""`.
 - `models/__init__.py`: `from api_gestao_pessoal.models.base import Base` e `__all__ = ["Base"]`.
 - `schemas/__init__.py` e `routers/__init__.py`: docstring curta.
 
@@ -461,7 +461,7 @@ dist/
 - `IMAGEM_POSTGRES = "postgres:15-alpine"`.
 - `container_postgres` (sync, `scope="session"`):
   - `from testcontainers.community.postgres import PostgresContainer`;
-  - `PostgresContainer(IMAGEM_POSTGRES, username="minhavida", password=secrets.token_urlsafe(16), dbname="minhavida_teste", driver="psycopg")` como context manager.
+  - `PostgresContainer(IMAGEM_POSTGRES, username="minhavida", password=secrets.token_urlsafe(16), dbname="agefin_teste", driver="psycopg")` como context manager.
 - `url_banco_teste` (sync, `scope="session"`): `container.get_connection_url()`, seguido de `garantir_banco_descartavel(url, container)`.
 - `settings_teste` (função): `SettingsTeste(DATABASE_URL=SecretStr(url_banco_teste), AMBIENTE="teste")`. Variações via `settings_teste.model_copy(update={...})`.
   - `SettingsTeste(Settings)` fica em `tests/conftest.py`, com `model_config = SettingsConfigDict(env_file=None)` e `settings_customise_sources` retornando somente `(init_settings,)`.
@@ -473,7 +473,7 @@ dist/
 
 - `garantir_banco_descartavel(url, container)`:
   - `make_url(url)`;
-  - exige `host == container.get_container_host_ip()`, `port == int(container.get_exposed_port(5432))` e `database == "minhavida_teste"`;
+  - exige `host == container.get_container_host_ip()`, `port == int(container.get_exposed_port(5432))` e `database == "agefin_teste"`;
   - caso contrário, `RuntimeError("alvo não é o banco descartável de teste")`.
 - `url_libpq(url)`: troca `postgresql+psycopg://` por `postgresql://`.
 - `async def aguardar_bloqueio(engine, quantidade, timeout=5.0)`:
@@ -534,7 +534,7 @@ O router de teste é incluído somente no app criado pelos testes: `app = criar_
 | CT-F1-17 | `test_alembic_ambiente.py::test_upgrade_head_sem_revisoes` (teste **síncrono**) | `Config(<raiz>/alembic.ini)`, `attributes["url_banco"]=url` e `["configurar_logging"]=False`. `command.upgrade(cfg, "head")` sem erro. `ScriptDirectory.from_config(cfg).get_heads() == []`. `command.check(cfg)` sem exceção |
 | CT-F1-18 | `::test_upgrade_com_conexao_compartilhada` (async) | Engine async do teste → `await conexao.run_sync(lambda c: _upgrade(cfg, c))`, com `cfg.attributes["connection"] = c` → sem erro |
 | CT-F1-19 | `::test_env_sem_app_e_sem_url` | `alembic/env.py` (lido com `encoding="utf-8"`) não contém `api_gestao_pessoal.main` nem `postgresql`. Nenhuma linha de `alembic.ini` começa com `sqlalchemy.url` |
-| CT-F1-20 | `test_configuracao.py::test_guarda_recusa_banco_alheio` | `garantir_banco_descartavel("postgresql+psycopg://u:p@outro:5432/minhavida_teste", container)` → `RuntimeError` |
+| CT-F1-20 | `test_configuracao.py::test_guarda_recusa_banco_alheio` | `garantir_banco_descartavel("postgresql+psycopg://u:p@outro:5432/agefin_teste", container)` → `RuntimeError` |
 
 A verificação de persistência é sempre feita por **outra conexão** (`psycopg.connect(url_libpq(...))`).
 

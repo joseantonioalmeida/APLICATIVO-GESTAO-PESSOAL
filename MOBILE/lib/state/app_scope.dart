@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../avisos/coordenador_avisos.dart';
+import '../data/preferencia_tema.dart';
 import '../data/repositorio.dart';
 import '../models/modelos.dart';
 
@@ -80,6 +81,7 @@ class AppScope extends InheritedWidget {
     required this.dados,
     required this.relogio,
     required this.avisos,
+    required this.tema,
     required this.aoEntrar,
     required this.aoSair,
     required super.child,
@@ -92,6 +94,9 @@ class AppScope extends InheritedWidget {
 
   /// Sino (não lidas) e notificações do aparelho.
   final CoordenadorAvisos avisos;
+
+  /// Tema escolhido (sistema, claro ou escuro).
+  final ControleTema tema;
   final VoidCallback aoEntrar;
   final VoidCallback aoSair;
 

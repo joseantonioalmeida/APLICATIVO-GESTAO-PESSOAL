@@ -79,9 +79,9 @@ Nenhum arquivo técnico foi tocado.
 | `docs/auditorias/AUDITORIA_F1_FUNDACAO_API.md` | `5494d3d450047b95c8e458195cde205d909f680de31c060f65e68d206f7aa357` |
 | `PROMPTS/PROMPT_MASTER_SONNET_5_F1_CORRECOES_POS_AUDITORIA.md` | `4d711cd17361427b9282a626fdfd4832a83bfa66119650631f45ad132139da5c` |
 | `PROMPTS/PROMPT_MASTER_SONNET_5_F1_FUNDACAO_API.md` | `38386a4fdfd3ce1c4f05214cc7a327e94fe8fff6db4dcf97f7d5a354a9472785` |
-| `docs/arquitetura/arquitetura_api_minhavida.md` | `2a2f155e92af0fcbb06400234545974b0dff334677cea3c1c734528fc4e6b70b` |
+| `docs/arquitetura/arquitetura_api_agefin.md` | `2a2f155e92af0fcbb06400234545974b0dff334677cea3c1c734528fc4e6b70b` |
 | `docs/arquitetura/plano_validacao_auditoria.md` | `92d210fbcb833b19f21f8dc51d25bb000c5be8c8e861038bd2dd6eeac6ef92e5` |
-| `docs/arquitetura/analise_projeto_minhavida.md` | `44bb46f0c36437305c45c82d7c04a4fa0fe5320dd120c9f79d4d406f67b6364f` |
+| `docs/arquitetura/analise_projeto_agefin.md` | `44bb46f0c36437305c45c82d7c04a4fa0fe5320dd120c9f79d4d406f67b6364f` |
 | `docs/arquitetura/plano_fases_api.md` | `5f9048f750f7bbc232a68048daad2f8622f150f398d06399fa5010a2a7a26afe` |
 | `docs/arquitetura/matriz_requisitos_api.md` | `e0f9c1a485106204f5d64bf3250ef0a1239b36e672fc0f015a9339d2ef6ec09c` |
 
@@ -277,7 +277,7 @@ O REG-F1-01 tem controle positivo: o registro existe e contém `sqlstate`, o ide
 
 - **S2.** A cópia `copiaF` foi feita com `git ls-files -co --exclude-standard`, sem `.env` e sem `.venv`, e com o `pyproject.toml` igual ao entregue. Registrei os hashes dos 14 `.md` antes (12 normativos e 2 da auditoria anterior) e criei um `.py` desformatado de controle.
   - `ruff format --no-cache .` com cwd na cópia: rc 0, `1 file reformatted, 26 files left unchanged`, stderr vazio. O controle ficou formatado e os 14 `.md` intactos.
-  - Contraste (`copiaG`, mesma cópia sem as 3 linhas da DEC-MV-26): rc 0, `1 file reformatted, 39 files left unchanged`. O arquivo reformatado foi `docs/arquitetura/arquitetura_api_minhavida.md`.
+  - Contraste (`copiaG`, mesma cópia sem as 3 linhas da DEC-MV-26): rc 0, `1 file reformatted, 39 files left unchanged`. O arquivo reformatado foi `docs/arquitetura/arquitetura_api_agefin.md`.
   - Depois das sondas, o repositório real seguia 48/48 inalterado.
 - **S3.** Cópia de `compose.yaml` com `.env` sintético (`POSTGRES_*=sintetico`) e sem variáveis no ambiente:
   - `docker compose config --quiet`: rc 0, porque leu o `.env` do diretório;
@@ -337,10 +337,10 @@ Feita **depois** do fechamento técnico, nos limites autorizados por M6 (§0, it
 | --- | --- | --- | --- |
 | P-DOC-01 | Prompt F1 §8.5, handler 4 | Log do 500 de banco: `logger.error` sem `exc_info`, identificadores, pilha sem mensagens e `id_requisicao`. 503 e demais contratos preservados. O texto anterior foi citado | `PROMPTS/PROMPT_MASTER_SONNET_5_F1_FUNDACAO_API.md`: `38386a4f…2785` → `305fed4f471b720e97ab5ea73180b2b0d10403360b82fb4d9bbb3cce82b8840b` (P-DOC-01 e 02 no mesmo arquivo) |
 | P-DOC-02 | Prompt F1 §11.1, `settings_teste` | `SettingsTeste(DATABASE_URL=SecretStr(...), AMBIENTE="teste")`, `model_config = SettingsConfigDict(env_file=None)`, hook só com `init_settings`, efeito de não abrir o `.env` e referência à emenda do usuário | Idem |
-| P-DOC-03 | Arquitetura §3.4, item `hide_parameters` | Limite de `hide_parameters` diante de `DETAIL` e `Failing row contains` e o contrato de log corrigido | `docs/arquitetura/arquitetura_api_minhavida.md`: `2a2f155e…6b70b` → `d7bb454a76dd08aff7c6f88cc0b3f83770d74ef0021553f669e9642ffaa150f4` |
+| P-DOC-03 | Arquitetura §3.4, item `hide_parameters` | Limite de `hide_parameters` diante de `DETAIL` e `Failing row contains` e o contrato de log corrigido | `docs/arquitetura/arquitetura_api_agefin.md`: `2a2f155e…6b70b` → `d7bb454a76dd08aff7c6f88cc0b3f83770d74ef0021553f669e9642ffaa150f4` |
 | P-DOC-04 | Plano de validação §4, catálogo F1 | CT-F1-21 (REG-F1-01) e CT-F1-22 (REG-F1-02), distinguindo a asserção estrutural da sonda comportamental de zero leitura. Nota de origem | `docs/arquitetura/plano_validacao_auditoria.md`: `92d210fb…92e5` → `be6e4e85f59e0dc1acbc4e4289cb2a24c4e41620a5041c8da91d9b7954c5f3d0` |
 | P-DOC-05 | `indice.md` §4 e §5 | Referências M3 a M6. Aprovações: implementação da F1, imports relativos, DEC-MV-26, correções, emenda, P-DOC e o que ficou fora. Gates com o histórico (G5 `BLOQUEADO`) e o atual (G5 `APROVADO_COM_P3`). Pendências da F1 e da F2. Nota de que §1, §2, §6 e §7 estão fora do escopo | `docs/arquitetura/indice.md`: `0d100e6d…77e` → `961278af16120c210530a9a6ac3bd4fa7c5e57bf82ec00151287b33e574edea5` |
-| P-DOC-05 | `analise` §9 | Linha de estado e linha da DEC-MV-26 (opção B aprovada; A e C não escolhidas) | `docs/arquitetura/analise_projeto_minhavida.md`: `44bb46f0…364f` → `1bdcf137e276fb036f3685d4a84dfac560f1c206e23d6b1baa3e03b39fc863b7` |
+| P-DOC-05 | `analise` §9 | Linha de estado e linha da DEC-MV-26 (opção B aprovada; A e C não escolhidas) | `docs/arquitetura/analise_projeto_agefin.md`: `44bb46f0…364f` → `1bdcf137e276fb036f3685d4a84dfac560f1c206e23d6b1baa3e03b39fc863b7` |
 
 **Conferência:**
 
@@ -439,7 +439,7 @@ origem = {
 # a leitura acima é do próprio .py, não de .env
 eventos.clear()
 
-URL = SecretStr("postgresql+psycopg://u:p@h:1/minhavida_teste")
+URL = SecretStr("postgresql+psycopg://u:p@h:1/agefin_teste")
 
 
 def medir(construtor):
@@ -518,7 +518,7 @@ cd <copiaF>; find . -name '*.md' | sort | xargs sha256sum > md_antes.txt
 printf 'x = {  "a":1 }\n' > src/api_gestao_pessoal/_controle_fmt.py
 <repo>/.venv/bin/ruff format --no-cache .      # rc 0; 1 reformatted, 26 unchanged
 sha256sum -c md_antes.txt                        # 14/14 OK
-# contraste: <copiaG> sem as 3 linhas da DEC-MV-26 -> reescreve arquitetura_api_minhavida.md
+# contraste: <copiaG> sem as 3 linhas da DEC-MV-26 -> reescreve arquitetura_api_agefin.md
 
 # S3 (cópia de compose.yaml + .env sintético)
 env -u POSTGRES_USER -u POSTGRES_PASSWORD -u POSTGRES_DB docker compose config --quiet                     # rc 0 (leu .env)

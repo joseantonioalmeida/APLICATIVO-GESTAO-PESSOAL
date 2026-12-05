@@ -45,11 +45,11 @@ MENSAGEM_CODIGO_INVALIDO = (
 CORPO_ESPERADO = (
     "Olá, Maria da Silva.\n"
     "Recebemos uma solicitação para redefinir a senha de sua conta "
-    "MinhaVida.\n"
+    "Agefin.\n"
     "00012345\n"
     "Insira este código para concluir a redefinição.\n"
     "Obrigado por nos ajudar a manter sua conta segura.\n"
-    "Equipe MinhaVida.\n"
+    "Equipe Agefin.\n"
 )
 DEZ_MINUTOS = timedelta(minutes=10)
 UM_MINUTO = timedelta(seconds=60)

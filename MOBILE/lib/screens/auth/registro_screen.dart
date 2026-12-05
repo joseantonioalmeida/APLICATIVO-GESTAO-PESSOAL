@@ -112,17 +112,16 @@ class _RegistroScreenState extends State<RegistroScreen> {
         onTap: () => Navigator.pop(context),
       ),
       children: [
-        const SizedBox(height: 17),
-        const Text('Criar sua conta', style: Txt.titulo),
-        const SizedBox(height: 10),
+        const SizedBox(height: Espaco.x16),
+        const Text('Criar sua conta', style: Tipo.tituloTela),
+        const SizedBox(height: Espaco.x8),
         Text(
-          'Preencha os dados abaixo para se cadastrar.',
-          style: Txt.subtitulo.copyWith(fontSize: 17),
+          'Todos os campos são obrigatórios.',
+          style: Tipo.corpo.copyWith(color: context.cores.textoSecundario),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: Espaco.x24),
         CampoTexto(
           rotulo: 'Nome completo',
-          dica: 'Seu nome completo',
           controller: _nome,
           capitalizacao: TextCapitalization.words,
           acao: TextInputAction.next,
@@ -132,7 +131,6 @@ class _RegistroScreenState extends State<RegistroScreen> {
         const SizedBox(height: 14),
         CampoTexto(
           rotulo: 'E-mail',
-          dica: 'voce@email.com',
           controller: _email,
           teclado: TextInputType.emailAddress,
           acao: TextInputAction.next,
@@ -142,7 +140,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
         const SizedBox(height: 14),
         CampoSenha(
           rotulo: 'Senha',
-          dica: 'Mínimo de 8 caracteres',
+          ajuda: 'Pelo menos 8 caracteres.',
           controller: _senha,
           acao: TextInputAction.next,
           erro: _erros['senha'],
@@ -151,7 +149,6 @@ class _RegistroScreenState extends State<RegistroScreen> {
         const SizedBox(height: 14),
         CampoSenha(
           rotulo: 'Confirmar senha',
-          dica: 'Repita a senha',
           controller: _confirmar,
           acao: TextInputAction.next,
           erro: _erros['confirmar'],
@@ -166,16 +163,11 @@ class _RegistroScreenState extends State<RegistroScreen> {
           ultima: AppScope.of(context).hoje,
           onChanged: (_) => _limpa('nascimento'),
         ),
-        if (_erroGeral != null) ...[
-          const SizedBox(height: 12),
-          Text(
-            _erroGeral!,
-            style: Txt.pequeno.copyWith(color: Cores.perigo, fontSize: 13),
-          ),
-        ],
-        const SizedBox(height: 24),
+        if (_erroGeral != null) TextoAjuda(_erroGeral!, erro: true),
+        const SizedBox(height: Espaco.x24),
         BotaoPrimario(
           texto: 'Criar conta',
+          textoCarregando: 'Criando conta…',
           carregando: _enviando,
           onPressed: _criar,
         ),

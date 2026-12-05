@@ -6,7 +6,7 @@ import 'armazenamento_sessao.dart';
 import 'cliente_api.dart';
 import 'repositorio.dart';
 
-/// Implementação de [Repositorio] sobre a API MinhaVida (`/api/v1`).
+/// Implementação de [Repositorio] sobre a API Agefin (`/api/v1`).
 ///
 /// Convenções:
 /// - dinheiro trafega como texto decimal ("1220.35") e vira centavos (int);

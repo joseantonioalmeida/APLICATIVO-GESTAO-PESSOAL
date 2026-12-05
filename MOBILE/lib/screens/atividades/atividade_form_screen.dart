@@ -36,6 +36,7 @@ class _AtividadeFormScreenState extends State<AtividadeFormScreen> {
   final _erros = <String, String?>{};
   String? _erroGeral;
   bool _salvando = false;
+  bool _conferindo = false;
   bool _iniciado = false;
   late String _assinaturaInicial;
 
@@ -138,19 +139,28 @@ class _AtividadeFormScreenState extends State<AtividadeFormScreen> {
   }
 
   Future<void> _salvar() async {
-    if (_salvando) return;
+    if (_salvando || _conferindo) return;
     final form = _validar();
     if (form == null) return;
     final escopo = AppScope.of(context);
     final repo = escopo.repositorio;
 
     // Aviso de sobreposição de horários (6.4.4).
-    final sobrepostas = await repo.sobreposicoes(
-      form.data,
-      form.inicio,
-      form.fim,
-      ignorarId: widget.editar?.id,
-    );
+    _conferindo = true;
+    final List<Atividade> sobrepostas;
+    try {
+      sobrepostas = await repo.sobreposicoes(
+        form.data,
+        form.inicio,
+        form.fim,
+        ignorarId: widget.editar?.id,
+      );
+    } on ErroApp catch (er) {
+      if (mounted) setState(() => _erroGeral = er.mensagem);
+      return;
+    } finally {
+      _conferindo = false;
+    }
     if (!mounted) return;
     if (sobrepostas.isNotEmpty) {
       final nomes = sobrepostas.map((a) => '“${a.nome}”').take(2).join(' e ');
@@ -233,7 +243,7 @@ class _AtividadeFormScreenState extends State<AtividadeFormScreen> {
           CampoTexto(
             rotulo: 'Título da atividade',
             obrigatorio: true,
-            dica: 'Ex.: Estudar para a prova',
+            ajuda: 'Ex.: Estudar para a prova',
             controller: _nome,
             maxCaracteres: 100,
             capitalizacao: TextCapitalization.sentences,
@@ -243,7 +253,7 @@ class _AtividadeFormScreenState extends State<AtividadeFormScreen> {
               setState(() {});
             },
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: Espaco.x16),
           CampoSelecao<String>(
             rotulo: 'Categoria',
             obrigatorio: true,
@@ -257,23 +267,15 @@ class _AtividadeFormScreenState extends State<AtividadeFormScreen> {
               _erros['categoria'] = null;
             }),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: Espaco.x16),
           const Rotulo('Prioridade', obrigatorio: true),
-          Row(
-            children: [
-              for (final p in Prioridade.values) ...[
-                Expanded(
-                  child: _FichaPrioridade(
-                    prioridade: p,
-                    selecionada: p == _prioridade,
-                    onTap: () => setState(() => _prioridade = p),
-                  ),
-                ),
-                if (p != Prioridade.alta) const SizedBox(width: 8),
-              ],
-            ],
+          Segmentado<Prioridade>(
+            opcoes: Prioridade.values,
+            valor: _prioridade,
+            rotuloDe: (p) => p.rotulo,
+            aoMudar: (p) => setState(() => _prioridade = p),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: Espaco.x16),
           CampoData(
             rotulo: 'Data',
             obrigatorio: true,
@@ -284,7 +286,7 @@ class _AtividadeFormScreenState extends State<AtividadeFormScreen> {
               setState(() {});
             },
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: Espaco.x16),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -307,7 +309,7 @@ class _AtividadeFormScreenState extends State<AtividadeFormScreen> {
                   }),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: Espaco.x12),
               Expanded(
                 child: CampoHora(
                   rotulo: 'Horário final',
@@ -327,95 +329,48 @@ class _AtividadeFormScreenState extends State<AtividadeFormScreen> {
           ),
           if (duracao != null)
             TextoAjuda('Duração calculada: ${Fmt.duracao(duracao)}'),
-          const SizedBox(height: 14),
-          CampoTexto(
-            rotulo: 'Descrição (opcional)',
-            dica: 'Adicione detalhes sobre a atividade',
-            controller: _descricao,
-            linhas: 3,
-            maxCaracteres: 200,
-            contador: '${_descricao.text.length}/200',
-            capitalizacao: TextCapitalization.sentences,
-            onChanged: (_) => setState(() {}),
-          ),
-          if (!_edicao) ...[
-            const SizedBox(height: 14),
-            CampoSelecao<Periodicidade>(
-              rotulo: 'Repetir (opcional)',
-              valor: _repetir,
-              opcoes: const [
-                Periodicidade.nenhuma,
-                Periodicidade.diaria,
-                Periodicidade.semanal,
-                Periodicidade.mensal,
-              ],
-              rotuloDe: (p) => p.rotulo,
-              aoEscolher: (p) => setState(() => _repetir = p),
-            ),
-            if (_repetir != Periodicidade.nenhuma) ...[
-              const SizedBox(height: 14),
-              TerminoRepeticao(
-                ateData: _ateData,
-                controller: _dataFinal,
-                erro: _erros['dataFinal'],
-                aoMudar: (v) => setState(() => _ateData = v),
-                aoDigitar: () => _limpa('dataFinal'),
-              ),
-            ],
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _FichaPrioridade extends StatelessWidget {
-  const _FichaPrioridade({
-    required this.prioridade,
-    required this.selecionada,
-    required this.onTap,
-  });
-  final Prioridade prioridade;
-  final bool selecionada;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selecionada,
-      label: 'Prioridade ${prioridade.rotulo}',
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          height: 46,
-          decoration: BoxDecoration(
-            color: selecionada ? Cores.selecionado : Cores.cartao,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: selecionada ? Cores.primaria : Colors.transparent,
-              width: 1.2,
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          const SizedBox(height: Espaco.x24),
+          MaisDetalhes(
+            resumo: _edicao ? 'descrição' : 'descrição e repetição',
+            aberto: _descricao.text.isNotEmpty || _erros['dataFinal'] != null,
             children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: prioridade.cor,
-                  shape: BoxShape.circle,
+              CampoTexto(
+                rotulo: 'Descrição (opcional)',
+                controller: _descricao,
+                linhas: 3,
+                maxCaracteres: 200,
+                contador: '${_descricao.text.length}/200',
+                capitalizacao: TextCapitalization.sentences,
+                onChanged: (_) => setState(() {}),
+              ),
+              if (!_edicao) ...[
+                const SizedBox(height: Espaco.x16),
+                CampoSelecao<Periodicidade>(
+                  rotulo: 'Repetir (opcional)',
+                  valor: _repetir,
+                  opcoes: const [
+                    Periodicidade.nenhuma,
+                    Periodicidade.diaria,
+                    Periodicidade.semanal,
+                    Periodicidade.mensal,
+                  ],
+                  rotuloDe: (p) => p.rotulo,
+                  aoEscolher: (p) => setState(() => _repetir = p),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                prioridade.rotulo,
-                style: Txt.corpoNegrito.copyWith(fontSize: 15),
-              ),
+                if (_repetir != Periodicidade.nenhuma) ...[
+                  const SizedBox(height: Espaco.x16),
+                  TerminoRepeticao(
+                    ateData: _ateData,
+                    controller: _dataFinal,
+                    erro: _erros['dataFinal'],
+                    aoMudar: (v) => setState(() => _ateData = v),
+                    aoDigitar: () => _limpa('dataFinal'),
+                  ),
+                ],
+              ],
             ],
           ),
-        ),
+        ],
       ),
     );
   }

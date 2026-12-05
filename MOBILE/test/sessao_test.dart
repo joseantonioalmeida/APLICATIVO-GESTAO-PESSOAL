@@ -6,17 +6,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:minhavida/app.dart';
-import 'package:minhavida/avisos/avisos_aparelho.dart';
-import 'package:minhavida/data/armazenamento_sessao.dart';
-import 'package:minhavida/data/cliente_api.dart';
-import 'package:minhavida/data/repositorio.dart';
-import 'package:minhavida/data/repositorio_api.dart';
-import 'package:minhavida/data/repositorio_memoria.dart';
-import 'package:minhavida/models/modelos.dart';
-import 'package:minhavida/screens/auth/login_screen.dart';
-import 'package:minhavida/screens/auth/restauracao_screen.dart';
-import 'package:minhavida/shell/main_shell.dart';
+import 'package:agefin/app.dart';
+import 'package:agefin/avisos/avisos_aparelho.dart';
+import 'package:agefin/data/armazenamento_sessao.dart';
+import 'package:agefin/data/cliente_api.dart';
+import 'package:agefin/data/repositorio.dart';
+import 'package:agefin/data/repositorio_api.dart';
+import 'package:agefin/data/repositorio_memoria.dart';
+import 'package:agefin/models/modelos.dart';
+import 'package:agefin/screens/auth/login_screen.dart';
+import 'package:agefin/screens/auth/restauracao_screen.dart';
+import 'package:agefin/shell/main_shell.dart';
 
 import 'apoio/app_teste.dart';
 
@@ -210,7 +210,7 @@ void main() {
       addTearDown(t.view.resetPhysicalSize);
       addTearDown(t.view.resetDevicePixelRatio);
       await t.pumpWidget(
-        MinhaVidaApp(
+        AgefinApp(
           repositorio: repo,
           relogio: relogioFixo,
           avisosAparelho: AvisosIndisponiveis(),

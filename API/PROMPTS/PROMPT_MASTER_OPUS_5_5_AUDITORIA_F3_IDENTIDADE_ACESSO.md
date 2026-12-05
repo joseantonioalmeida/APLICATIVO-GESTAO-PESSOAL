@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | --- | --- |
-| Projeto | API MinhaVida — Gestão pessoal e finanças |
+| Projeto | API Agefin — Gestão pessoal e finanças |
 | Papel | Engenheiro de Software Principal / auditor independente |
 | Trabalho autorizado | Auditar a F3 entregue pelo Sonnet, produzir evidências e emitir veredito |
 | Estado informado da entrega | ENTREGUE_PARA_AUDITORIA |
@@ -87,8 +87,8 @@ Leia e registre caminho e hash das versões efetivamente usadas:
 1. Esta instrução de auditoria e as autorizações explícitas pertinentes do usuário: aprovação das decisões da F3, aprovação da Emenda F3-E1 e autorização da Etapa B.
 2. `CLAUDE.md`: diretrizes; telas 1, 2, 3 e 4.1.1; tabelas `usuario` e `recuperacao_senha`.
 3. `docs/arquitetura/indice.md`: precedência, aprovações, gates e pendências.
-4. `docs/adr/0001_arquitetura_api_minhavida.md`, especialmente D-02, D-04, D-05 no alcance da F3, D-07, D-08, D-13 e D-15; e `docs/adr/0002_identificadores_uuid.md`.
-5. `docs/arquitetura/arquitetura_api_minhavida.md`: módulos, configuração, erros, transações, concorrência, tempo, identidade, recuperação e segurança.
+4. `docs/adr/0001_arquitetura_api_agefin.md`, especialmente D-02, D-04, D-05 no alcance da F3, D-07, D-08, D-13 e D-15; e `docs/adr/0002_identificadores_uuid.md`.
+5. `docs/arquitetura/arquitetura_api_agefin.md`: módulos, configuração, erros, transações, concorrência, tempo, identidade, recuperação e segurança.
 6. `docs/arquitetura/preparacao_f3_identidade_acesso.md`, incluindo a liberação documental.
 7. `docs/arquitetura/plano_validacao_auditoria.md`, `plano_fases_api.md` e `matriz_requisitos_api.md`, nas partes aplicáveis à F3.
 8. Prompt F3 congelado e Emenda F3-E1, com os hashes da §1.1.

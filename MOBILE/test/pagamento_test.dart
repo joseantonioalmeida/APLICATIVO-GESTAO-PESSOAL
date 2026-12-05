@@ -2,10 +2,10 @@
 // silêncio (o contexto do painel já não existia).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:minhavida/models/modelos.dart';
-import 'package:minhavida/screens/financeiro/movimentacao_form_screen.dart';
-import 'package:minhavida/widgets/comuns.dart';
-import 'package:minhavida/shell/rotas.dart';
+import 'package:agefin/models/modelos.dart';
+import 'package:agefin/screens/financeiro/movimentacao_form_screen.dart';
+import 'package:agefin/widgets/comuns.dart';
+import 'package:agefin/shell/rotas.dart';
 
 import 'apoio/app_teste.dart';
 

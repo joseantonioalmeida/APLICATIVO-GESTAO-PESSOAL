@@ -1,4 +1,4 @@
-# MinhaVida — app Flutter (MOBILE)
+# Agefin — app Flutter (MOBILE)
 
 As 13 telas do protótipo (login, registro, recuperação de senha em 3 passos, Início,
 Atividades, Cadastrar atividade, Importâncias, Cadastrar importância, Financeiro,
@@ -45,7 +45,7 @@ Cada execução faz 2 logins com senha errada de propósito. Como a API limita 5
 
 ## Arquitetura
 - `lib/data/repositorio.dart`: **contrato** de dados, com duas implementações:
-  `repositorio_api.dart` (API MinhaVida, padrão, sobre `cliente_api.dart`) e
+  `repositorio_api.dart` (API Agefin, padrão, sobre `cliente_api.dart`) e
   `repositorio_memoria.dart` (demonstração). A escolha é feita em `lib/main.dart`;
   as telas não dependem da implementação.
 - `lib/screens/`: telas; `lib/widgets/`: componentes; `lib/core/`: tema, formatação, validação.

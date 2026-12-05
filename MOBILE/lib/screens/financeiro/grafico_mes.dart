@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/formatadores.dart';
 import '../../core/theme.dart';
 import '../../models/modelos.dart';
 
@@ -16,25 +17,49 @@ class GraficoMes extends StatelessWidget {
   final ValueChanged<int> aoSelecionar;
 
   static const double _alturaGrafico = 130;
-  static const double _margemEsquerda = 34;
-  static const double _alturaEixo = 18;
+  static const double _margemEsquerda = 56;
 
   @override
   Widget build(BuildContext context) {
+    final escala = MediaQuery.textScalerOf(context);
+    final alturaEixo = escala.scale(12) + 10;
+    final dia = resumo.dias[(selecionado - 1).clamp(0, resumo.dias.length - 1)];
     return Semantics(
       label: 'Gráfico de receitas e despesas por dia',
+      value:
+          'Dia ${dia.dia}: receitas ${Fmt.moeda(dia.receitas)}, despesas '
+          '${Fmt.moeda(dia.despesas)}',
+      // Leitor de tela: deslizar para cima ou para baixo troca o dia.
+      increasedValue: 'Próximo dia',
+      decreasedValue: 'Dia anterior',
+      onIncrease: () {
+        if (selecionado < resumo.dias.length) aoSelecionar(selecionado + 1);
+      },
+      onDecrease: () {
+        if (selecionado > 1) aoSelecionar(selecionado - 1);
+      },
       child: LayoutBuilder(
         builder: (context, c) {
           final largura = c.maxWidth;
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
             onTapDown: (d) => _selecionar(d.localPosition.dx, largura),
             onHorizontalDragUpdate: (d) =>
                 _selecionar(d.localPosition.dx, largura),
             child: SizedBox(
-              height: _alturaGrafico + _alturaEixo,
+              height: _alturaGrafico + alturaEixo,
               width: largura,
-              child: CustomPaint(painter: _PintorGrafico(resumo, selecionado)),
+              child: CustomPaint(
+                painter: _PintorGrafico(
+                  resumo,
+                  selecionado,
+                  context.cores,
+                  DefaultTextStyle.of(context).style,
+                  // O eixo cresce com a letra, até onde cabe na margem.
+                  escala.clamp(maxScaleFactor: 1.3),
+                ),
+              ),
             ),
           );
         },
@@ -51,18 +76,22 @@ class GraficoMes extends StatelessWidget {
 }
 
 class _PintorGrafico extends CustomPainter {
-  _PintorGrafico(this.r, this.selecionado);
+  _PintorGrafico(this.r, this.selecionado, this.cores, this.base, this.escala);
   final ResumoFinanceiro r;
   final int selecionado;
+  final Paleta cores;
+  final TextStyle base;
+  final TextScaler escala;
 
   static String _rotuloEixo(int centavos) {
-    if (centavos == 0) return '0';
+    if (centavos == 0) return 'R\$ 0';
     final v = centavos / 100;
     if (v >= 1000) {
       final k = v / 1000;
-      return '${k.toStringAsFixed(k >= 10 ? 0 : 1).replaceAll('.', ',')}k';
+      final n = k.toStringAsFixed(k >= 10 ? 0 : 1).replaceAll('.', ',');
+      return 'R\$ $n mil';
     }
-    return v.toStringAsFixed(0);
+    return 'R\$ ${v.toStringAsFixed(0)}';
   }
 
   @override
@@ -81,12 +110,10 @@ class _PintorGrafico extends CustomPainter {
     if (maximo == 0) maximo = 100;
 
     final grade = Paint()
-      ..color = Cores.borda
+      ..color = cores.linha
       ..strokeWidth = 1;
-    final estiloEixo = TextStyle(
-      fontFamily: AppTema.fonte,
-      fontSize: 10,
-      color: Cores.textoSuave.withValues(alpha: 0.8),
+    final estiloEixo = base.merge(
+      Tipo.legenda.copyWith(color: cores.textoSecundario),
     );
 
     void texto(
@@ -98,6 +125,7 @@ class _PintorGrafico extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(text: t, style: estiloEixo),
         textDirection: TextDirection.ltr,
+        textScaler: escala,
       )..layout();
       var dx = o.dx;
       if (direita) dx -= tp.width;
@@ -123,12 +151,12 @@ class _PintorGrafico extends CustomPainter {
         Rect.fromLTWH(margem + sel * grupo, 0, grupo, altura),
         const Radius.circular(3),
       ),
-      Paint()..color = Cores.primaria.withValues(alpha: 0.12),
+      Paint()..color = cores.selecionado,
     );
 
     final larguraBarra = (grupo * 0.36).clamp(1.5, 8.0);
-    final pr = Paint()..color = Cores.sucesso;
-    final pd = Paint()..color = Cores.perigo;
+    final pr = Paint()..color = cores.sucesso;
+    final pd = Paint()..color = cores.erro;
     for (var i = 0; i < n; i++) {
       final d = r.dias[i];
       final cx = margem + i * grupo + grupo / 2;
@@ -160,7 +188,10 @@ class _PintorGrafico extends CustomPainter {
         if (n - d < 3 && d != n) continue; // evita sobreposição com o último
         texto(
           '$d',
-          Offset(margem + (d - 1) * grupo + grupo / 2, altura + 11),
+          Offset(
+            margem + (d - 1) * grupo + grupo / 2,
+            altura + escala.scale(12),
+          ),
           centro: true,
         );
       }
@@ -169,5 +200,8 @@ class _PintorGrafico extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _PintorGrafico old) =>
-      old.r != r || old.selecionado != selecionado;
+      old.r != r ||
+      old.selecionado != selecionado ||
+      old.cores != cores ||
+      old.escala != escala;
 }

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | --- | --- |
-| Projeto | API MinhaVida — gestão pessoal e finanças |
+| Projeto | API Agefin — gestão pessoal e finanças |
 | Fase | F2 — Esquema de dados |
 | Auditor | Claude Opus 5.5 (arquiteto e auditor independente) |
 | Data | 2026-10-13 |
@@ -51,10 +51,10 @@ Três referências, conforme a instrução §1.1:
 | Documento | SHA-256 (igual à tabela do Prompt F2 §1.2) |
 | --- | --- |
 | `CLAUDE.md` | `35fda3df29e2ae1bd2172a35c430944f4b5fb7d08dd26e0c9bf2123da0405e7d` |
-| `docs/adr/0001_arquitetura_api_minhavida.md` | `7f7c4745c204a026a3742617bc8525ece2d0b99a722e37ec87d94a0740e23760` |
+| `docs/adr/0001_arquitetura_api_agefin.md` | `7f7c4745c204a026a3742617bc8525ece2d0b99a722e37ec87d94a0740e23760` |
 | `docs/adr/0002_identificadores_uuid.md` | `951fb3936affa3eb1dcab67f89507eb9620630e938b2868b2f3ebf4b632b7593` |
-| `docs/arquitetura/analise_projeto_minhavida.md` | `a61962f06274c2bed1775e425d3e1b55a0b0a41995a336b890e7fa83503c4303` |
-| `docs/arquitetura/arquitetura_api_minhavida.md` | `c691fca0219a1b69674c8a2762d9c3be800ba6b6c081e5414a2b476eafe3db24` |
+| `docs/arquitetura/analise_projeto_agefin.md` | `a61962f06274c2bed1775e425d3e1b55a0b0a41995a336b890e7fa83503c4303` |
+| `docs/arquitetura/arquitetura_api_agefin.md` | `c691fca0219a1b69674c8a2762d9c3be800ba6b6c081e5414a2b476eafe3db24` |
 | `docs/arquitetura/indice.md` | `28f2d37479aa02209ebdd23112032f7aa684cf5c067552426d6d8195db45ad0b` |
 | `docs/arquitetura/matriz_requisitos_api.md` | `ed3b2accbc0ed565fbfe9283d4e56c694cecf72ae537e42414789ab06788330c` |
 | `docs/arquitetura/plano_fases_api.md` | `05253430f13e462017ff9e0ad788c95692a9bd56b36a4dd9ef20ff02fa01a4ec` |
@@ -133,12 +133,12 @@ O relatório do Sonnet não foi disponibilizado como arquivo. Usei a síntese tr
 | `CLAUDE.md` | `35fda3df29e2ae1bd2172a35c430944f4b5fb7d08dd26e0c9bf2123da0405e7d` | Diretrizes §1 e §2 e contrato das 13 tabelas. As 134 colunas foram extraídas por script e os seeds lidos das linhas 823, 879, 946 e 948 |
 | `docs/arquitetura/indice.md` | `28f2d37479aa02209ebdd23112032f7aa684cf5c067552426d6d8195db45ad0b` | §3 (precedência), §4 (aprovações e referências M1 a M10) e §5 (gates e pendências) |
 | `docs/adr/0002_identificadores_uuid.md` | `951fb3936affa3eb1dcab67f89507eb9620630e938b2868b2f3ebf4b632b7593` | Integral |
-| `docs/adr/0001_arquitetura_api_minhavida.md` | `7f7c4745c204a026a3742617bc8525ece2d0b99a722e37ec87d94a0740e23760` | D-09 e menções a seeds (linhas 58, 289 e 430) |
-| `docs/arquitetura/arquitetura_api_minhavida.md` | `c691fca0219a1b69674c8a2762d9c3be800ba6b6c081e5414a2b476eafe3db24` | §10.5 (linhas 1725–1752). O restante do §10 é conhecido da preparação, com hash idêntico |
+| `docs/adr/0001_arquitetura_api_agefin.md` | `7f7c4745c204a026a3742617bc8525ece2d0b99a722e37ec87d94a0740e23760` | D-09 e menções a seeds (linhas 58, 289 e 430) |
+| `docs/arquitetura/arquitetura_api_agefin.md` | `c691fca0219a1b69674c8a2762d9c3be800ba6b6c081e5414a2b476eafe3db24` | §10.5 (linhas 1725–1752). O restante do §10 é conhecido da preparação, com hash idêntico |
 | `docs/arquitetura/plano_fases_api.md` | `05253430f13e462017ff9e0ad788c95692a9bd56b36a4dd9ef20ff02fa01a4ec` | Ficha da F2 (linhas 125–152) |
 | `docs/arquitetura/plano_validacao_auditoria.md` | `ba7f8d9234748da3dde04b822d0b4c383b6ebfaed18ed8fb64edb9dd17ae1669` | CT-F1-02 e CT-F1-17 a 19, CT-F2-07 e §7 (severidade) |
 | `docs/arquitetura/matriz_requisitos_api.md` | `ed3b2accbc0ed565fbfe9283d4e56c694cecf72ae537e42414789ab06788330c` | Linha T-SEED. O resto é conhecido da preparação, com hash idêntico |
-| `docs/arquitetura/analise_projeto_minhavida.md` | `a61962f06274c2bed1775e425d3e1b55a0b0a41995a336b890e7fa83503c4303` | DEC-MV-06 a 08 e REC-MV-033/034, conhecidos da preparação, com hash idêntico. Não relidos |
+| `docs/arquitetura/analise_projeto_agefin.md` | `a61962f06274c2bed1775e425d3e1b55a0b0a41995a336b890e7fa83503c4303` | DEC-MV-06 a 08 e REC-MV-033/034, conhecidos da preparação, com hash idêntico. Não relidos |
 | `PROMPTS/PROMPT_MASTER_SONNET_5_F2_ESQUEMA_DADOS.md` | `007c6918d9aaa5eb9d41237bef6af96624867dca7b1d957e2eaf677022bf847c` | §3 a §6.4 lidos; §6.4 e §6.5 comparados por script com o código e os testes; §7, §8, §10 a §15 lidos |
 | `docs/auditorias/REAUDITORIA_F1_CORRECOES_POS_AUDITORIA.md` | `1aefc5f18a214f6857914c23e153174fa106b04337233a5a7923161b07dd0c14` | Só ACH-MV-F1-005 a 007 (linhas 25–27 e 122–128) |
 | `docs/auditorias/AUDITORIA_F1_FUNDACAO_API.md` | `5494d3d450047b95c8e458195cde205d909f680de31c060f65e68d206f7aa357` | Não relida. Nenhum ponto herdado dependia dela além dos já citados na reauditoria |

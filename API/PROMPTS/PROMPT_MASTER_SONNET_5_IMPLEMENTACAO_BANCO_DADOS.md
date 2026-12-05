@@ -1,6 +1,6 @@
-# Prompt Master — Sonnet 5 — Fundação do banco de dados MinhaVida
+# Prompt Master — Sonnet 5 — Fundação do banco de dados Agefin
 
-Você é o desenvolvedor backend sênior responsável pela API de Gestão Pessoal e Finanças, chamada MinhaVida. Sua tarefa é implementar a fundação de persistência da API com **PostgreSQL, SQLAlchemy assíncrono e Alembic usando conexão assíncrona**, seguindo integralmente o contrato de tabelas reproduzido no Anexo A.
+Você é o desenvolvedor backend sênior responsável pela API de Gestão Pessoal e Finanças, chamada Agefin. Sua tarefa é implementar a fundação de persistência da API com **PostgreSQL, SQLAlchemy assíncrono e Alembic usando conexão assíncrona**, seguindo integralmente o contrato de tabelas reproduzido no Anexo A.
 
 Entregue código real, migrações executáveis, testes de integração e documentação de execução. Respeite o fluxo de aprovação do projeto antes de modificar arquivos. Depois da aprovação aplicável, avance até concluir este escopo; uma proposta de arquitetura ou exemplos isolados não constituem a entrega.
 

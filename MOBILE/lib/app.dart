@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'atualizacao/atualizacao.dart';
@@ -8,21 +9,26 @@ import 'atualizacao/aviso_atualizacao.dart';
 import 'avisos/avisos_aparelho.dart';
 import 'avisos/coordenador_avisos.dart';
 import 'core/theme.dart';
+import 'data/preferencia_tema.dart';
 import 'data/repositorio.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/restauracao_screen.dart';
 import 'shell/main_shell.dart';
 import 'state/app_scope.dart';
 
-/// Raiz do aplicativo MinhaVida.
-class MinhaVidaApp extends StatefulWidget {
-  const MinhaVidaApp({
+/// Raiz do aplicativo Agefin.
+class AgefinApp extends StatefulWidget {
+  const AgefinApp({
     super.key,
     required this.repositorio,
     this.relogio,
     this.avisosAparelho,
     this.atualizador,
+    this.tema,
   });
+
+  /// Escolha de tema (padrão: segue o sistema, sem guardar).
+  final ControleTema? tema;
 
   final Repositorio repositorio;
 
@@ -36,13 +42,14 @@ class MinhaVidaApp extends StatefulWidget {
   final DateTime Function()? relogio;
 
   @override
-  State<MinhaVidaApp> createState() => _MinhaVidaAppState();
+  State<AgefinApp> createState() => _AgefinAppState();
 }
 
-class _MinhaVidaAppState extends State<MinhaVidaApp> {
+class _AgefinAppState extends State<AgefinApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
   final _navegacao = Navegacao();
   final _dados = BarramentoDados();
+  late final _tema = widget.tema ?? ControleTema();
   late bool _logado = widget.repositorio.usuario != null;
 
   /// Há uma sessão guardada no aparelho esperando o servidor confirmá-la.
@@ -140,35 +147,45 @@ class _MinhaVidaAppState extends State<MinhaVidaApp> {
       dados: _dados,
       relogio: widget.relogio ?? DateTime.now,
       avisos: _avisos,
+      tema: _tema,
       aoEntrar: _entrar,
       aoSair: _sair,
-      child: MaterialApp(
-        title: 'MinhaVida',
-        debugShowCheckedModeBanner: false,
-        navigatorKey: _navigatorKey,
-        theme: AppTema.escuro(),
-        darkTheme: AppTema.escuro(),
-        themeMode: ThemeMode.dark,
-        locale: const Locale('pt', 'BR'),
-        supportedLocales: const [Locale('pt', 'BR')],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        builder: (context, child) => CamadaAtualizacao(
-          controle: _atualizacao,
-          child: child ?? const SizedBox.shrink(),
+      child: ValueListenableBuilder<ThemeMode>(
+        valueListenable: _tema,
+        builder: (context, modo, _) => MaterialApp(
+          title: 'Agefin',
+          debugShowCheckedModeBanner: false,
+          navigatorKey: _navigatorKey,
+          theme: AppTema.claro(),
+          darkTheme: AppTema.escuro(),
+          themeMode: modo,
+          locale: const Locale('pt', 'BR'),
+          supportedLocales: const [Locale('pt', 'BR')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            // Ícones das barras do sistema legíveis no tema em uso.
+            value: Theme.of(context).brightness == Brightness.dark
+                ? SystemUiOverlayStyle.light
+                : SystemUiOverlayStyle.dark,
+            child: CamadaAtualizacao(
+              controle: _atualizacao,
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
+          home: _restaurando
+              ? RestauracaoScreen(
+                  semConexao: _semConexao,
+                  aoTentarNovamente: _tentarRestaurarDeNovo,
+                  aoEntrarComOutraConta: _entrarComOutraConta,
+                )
+              : _logado
+              ? MainShell(key: ValueKey(widget.repositorio.usuario?.id))
+              : const LoginScreen(),
         ),
-        home: _restaurando
-            ? RestauracaoScreen(
-                semConexao: _semConexao,
-                aoTentarNovamente: _tentarRestaurarDeNovo,
-                aoEntrarComOutraConta: _entrarComOutraConta,
-              )
-            : _logado
-            ? MainShell(key: ValueKey(widget.repositorio.usuario?.id))
-            : const LoginScreen(),
       ),
     );
   }

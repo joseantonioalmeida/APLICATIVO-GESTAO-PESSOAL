@@ -1,4 +1,4 @@
-# Prompt Master — Sonnet 5 — F3: Identidade e acesso da API MinhaVida
+# Prompt Master — Sonnet 5 — F3: Identidade e acesso da API Agefin
 
 | Campo | Valor |
 | --- | --- |
@@ -88,9 +88,9 @@ O baseline técnico é o commit `91be324`. Por cima dele, existem **somente** al
 | Documento | SHA-256 na liberação |
 | --- | --- |
 | `CLAUDE.md` | `515dd70023275e566b65a762804964a875144f222d0f46c3a76931f49c6c112a` |
-| `docs/adr/0001_arquitetura_api_minhavida.md` | `74a9b6bfb50200816e9f126f147896f206962711c490867b70e27a342735474f` |
-| `docs/arquitetura/analise_projeto_minhavida.md` | `192090a845e7ed9fd1d2248183ba0f99bd0cccdab14236f384da025cb3add4a3` |
-| `docs/arquitetura/arquitetura_api_minhavida.md` | `a2630f21f6360968daebbeb226906e66835404521d7df2bca185f352d31dc242` |
+| `docs/adr/0001_arquitetura_api_agefin.md` | `74a9b6bfb50200816e9f126f147896f206962711c490867b70e27a342735474f` |
+| `docs/arquitetura/analise_projeto_agefin.md` | `192090a845e7ed9fd1d2248183ba0f99bd0cccdab14236f384da025cb3add4a3` |
+| `docs/arquitetura/arquitetura_api_agefin.md` | `a2630f21f6360968daebbeb226906e66835404521d7df2bca185f352d31dc242` |
 | `docs/arquitetura/indice.md` | `53c4995947e50b82141641e0333be1dc9e2c8dec08a9736d2004da287d2a39c4` |
 | `docs/arquitetura/matriz_requisitos_api.md` | `dc681cac8c32bc9c4ff6d6e67100f30123705e9eb81c19ef381aac210c6a9c58` |
 | `docs/arquitetura/plano_fases_api.md` | `54ccbab4346c926607f867a993d17a8b2d4e9ad40b47995f0dbe4dd76bb98876` |
@@ -124,8 +124,8 @@ Leia, nesta ordem, registrando o SHA-256 de cada uma:
 
 1. `CLAUDE.md`: §1 e §2; telas 1, 2, 3 e 4.1.1; tabelas 1 (`usuario`) e 2 (`recuperacao_senha`).
 2. `docs/arquitetura/indice.md`: §3 (precedência), §4 (aprovações, inclusive as da F3) e §5.
-3. `docs/adr/0001_arquitetura_api_minhavida.md`: D-04, D-05 (só as travas da recuperação), D-07, D-08, D-13 e D-15. `docs/adr/0002_identificadores_uuid.md`.
-4. `docs/arquitetura/arquitetura_api_minhavida.md`: §2.1, §2.2, §3.1, §3.4, §4.1, §4.2, §4.4, §4.5, §5, §6.2, §6.3, §6.5, §6.6, §7, §8.2, §8.3, §9.1 e §11.
+3. `docs/adr/0001_arquitetura_api_agefin.md`: D-04, D-05 (só as travas da recuperação), D-07, D-08, D-13 e D-15. `docs/adr/0002_identificadores_uuid.md`.
+4. `docs/arquitetura/arquitetura_api_agefin.md`: §2.1, §2.2, §3.1, §3.4, §4.1, §4.2, §4.4, §4.5, §5, §6.2, §6.3, §6.5, §6.6, §7, §8.2, §8.3, §9.1 e §11.
 5. `docs/arquitetura/preparacao_f3_identidade_acesso.md`: integral.
 6. `docs/arquitetura/plano_validacao_auditoria.md`: §2, §3 e catálogo F3. `docs/arquitetura/plano_fases_api.md`: ficha F3.
 7. `docs/arquitetura/matriz_requisitos_api.md`: telas 1, 2, 3 e 4.1.1.
@@ -252,7 +252,7 @@ src/api_gestao_pessoal/tempo.py                      conteúdo exato (§8.1)
 src/api_gestao_pessoal/seguranca.py                  contrato (§8.2, §8.3)
 src/api_gestao_pessoal/email.py                      contrato (§8.4)
 src/api_gestao_pessoal/dependencias.py               contrato (§8.10)
-src/api_gestao_pessoal/services/__init__.py          docstring: """Services da API MinhaVida."""
+src/api_gestao_pessoal/services/__init__.py          docstring: """Services da API Agefin."""
 src/api_gestao_pessoal/services/identidade.py        contrato (§8.5)
 src/api_gestao_pessoal/services/recuperacao_senha.py contrato (§8.6–§8.8)
 src/api_gestao_pessoal/services/autorizacao.py       contrato (§8.9)
@@ -416,7 +416,7 @@ def hoje_no_fuso(instante: datetime, fuso: zoneinfo.ZoneInfo) -> date:
   - `falha_programada: FalhaEnvioEmail | None = None`;
   - `enviar`: se houver falha programada, limpa-a e a lança; senão, acrescenta a mensagem.
 - `class EnviadorEmailSmtp(EnviadorEmail)`: `__init__(self, settings: Settings)`. `enviar` chama `anyio.to_thread.run_sync(self._enviar_sincrono, mensagem, abandon_on_cancel=False)` (limitador padrão). `_enviar_sincrono`:
-  1. Monta `email.message.EmailMessage()`: `From = email.utils.formataddr(("MinhaVida", SMTP_REMETENTE))`, `To = destinatario`, `Subject = assunto`, `set_content(corpo)`.
+  1. Monta `email.message.EmailMessage()`: `From = email.utils.formataddr(("Agefin", SMTP_REMETENTE))`, `To = destinatario`, `Subject = assunto`, `set_content(corpo)`.
   2. `contexto = ssl.create_default_context()` (nunca desligar a verificação).
   3. `tls`: `smtplib.SMTP_SSL(host, porta, timeout=SMTP_TIMEOUT_S, context=contexto)`. `starttls` ou `nenhuma`: `smtplib.SMTP(host, porta, timeout=SMTP_TIMEOUT_S)`.
   4. Dentro de `with cliente:`: em `starttls`, `cliente.starttls(context=contexto)` e `cliente.ehlo()`; com credenciais, `cliente.login(usuario, senha)`; depois `cliente.send_message(msg)`.
@@ -426,11 +426,11 @@ def hoje_no_fuso(instante: datetime, fuso: zoneinfo.ZoneInfo) -> date:
 
 ```text
 Olá, {nome}.
-Recebemos uma solicitação para redefinir a senha de sua conta MinhaVida.
+Recebemos uma solicitação para redefinir a senha de sua conta Agefin.
 {codigo}
 Insira este código para concluir a redefinição.
 Obrigado por nos ajudar a manter sua conta segura.
-Equipe MinhaVida.
+Equipe Agefin.
 ```
 
 ### 8.5. `services/identidade.py` (contrato e pseudocódigo)

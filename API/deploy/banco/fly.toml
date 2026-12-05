@@ -1,4 +1,4 @@
-# MinhaVida — PostgreSQL 15 no Fly.io, só na rede privada.
+# Agefin — PostgreSQL 15 no Fly.io, só na rede privada.
 #
 # Sem [http_service] nem [[services]]: nenhuma porta pública. A API acessa
 # por minhavida-db.internal:5432 (rede privada 6PN da organização).

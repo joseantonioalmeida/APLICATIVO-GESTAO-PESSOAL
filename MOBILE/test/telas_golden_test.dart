@@ -2,10 +2,10 @@
 // Execute: flutter test --update-goldens test/telas_golden_test.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:minhavida/widgets/comuns.dart';
-import 'package:minhavida/models/modelos.dart';
-import 'package:minhavida/shell/rotas.dart';
-import 'package:minhavida/state/app_scope.dart';
+import 'package:agefin/widgets/comuns.dart';
+import 'package:agefin/models/modelos.dart';
+import 'package:agefin/shell/rotas.dart';
+import 'package:agefin/state/app_scope.dart';
 
 import 'apoio/app_teste.dart';
 
@@ -41,7 +41,7 @@ void main() {
     await foto(t, '03_esqueceu');
     await t.enterText(find.byType(TextField).first, 'julio@email.com');
     await t.pump();
-    await t.tap(find.text('Enviar'));
+    await t.tap(find.text('Enviar código'));
     await assentar(t);
     await foto(t, '04_codigo');
     final aviso =
@@ -49,7 +49,7 @@ void main() {
     final codigo = RegExp(r'(\d{8})').firstMatch(aviso.data!)!.group(1)!;
     await t.enterText(find.byType(TextField).first, codigo);
     await t.pump();
-    await t.tap(find.text('Enviar'));
+    await t.tap(find.text('Confirmar código'));
     await assentar(t);
     await foto(t, '05_nova_senha');
     await encerrar(t);

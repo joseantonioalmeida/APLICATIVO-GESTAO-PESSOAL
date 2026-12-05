@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 /// Erro de negócio com mensagem pronta para exibir ao usuário.
 class ErroApp implements Exception {
   const ErroApp(
@@ -25,13 +23,12 @@ class ErroApp implements Exception {
 }
 
 enum Prioridade {
-  baixa('Baixa', Color(0xFF34D399)),
-  media('Média', Color(0xFFFCC431)),
-  alta('Alta', Color(0xFFFF7E96));
+  baixa('Baixa'),
+  media('Média'),
+  alta('Alta');
 
-  const Prioridade(this.rotulo, this.cor);
+  const Prioridade(this.rotulo);
   final String rotulo;
-  final Color cor;
 }
 
 enum Periodicidade {

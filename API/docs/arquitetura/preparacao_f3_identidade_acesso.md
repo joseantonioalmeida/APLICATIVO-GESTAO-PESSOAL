@@ -62,10 +62,10 @@ SHA-256 completos em `06_fontes_sha256.log`, calculados antes das alterações d
 | --- | --- | --- |
 | `CLAUDE.md` | `35fda3df29e2ae1bd2172a35c430944f4b5fb7d08dd26e0c9bf2123da0405e7d` | §1 e §2; telas 1, 2, 3 e 4.1.1; tabelas 1 (`usuario`) e 2 (`recuperacao_senha`); mapeamento SQLAlchemy. As linhas truncadas 3, 10 e 12 não foram inferidas (ACH-MV-ARQ-012) |
 | `docs/arquitetura/indice.md` | `0e802d7edfa32cb5f317c11a95a88a07becdfebc39503600fa6c4aa40962099d` | Integral |
-| `docs/arquitetura/analise_projeto_minhavida.md` | `a61962f06274c2bed1775e425d3e1b55a0b0a41995a336b890e7fa83503c4303` | REC-MV-007, 011, 017 a 020; §7 (achados); §8 (riscos); §9 (DEC-MV-09 a 14 e 21) |
-| `docs/adr/0001_arquitetura_api_minhavida.md` | `7f7c4745c204a026a3742617bc8525ece2d0b99a722e37ec87d94a0740e23760` | Tabela de decisões; D-03, D-04, D-05, D-07, D-08, D-13, D-14, D-15 e D-16 |
+| `docs/arquitetura/analise_projeto_agefin.md` | `a61962f06274c2bed1775e425d3e1b55a0b0a41995a336b890e7fa83503c4303` | REC-MV-007, 011, 017 a 020; §7 (achados); §8 (riscos); §9 (DEC-MV-09 a 14 e 21) |
+| `docs/adr/0001_arquitetura_api_agefin.md` | `7f7c4745c204a026a3742617bc8525ece2d0b99a722e37ec87d94a0740e23760` | Tabela de decisões; D-03, D-04, D-05, D-07, D-08, D-13, D-14, D-15 e D-16 |
 | `docs/adr/0002_identificadores_uuid.md` | `951fb3936affa3eb1dcab67f89507eb9620630e938b2868b2f3ebf4b632b7593` | Contrato aceito (sem reabrir) |
-| `docs/arquitetura/arquitetura_api_minhavida.md` | `e2d85ca7819cc3cf5f378d640b5307733c732ff428742de6b8797cf8612a278b` | §2 (árvore e dependências), §3 (Settings, engine, logs), §4 (convenções, autenticação, erros, mensagens), §5, §6 (inclusive §6.6), §7, §8.2, §8.3, §9 e §9.1, §11 e §12 |
+| `docs/arquitetura/arquitetura_api_agefin.md` | `e2d85ca7819cc3cf5f378d640b5307733c732ff428742de6b8797cf8612a278b` | §2 (árvore e dependências), §3 (Settings, engine, logs), §4 (convenções, autenticação, erros, mensagens), §5, §6 (inclusive §6.6), §7, §8.2, §8.3, §9 e §9.1, §11 e §12 |
 | `docs/arquitetura/plano_fases_api.md` | `fef191ba3bc8e4581622788d2d0bb7fa26119fb13b3300ef681d0554500f291f` | §3, fichas F2, F3 e F4 |
 | `docs/arquitetura/plano_validacao_auditoria.md` | `fe1aef81eae46e9948b95fbae51e64aa291984e08614c26b4e3c5812af1ed494` | §2, §3, catálogo F3, §5, §6, §8, §9 e §10 |
 | `docs/arquitetura/matriz_requisitos_api.md` | `ed3b2accbc0ed565fbfe9283d4e56c694cecf72ae537e42414789ab06788330c` | Convenções, telas 1 a 3, 4.1.1, contrato de dados e exclusões |
@@ -168,7 +168,7 @@ As versões que entrarem no lock só serão conhecidas na Etapa B. O Prompt F3 m
 
 **Texto e estado atuais.** `analise` §9: “Manter a mensagem de 3.4.2 (e-mail não encontrado)” — **AGUARDANDO_DECISAO**. A justificativa da proposta é: “o registro já revela a existência”. Achado associado: ACH-MV-ARQ-015 (P2).
 
-**Significado prático.** Quem digitar um e-mail na tela “Esqueceu a senha” descobre se ele tem conta no MinhaVida.
+**Significado prático.** Quem digitar um e-mail na tela “Esqueceu a senha” descobre se ele tem conta no Agefin.
 
 **Análise crítica.** O argumento original é incompleto. A existência de enumeração no cadastro (409 `EMAIL_JA_CADASTRADO`) não torna inofensivo um segundo canal. Pesam três fatos:
 
@@ -849,10 +849,10 @@ Diretório: `~/minhavida_evidencias/f3_revisao_Lbkj9sjq/`.
 | Documento | Local | Atual | Proposto |
 | --- | --- | --- | --- |
 | `indice.md` | §4 (registro de mensagens) | Sem a revisão M15 | Linha da M15: revisão dirigida dos rascunhos da F3, sem aprovações |
-| `analise_projeto_minhavida.md` | ACH-MV-ARQ-035, colunas de correção e de critério | “Normalização explícita e validação ASCII”; “Diff AR-6 aplicado” | “Forma canônica (R9.9)”; “Diffs AR-6 e CM-2 aplicados” |
-| `analise_projeto_minhavida.md` | ACH-MV-ARQ-036, coluna de correção | “`RecursosIdentidade` e avaliação auxiliar” | “Parâmetros explícitos (até 5) e avaliação auxiliar” |
-| `analise_projeto_minhavida.md` | §9, nota da preparação da F3 | “R9.1–R9.8” | “R9.1–R9.9” |
-| `analise_projeto_minhavida.md` | §9, linha da DEC-MV-10 | Recomendação “Aprovar (o registro já revela a existência)” | Mantida como histórico, com nota para o dossiê §4.2: o argumento é incompleto, e o risco aceito é permanente |
+| `analise_projeto_agefin.md` | ACH-MV-ARQ-035, colunas de correção e de critério | “Normalização explícita e validação ASCII”; “Diff AR-6 aplicado” | “Forma canônica (R9.9)”; “Diffs AR-6 e CM-2 aplicados” |
+| `analise_projeto_agefin.md` | ACH-MV-ARQ-036, coluna de correção | “`RecursosIdentidade` e avaliação auxiliar” | “Parâmetros explícitos (até 5) e avaliação auxiliar” |
+| `analise_projeto_agefin.md` | §9, nota da preparação da F3 | “R9.1–R9.8” | “R9.1–R9.9” |
+| `analise_projeto_agefin.md` | §9, linha da DEC-MV-10 | Recomendação “Aprovar (o registro já revela a existência)” | Mantida como histórico, com nota para o dossiê §4.2: o argumento é incompleto, e o risco aceito é permanente |
 
 ---
 

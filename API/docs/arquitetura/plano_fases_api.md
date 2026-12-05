@@ -1,11 +1,11 @@
-# Plano de fases da implementação — API MinhaVida
+# Plano de fases da implementação — API Agefin
 
 | Campo | Valor |
 | --- | --- |
 | Documento | `docs/arquitetura/plano_fases_api.md` |
 | Estado | F1 a F11 IMPLEMENTADAS (F4 a F11 em 2026-11-04, por decisão autônoma do implementador a pedido do usuário; ver `decisoes_f4_f5.md`, `decisoes_f6_f8.md` e `decisoes_f9_f11.md`). F4 a F11 não passaram por auditoria independente. Histórico: PROPOSTO. F1 **`APROVADO_COM_P3`** e integrada no commit `90412ec` (G6 cumprido em 2026-10-13). F2 **`APROVADO_COM_P3`** na auditoria de 2026-10-13 e integrada no commit `91be324` (G6 cumprido em 2026-10-13). F3 com decisões aprovadas em 2026-10-13 (DEC-MV-09 a 13 e DEC-MV-14 em escopo limitado) e Prompt F3 em `PRONTO_PARA_ETAPA_A`. Demais fases dependem das decisões pendentes |
 | Data | 2026-10-10. Atualizado em 2026-10-11 (nome da F8, escopo financeiro, gates da F1 e da F5) e em 2026-10-13 (estado da F1, P-DOC-07; G6 da F1 e preparação da F2; auditoria e fechamento documental da F2; G6 da F2 e preparação da F3; decisões da F3 e ficha atualizada pelo PF-1) |
-| Relacionados | ADR-0001, ADR-0002, `arquitetura_api_minhavida.md`, `plano_validacao_auditoria.md`, `matriz_requisitos_api.md` |
+| Relacionados | ADR-0001, ADR-0002, `arquitetura_api_agefin.md`, `plano_validacao_auditoria.md`, `matriz_requisitos_api.md` |
 
 > A numeração das fases (F0–F11) é independente da numeração das telas (1–11) e das tabelas (1–13).
 
@@ -84,7 +84,7 @@ Ordem de execução (sequencial, uma fase por vez): F1 → F2 → F3 → F4 → 
 2. **Fontes:** `CLAUDE.md` e prompt anterior do banco.
 3. **Gate de entrada:** G0 (cumprido nesta sessão).
 4. **Requisitos:** todos (mapeamento em `matriz_requisitos_api.md`).
-5. **Endpoints:** contratos em `arquitetura_api_minhavida.md` §9.
+5. **Endpoints:** contratos em `arquitetura_api_agefin.md` §9.
 6. **Esquema:** catálogo em §10 e ADR-0002.
 7. **Transações:** §5 e §6.
 8. **Arquivos:** novos em `docs/` e `PROMPTS/PROMPT_MASTER_SONNET_5_F1_FUNDACAO_API.md`. Nenhum código.
@@ -99,7 +99,7 @@ Ordem de execução (sequencial, uma fase por vez): F1 → F2 → F3 → F4 → 
 
 1. **Objetivo:** aplicação FastAPI sem efeitos de importação; configuração; ciclo de sessão e fronteira transacional; contrato de erros; saúde; rastreamento; Alembic async vazio; infraestrutura de testes com Testcontainers; higiene do repositório.
    - **Valor:** base auditável sobre a qual toda escrita futura é atômica e testável.
-2. **Baseline:** commit de baseline do usuário com os 22 arquivos de `analise_projeto_minhavida.md` §3.5, sem o `compose.yaml`. Ele é **exigido antes da Etapa B** (ACH-MV-ARQ-019, P2, REC-MV-031 e 032), salvo exceção aceita explicitamente pelo usuário. Se a Etapa A ocorrer antes do commit, a Etapa B começa pela revalidação do baseline (Prompt F1 §1.2). Até o commit, os hashes de §3.2 servem de referência.
+2. **Baseline:** commit de baseline do usuário com os 22 arquivos de `analise_projeto_agefin.md` §3.5, sem o `compose.yaml`. Ele é **exigido antes da Etapa B** (ACH-MV-ARQ-019, P2, REC-MV-031 e 032), salvo exceção aceita explicitamente pelo usuário. Se a Etapa A ocorrer antes do commit, a Etapa B começa pela revalidação do baseline (Prompt F1 §1.2). Até o commit, os hashes de §3.2 servem de referência.
    - **Decisões:** DEC-MV-01 a 05 e DEC-MV-25 (convenção de nomes, escopo limitado), aprovadas em 2026-10-11.
 3. **Dependências:** F0 aprovada.
    - **Gate:** G1 para D-01 a D-04, D-08 e D-14 (aceitas em 2026-10-11; cobrem também o ambiente Alembic sem revisões, ADR-0001 §3) e para a convenção de nomes de D-09 (aceita por DEC-MV-25). G1 cumprido. Depois, G2 (Prompt Master F1), também cumprido em 2026-10-11.

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cores da marca MinhaVida (lib/core/theme.dart). -->
+<!-- Cores da marca Agefin (lib/core/theme.dart). -->
 <resources>
-    <color name="ic_launcher_background">#8DB4FF</color>
-    <color name="fundo_app">#0A0E17</color>
+    <color name="ic_launcher_background">#013212</color>
+    <color name="fundo_app">#F2F3F5</color>
 </resources>

@@ -7,19 +7,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:minhavida/app.dart';
-import 'package:minhavida/avisos/avisos_aparelho.dart';
-import 'package:minhavida/data/cliente_api.dart';
-import 'package:minhavida/data/repositorio_api.dart';
-import 'package:minhavida/data/repositorio_memoria.dart';
-import 'package:minhavida/models/modelos.dart';
-import 'package:minhavida/screens/assistente/painel_assistente.dart';
-import 'package:minhavida/state/app_scope.dart';
-import 'package:minhavida/voz/voz.dart';
+import 'package:agefin/app.dart';
+import 'package:agefin/avisos/avisos_aparelho.dart';
+import 'package:agefin/data/cliente_api.dart';
+import 'package:agefin/data/repositorio_api.dart';
+import 'package:agefin/data/repositorio_memoria.dart';
+import 'package:agefin/models/modelos.dart';
+import 'package:agefin/screens/assistente/painel_assistente.dart';
+import 'package:agefin/state/app_scope.dart';
+import 'package:agefin/voz/voz.dart';
 
 import 'apoio/app_teste.dart';
 
-const _saudacao = 'Olá, como posso ajudar?';
+const _saudacao = 'Seja bem-vindo à Agefin, o que você deseja?';
 const _resumo =
     'Estudar matemática amanhã, das 19h às 20h, categoria Estudo, '
     'prioridade alta. Posso salvar?';
@@ -106,7 +106,7 @@ Future<void> _abrir(WidgetTester t, RepositorioMemoria repo, Voz voz) async {
   addTearDown(() => criarVoz = VozDispositivo.new);
   await repo.entrar('julio@email.com', 'Senha@123');
   await t.pumpWidget(
-    MinhaVidaApp(
+    AgefinApp(
       repositorio: repo,
       relogio: relogioFixo,
       avisosAparelho: AvisosIndisponiveis(),
@@ -310,7 +310,7 @@ void main() {
     await encerrar(t);
   });
 
-  testWidgets('modo demonstração avisa que a assistente precisa da API', (
+  testWidgets('modo demonstração avisa que a assistente não funciona nele', (
     t,
   ) async {
     await _abrir(
@@ -320,7 +320,7 @@ void main() {
     );
     await _tocarMicrofone(t);
     expect(
-      find.textContaining('A assistente de voz precisa do servidor'),
+      find.textContaining('não funciona no modo demonstração'),
       findsOneWidget,
     );
     await encerrar(t);

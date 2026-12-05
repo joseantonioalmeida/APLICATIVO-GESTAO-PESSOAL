@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../core/categorias.dart';
 import '../../core/formatadores.dart';
 import '../../core/theme.dart';
+import '../../data/cliente_api.dart' show mensagemSemConexao;
 import '../../models/modelos.dart';
 import '../../shell/rotas.dart';
 import '../../state/app_scope.dart';
@@ -35,7 +35,10 @@ class _ImportanciasScreenState extends State<ImportanciasScreen> {
 
   List<Importancia>? _itens;
   bool _carregando = true;
-  bool _erro = false;
+  Object? _erro;
+
+  /// Filtro, mês e busca que produziram [_itens].
+  Object? _consultaDosItens;
   int _geracao = 0;
   AppScope? _escopo;
 
@@ -107,9 +110,10 @@ class _ImportanciasScreenState extends State<ImportanciasScreen> {
     final e = _escopo;
     if (e == null || !mounted) return;
     final g = ++_geracao;
+    final consulta = (_filtro, _ano, _mes, _termo);
     setState(() {
       _carregando = _itens == null;
-      _erro = false;
+      _erro = null;
     });
     try {
       final r = await e.repositorio.consultarImportancias(
@@ -121,13 +125,15 @@ class _ImportanciasScreenState extends State<ImportanciasScreen> {
       if (!mounted || g != _geracao) return;
       setState(() {
         _itens = r;
+        _consultaDosItens = consulta;
         _carregando = false;
       });
-    } catch (_) {
+    } catch (er) {
       if (!mounted || g != _geracao) return;
       setState(() {
-        _erro = true;
-        _itens = null;
+        _erro = er;
+        // Só mantém a lista se ela for da mesma consulta.
+        if (_consultaDosItens != consulta) _itens = null;
         _carregando = false;
       });
     }
@@ -146,8 +152,40 @@ class _ImportanciasScreenState extends State<ImportanciasScreen> {
     setState(() {
       _ano = d.year;
       _mes = d.month;
+      _itens = null;
     });
     _carregar();
+  }
+
+  Future<void> _filtrar(bool mesAtual) async {
+    final r = await abrirFiltros<FiltroImportancia>(
+      context,
+      inicial: _filtro,
+      limpo: FiltroImportancia.todos,
+      textoAplicar: 'Mostrar importâncias',
+      construir: (ctx, v, mudar) => [
+        GrupoFiltro(
+          'Quais mostrar',
+          child: Segmentado<FiltroImportancia>(
+            opcoes: FiltroImportancia.values,
+            valor: v,
+            rotuloDe: (f) => _rotulo(f, mesAtual),
+            aoMudar: mudar,
+          ),
+        ),
+      ],
+    );
+    if (r != null && mounted && r != _filtro) _mudarFiltro(r);
+  }
+
+  String _rotulo(FiltroImportancia f, bool mesAtual) =>
+      f == FiltroImportancia.mes && !mesAtual ? 'Mês selecionado' : f.rotulo;
+
+  void _limparTudo() {
+    _debounce?.cancel();
+    _busca.clear();
+    _termo = '';
+    _mudarFiltro(FiltroImportancia.todos);
   }
 
   @override
@@ -156,188 +194,95 @@ class _ImportanciasScreenState extends State<ImportanciasScreen> {
     final hoje = escopo.hoje;
     final mesAtual = _ano == hoje.year && _mes == hoje.month;
     final itens = _itens;
+    final filtrado = _filtro != FiltroImportancia.todos;
+    final erro = _erro;
+    final semConexao = erro is ErroApp && erro.mensagem == mensagemSemConexao;
 
-    return SafeArea(
-      bottom: false,
+    return TelaAba(
+      titulo: 'Importâncias',
+      acaoPrincipal: BotaoPrimario(
+        texto: 'Nova importância',
+        icone: Icons.add,
+        onPressed: () => abrirFormImportancia(context),
+      ),
       child: RefreshIndicator(
-        color: Cores.primaria,
-        backgroundColor: Cores.cartao,
         onRefresh: _carregar,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          // Fundo maior: o botão da assistente não cobre o último item.
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+          padding: const EdgeInsets.fromLTRB(
+            Espaco.tela,
+            Espaco.x4,
+            Espaco.tela,
+            Espaco.x24,
+          ),
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Importâncias', style: Txt.tituloTela),
-                      SizedBox(height: 4),
-                      Text(
-                        'Compromissos e datas\nimportantes',
-                        style: Txt.rotulo,
-                      ),
-                    ],
+            BuscaComFiltros(
+              busca: CampoTexto(
+                dica: 'Buscar',
+                icone: Icons.search,
+                controller: _busca,
+                alturaCampo: alturaAcao,
+                acao: TextInputAction.search,
+                onChanged: (t) {
+                  _debounce?.cancel();
+                  _debounce = Timer(const Duration(milliseconds: 300), () {
+                    if (!mounted) return;
+                    setState(() => _termo = t);
+                    _carregar();
+                  });
+                },
+              ),
+              botao: BotaoFiltros(
+                ativos: filtrado ? 1 : 0,
+                onTap: () => _filtrar(mesAtual),
+              ),
+            ),
+            ResumoFiltros(
+              filtros: [
+                if (filtrado)
+                  FiltroAtivo(
+                    _rotulo(_filtro, mesAtual),
+                    () => _mudarFiltro(FiltroImportancia.todos),
                   ),
-                ),
-                const SizedBox(width: 8),
-                // Nó próprio de botão (senão o leitor funde com o título).
-                Semantics(
-                  container: true,
-                  button: true,
-                  child: Material(
-                    color: Cores.primaria,
-                    borderRadius: BorderRadius.circular(22),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(22),
-                      onTap: () => abrirFormImportancia(context),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 10,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.add,
-                              size: 16,
-                              color: Cores.sobrePrimaria,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Nova\nimportância',
-                              semanticsLabel: 'Nova importância',
-                              style: Txt.corpoNegrito.copyWith(
-                                color: Cores.sobrePrimaria,
-                                fontSize: 14,
-                                height: 1.15,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
               ],
             ),
-            const SizedBox(height: 14),
-            CaixaCampo(
-              altura: 44,
-              child: Row(
-                children: [
-                  const Icon(Icons.search, size: 19, color: Cores.textoSuave),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextField(
-                      controller: _busca,
-                      onChanged: (t) {
-                        _debounce?.cancel();
-                        _debounce = Timer(
-                          const Duration(milliseconds: 300),
-                          () {
-                            if (!mounted) return;
-                            setState(() => _termo = t);
-                            _carregar();
-                          },
-                        );
-                      },
-                      style: Txt.corpo.copyWith(fontSize: 15),
-                      cursorColor: Cores.primaria,
-                      decoration: InputDecoration(
-                        hintText: 'Buscar importância',
-                        hintStyle: Txt.corpo.copyWith(
-                          fontSize: 15,
-                          color: Cores.dica,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        filled: false,
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          vertical: 12,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+            if (_filtro == FiltroImportancia.mes)
+              BarraPeriodo(
+                texto: Fmt.mesAno(_ano, _mes),
+                anterior: () => _mudarMes(-1),
+                proximo: () => _mudarMes(1),
+                dicaAnterior: 'Mês anterior',
+                dicaProximo: 'Próximo mês',
               ),
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              height: 36,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  for (final f in FiltroImportancia.values) ...[
-                    _FichaFiltro(
-                      texto: f == FiltroImportancia.mes && !mesAtual
-                          ? 'Mês selecionado'
-                          : f.rotulo,
-                      selecionada: f == _filtro,
-                      onTap: () => _mudarFiltro(f),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                ],
-              ),
-            ),
-            if (_filtro == FiltroImportancia.mes) ...[
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  IconButton(
-                    tooltip: 'Mês anterior',
-                    onPressed: () => _mudarMes(-1),
-                    icon: const Icon(Icons.chevron_left, color: Cores.texto),
-                  ),
-                  Expanded(
-                    child: Text(
-                      Fmt.mesAno(_ano, _mes),
-                      textAlign: TextAlign.center,
-                      style: Txt.corpoNegrito.copyWith(fontSize: 16),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Próximo mês',
-                    onPressed: () => _mudarMes(1),
-                    icon: const Icon(Icons.chevron_right, color: Cores.texto),
-                  ),
-                ],
-              ),
-            ],
-            const SizedBox(height: 14),
+            const SizedBox(height: Espaco.x16),
+            if (erro != null && itens != null)
+              AvisoDesatualizado(semConexao: semConexao, onTentar: _carregar),
             if (_carregando)
               const EstadoCarregando(altura: 200)
-            else if (_erro)
+            else if (erro != null && itens == null)
               EstadoErro(
-                mensagem: 'Não foi possível carregar suas importâncias. Tente novamente',
+                mensagem: 'Não foi possível carregar suas importâncias.',
+                semConexao: semConexao,
                 onTentar: _carregar,
               )
             else if (itens != null && itens.isEmpty)
-              Cartao(
-                child:
-                    (_termo.trim().isEmpty &&
-                        _filtro == FiltroImportancia.todos)
-                    ? EstadoVazio(
-                        mensagem:
-                            'Você ainda não cadastrou nenhuma importância',
-                        acao: 'Nova importância',
-                        onAcao: () => abrirFormImportancia(context),
-                        icone: Icons.event_outlined,
-                      )
-                    : const EstadoVazio(
-                        mensagem: 'Nenhuma importância encontrada para os filtros selecionados',
-                        icone: Icons.search_off,
-                      ),
-              )
+              (_termo.trim().isEmpty && !filtrado)
+                  ? const EstadoVazio(
+                      mensagem: 'Nenhuma importância ainda',
+                      porque:
+                          'Cadastre contas e compromissos para ser '
+                          'avisado no dia.',
+                      icone: Icons.event_outlined,
+                    )
+                  : EstadoVazio(
+                      mensagem: 'Nada encontrado',
+                      porque:
+                          'Nenhuma importância combina com a busca ou os '
+                          'filtros.',
+                      acao: 'Limpar filtros',
+                      onAcao: _limparTudo,
+                      icone: Icons.search_off,
+                    )
             else if (itens != null)
               ..._grupos(itens, hoje),
           ],
@@ -359,157 +304,36 @@ class _ImportanciasScreenState extends State<ImportanciasScreen> {
     final concluidas = itens.where((i) => i.concluida).toList();
 
     final w = <Widget>[];
-    void grupo(
-      String titulo,
-      Color cor,
-      List<Importancia> l, {
-      String? sufixo,
-    }) {
+    void grupo(String titulo, List<Importancia> l) {
       if (l.isEmpty) return;
+      w.add(TituloSecao('$titulo · ${Fmt.pluralImportancias(l.length)}'));
       w.add(
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(titulo, style: Txt.secao.copyWith(color: cor, fontSize: 19)),
-              const Spacer(),
-              Text(
-                sufixo ?? Fmt.pluralImportancias(l.length),
-                style: Txt.rotulo.copyWith(fontSize: 13),
+        Secao(
+          children: [
+            for (final i in l)
+              _ItemImportancia(
+                imp: i,
+                hoje: hoje,
+                destaque: i.id == _destaqueId,
               ),
-            ],
-          ),
+          ],
         ),
       );
-      w.add(_CartaoLista(itens: l, hoje: hoje, destaqueId: _destaqueId));
-      w.add(const SizedBox(height: 20));
+      w.add(const SizedBox(height: Espaco.x24));
     }
 
-    grupo('Atrasadas', Cores.perigo, atrasadas);
-    grupo('Hoje', Cores.texto, doDia);
-
-    if (proximas.isNotEmpty) {
-      // Próximas, subdivididas por mês.
-      final porMes = <String, List<Importancia>>{};
-      for (final i in proximas) {
-        porMes.putIfAbsent('${i.data.year}-${i.data.month}', () => []).add(i);
-      }
-      var primeiro = true;
-      for (final l in porMes.values) {
-        final rotulo =
-            '${Fmt.mesAnoData(l.first.data)} · ${Fmt.pluralImportancias(l.length)}';
-        if (primeiro) {
-          w.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text('Próximas', style: Txt.secao.copyWith(fontSize: 19)),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      rotulo,
-                      textAlign: TextAlign.right,
-                      style: Txt.rotulo.copyWith(fontSize: 13),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-          primeiro = false;
-        } else {
-          w.add(
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Text(rotulo, style: Txt.rotulo.copyWith(fontSize: 13)),
-              ),
-            ),
-          );
-        }
-        w.add(_CartaoLista(itens: l, hoje: hoje, destaqueId: _destaqueId));
-        w.add(const SizedBox(height: 16));
-      }
-      w.add(const SizedBox(height: 4));
+    grupo('Atrasadas', atrasadas);
+    grupo('Hoje', doDia);
+    // Próximas, uma seção por mês.
+    final porMes = <String, List<Importancia>>{};
+    for (final i in proximas) {
+      porMes.putIfAbsent('${i.data.year}-${i.data.month}', () => []).add(i);
     }
-
-    grupo('Concluídas', Cores.texto, concluidas);
+    for (final l in porMes.values) {
+      grupo(Fmt.mesAnoData(l.first.data), l);
+    }
+    grupo('Concluídas', concluidas);
     return w;
-  }
-}
-
-class _FichaFiltro extends StatelessWidget {
-  const _FichaFiltro({
-    required this.texto,
-    required this.selecionada,
-    required this.onTap,
-  });
-  final String texto;
-  final bool selecionada;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selecionada,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: selecionada ? Cores.selecionado : Cores.cartao,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: selecionada ? Cores.primaria : Colors.transparent,
-            ),
-          ),
-          child: Text(
-            texto,
-            style: Txt.corpoNegrito.copyWith(
-              fontSize: 13.5,
-              color: selecionada ? Cores.primaria : Cores.textoSuave,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CartaoLista extends StatelessWidget {
-  const _CartaoLista({
-    required this.itens,
-    required this.hoje,
-    this.destaqueId,
-  });
-  final List<Importancia> itens;
-  final DateTime hoje;
-  final String? destaqueId;
-
-  @override
-  Widget build(BuildContext context) {
-    return Cartao(
-      raio: 22,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-      child: Column(
-        children: [
-          for (var i = 0; i < itens.length; i++) ...[
-            if (i > 0) const Divider(height: 1, color: Cores.borda),
-            _ItemImportancia(
-              imp: itens[i],
-              hoje: hoje,
-              destaque: itens[i].id == destaqueId,
-            ),
-          ],
-        ],
-      ),
-    );
   }
 }
 
@@ -526,129 +350,34 @@ class _ItemImportancia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final prazo = PrazoImportancia.de(imp, hoje);
-    final partes = <String>[
-      if (imp.descricao.isNotEmpty) imp.descricao,
-      imp.categoria,
-      Fmt.data(imp.data) +
-          (imp.horario != null ? ' · ${Fmt.hora(imp.horario!)}' : ''),
-      imp.concluida ? 'Concluída' : 'Pendente',
-    ];
+    final secundario = Tipo.secundario.copyWith(
+      color: context.cores.textoSecundario,
+    );
+    final quando = imp.horario == null
+        ? Fmt.data(imp.data)
+        : '${Fmt.data(imp.data)} · ${Fmt.hora(imp.horario!)}';
     final valor = imp.paga
-        ? null
+        ? Fmt.moeda(imp.valorPago ?? imp.valorPrevisto)
         : (imp.temDespesa ? Fmt.moeda(imp.valorPrevisto) : null);
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      decoration: BoxDecoration(
-        color: destaque
-            ? Cores.selecionado.withValues(alpha: 0.6)
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => abrirDetalheImportancia(context, imp.id),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              IconeQuadrado(
-                imp.concluida
-                    ? Icons.check
-                    : (prazo != null && prazo.cor == Cores.perigo
-                          ? Icons.credit_card_outlined
-                          : (Fmt.mesmoDia(imp.data, hoje)
-                                ? Icons.calendar_today_outlined
-                                : Categorias.icone(imp.categoria))),
-                cor: imp.concluida
-                    ? Cores.sucesso
-                    : (prazo != null && prazo.cor == Cores.perigo
-                          ? Cores.perigo
-                          : (Fmt.mesmoDia(imp.data, hoje)
-                                ? Cores.alerta
-                                : Cores.primaria)),
-                tamanho: 38,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      imp.nome,
-                      style: Txt.corpoNegrito.copyWith(
-                        fontSize: 16.5,
-                        height: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text.rich(
-                      TextSpan(
-                        style: Txt.pequeno.copyWith(
-                          fontSize: 12.5,
-                          height: 1.35,
-                        ),
-                        children: [
-                          TextSpan(
-                            text:
-                                '${partes.take(partes.length - 1).join(' · ')} · ',
-                          ),
-                          TextSpan(
-                            text: partes.last,
-                            style: TextStyle(
-                              color: imp.concluida
-                                  ? Cores.sucesso
-                                  : Cores.textoSuave,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (imp.periodicidade != Periodicidade.nenhuma)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          imp.periodicidade.textoRepete,
-                          style: Txt.pequeno.copyWith(
-                            color: Cores.primaria,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (imp.paga)
-                    Text(
-                      Fmt.moeda(imp.valorPago ?? imp.valorPrevisto),
-                      style: Txt.corpoNegrito.copyWith(fontSize: 15.5),
-                    )
-                  else if (valor != null)
-                    Text(
-                      valor,
-                      style: Txt.corpoNegrito.copyWith(fontSize: 15.5),
-                    )
-                  else
-                    Text(
-                      'Sem despesa',
-                      style: Txt.pequeno.copyWith(fontSize: 13),
-                    ),
-                  const SizedBox(height: 3),
-                  if (imp.paga)
-                    const TextoSituacao('Pago', Cores.sucesso, tamanho: 12.5)
-                  else if (prazo != null)
-                    TextoSituacao(prazo.texto, prazo.cor, tamanho: 12.5),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+    return LinhaLista(
+      titulo: imp.nome,
+      destaque: destaque,
+      detalhes: [
+        Text('${imp.categoria} · $quando', style: secundario),
+        if (imp.descricao.isNotEmpty) Text(imp.descricao, style: secundario),
+        if (imp.periodicidade != Periodicidade.nenhuma)
+          Text(imp.periodicidade.textoRepete, style: secundario),
+        if (valor == null) Text('Sem despesa', style: secundario),
+        if (imp.paga)
+          const Situacao('Pago', Tom.sucesso)
+        else if (imp.concluida)
+          const Situacao('Concluída', Tom.sucesso)
+        else if (prazo != null)
+          Situacao(prazo.texto, prazo.tom),
+        if (destaque) const Situacao('Salva agora', Tom.informacao),
+      ],
+      valor: valor == null ? null : Text(valor, style: Tipo.corpoForte),
+      onTap: () => abrirDetalheImportancia(context, imp.id),
     );
   }
 }

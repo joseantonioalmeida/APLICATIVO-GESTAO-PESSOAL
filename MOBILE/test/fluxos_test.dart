@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:minhavida/core/formatadores.dart';
-import 'package:minhavida/data/repositorio_memoria.dart';
-import 'package:minhavida/models/modelos.dart';
-import 'package:minhavida/widgets/comuns.dart';
-import 'package:minhavida/shell/rotas.dart';
+import 'package:agefin/core/formatadores.dart';
+import 'package:agefin/data/repositorio_memoria.dart';
+import 'package:agefin/models/modelos.dart';
+import 'package:agefin/widgets/comuns.dart';
+import 'package:agefin/shell/rotas.dart';
 
 import 'apoio/app_teste.dart';
 

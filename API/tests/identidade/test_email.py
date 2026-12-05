@@ -23,11 +23,11 @@ TIMEOUT_S = 7.0
 CORPO_ESPERADO = (
     "Olá, Maria da Silva.\n"
     "Recebemos uma solicitação para redefinir a senha de sua conta "
-    "MinhaVida.\n"
+    "Agefin.\n"
     "00012345\n"
     "Insira este código para concluir a redefinição.\n"
     "Obrigado por nos ajudar a manter sua conta segura.\n"
-    "Equipe MinhaVida.\n"
+    "Equipe Agefin.\n"
 )
 
 
@@ -171,7 +171,7 @@ async def test_enviador_smtp(
         assert cliente.contexto.verify_mode == ssl.CERT_REQUIRED
         assert cliente.contexto.check_hostname
     assert cliente.mensagem["To"] == ENDERECO_SENTINELA
-    assert cliente.mensagem["From"] == "MinhaVida <nao-responda@exemplo.com>"
+    assert cliente.mensagem["From"] == "Agefin <nao-responda@exemplo.com>"
 
 
 def test_mensagem_codigo() -> None:

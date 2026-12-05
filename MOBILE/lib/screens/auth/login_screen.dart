@@ -66,7 +66,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
-      topo: 76,
+      topo: Espaco.x32,
       rodape: RodapeLink(
         texto: 'Não tem uma conta?',
         link: 'Registrar-se',
@@ -77,17 +77,16 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
       children: [
         const Center(child: Logotipo()),
-        const SizedBox(height: 44),
-        const Text('Bem-vindo de volta', style: Txt.titulo),
-        const SizedBox(height: 10),
+        const SizedBox(height: Espaco.x32),
+        const Text('Entrar na sua conta', style: Tipo.tituloTela),
+        const SizedBox(height: Espaco.x8),
         Text(
-          'Entre para continuar organizando seu dia.',
-          style: Txt.subtitulo.copyWith(fontSize: 17),
+          'Veja suas atividades, contas e saldo.',
+          style: Tipo.corpo.copyWith(color: context.cores.textoSecundario),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: Espaco.x24),
         CampoTexto(
           rotulo: 'E-mail',
-          dica: 'voce@email.com',
           controller: _email,
           icone: Icons.mail_outline,
           teclado: TextInputType.emailAddress,
@@ -99,7 +98,6 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 16),
         CampoSenha(
           rotulo: 'Senha',
-          dica: 'Sua senha',
           controller: _senha,
           icone: Icons.lock_outline,
           erro: _erroSenha,
@@ -107,27 +105,22 @@ class _LoginScreenState extends State<LoginScreen> {
           onSubmitted: (_) => _entrar(),
           onChanged: (_) => setState(() => _erroSenha = null),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: Espaco.x4),
         Align(
           alignment: Alignment.centerRight,
-          child: GestureDetector(
-            onTap: () => Navigator.push(
+          child: TextButton(
+            onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const EsqueceuSenhaScreen()),
             ),
-            child: Text('Esqueceu a senha?', style: Txt.link),
+            child: const Text('Esqueceu a senha?'),
           ),
         ),
-        if (_erroGeral != null) ...[
-          const SizedBox(height: 14),
-          Text(
-            _erroGeral!,
-            style: Txt.pequeno.copyWith(color: Cores.perigo, fontSize: 13),
-          ),
-        ],
-        const SizedBox(height: 16),
+        if (_erroGeral != null) TextoAjuda(_erroGeral!, erro: true),
+        const SizedBox(height: Espaco.x16),
         BotaoPrimario(
           texto: 'Entrar',
+          textoCarregando: 'Entrando…',
           carregando: _enviando,
           onPressed: _entrar,
         ),

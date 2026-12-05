@@ -2,11 +2,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:minhavida/app.dart';
-import 'package:minhavida/avisos/avisos_aparelho.dart';
-import 'package:minhavida/data/repositorio_memoria.dart';
-import 'package:minhavida/models/modelos.dart';
-import 'package:minhavida/state/app_scope.dart';
+import 'package:agefin/app.dart';
+import 'package:agefin/avisos/avisos_aparelho.dart';
+import 'package:agefin/data/repositorio_memoria.dart';
+import 'package:agefin/models/modelos.dart';
+import 'package:agefin/state/app_scope.dart';
 
 import 'apoio/app_teste.dart';
 
@@ -64,11 +64,7 @@ Future<RepositorioMemoria> _abrir(
   final repo = RepositorioMemoria(relogio: _relogio);
   if (logado) await repo.entrar('julio@email.com', 'Senha@123');
   await t.pumpWidget(
-    MinhaVidaApp(
-      repositorio: repo,
-      relogio: _relogio,
-      avisosAparelho: aparelho,
-    ),
+    AgefinApp(repositorio: repo, relogio: _relogio, avisosAparelho: aparelho),
   );
   await assentar(t);
   return repo;
@@ -183,7 +179,7 @@ void main() {
       _escopo(t).aoSair();
       await assentar(t);
       expect(aparelho.limpezas, 1);
-      expect(find.text('Bem-vindo de volta'), findsOneWidget);
+      expect(find.text('Entrar na sua conta'), findsOneWidget);
     });
 
     testWidgets('sino acende no horário do aviso, sem esperar o minuto', (
@@ -305,7 +301,7 @@ void main() {
         ),
       );
       await _abrir(t, aparelho, logado: false);
-      expect(find.text('Bem-vindo de volta'), findsOneWidget);
+      expect(find.text('Entrar na sua conta'), findsOneWidget);
       expect(find.byType(BottomSheet), findsNothing);
 
       await t.enterText(find.byType(TextField).at(0), 'julio@email.com');

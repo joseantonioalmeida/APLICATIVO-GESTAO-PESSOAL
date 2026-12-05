@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/categorias.dart';
 import '../../core/formatadores.dart';
 import '../../core/theme.dart';
+import '../../data/cliente_api.dart' show mensagemSemConexao;
 import '../../models/modelos.dart';
 import '../../shell/rotas.dart';
 import '../../state/app_scope.dart';
@@ -41,7 +42,7 @@ class _MovimentacoesScreenState extends State<MovimentacoesScreen> {
   int _total = 0;
   bool _carregando = true;
   bool _carregandoMais = false;
-  bool _erro = false;
+  Object? _erro;
   int _geracao = 0;
   AppScope? _escopo;
   bool _iniciado = false;
@@ -86,7 +87,7 @@ class _MovimentacoesScreenState extends State<MovimentacoesScreen> {
     final qtd = preservar ? _itens.length : 0;
     setState(() {
       _carregando = !preservar || _itens.isEmpty;
-      _erro = false;
+      _erro = null;
     });
     try {
       final c = await e.repositorio.consultarMovimentacoes(
@@ -99,10 +100,15 @@ class _MovimentacoesScreenState extends State<MovimentacoesScreen> {
         _total = c.total;
         _carregando = false;
       });
-    } catch (_) {
+    } catch (er) {
       if (!mounted || g != _geracao) return;
       setState(() {
-        _erro = true;
+        _erro = er;
+        // Só uma atualização do mesmo filtro mantém a lista na tela.
+        if (!preservar) {
+          _itens = [];
+          _total = 0;
+        }
         _carregando = false;
       });
     }
@@ -138,6 +144,7 @@ class _MovimentacoesScreenState extends State<MovimentacoesScreen> {
   }
 
   void _limpar() {
+    _debounce?.cancel();
     _busca.clear();
     setState(() {
       _termo = '';
@@ -147,39 +154,51 @@ class _MovimentacoesScreenState extends State<MovimentacoesScreen> {
     _carregar();
   }
 
-  void _escolherTipo(TipoMov? t) {
-    setState(() {
-      _tipo = t;
-      // Limpa filtros incompatíveis: categoria de despesa x tipo receita.
-      if (t == TipoMov.receita &&
-          _categoria != null &&
-          !Categorias.receitas.contains(_categoria)) {
-        _categoria = null;
-      }
-      if (t == TipoMov.despesa &&
-          _categoria != null &&
-          !Categorias.despesas.contains(_categoria)) {
-        _categoria = null;
-      }
-    });
-    _carregar();
-  }
+  static List<String> _categoriasDe(TipoMov? tipo) => switch (tipo) {
+    TipoMov.receita => Categorias.receitas,
+    TipoMov.despesa => Categorias.despesas,
+    null => {...Categorias.despesas, ...Categorias.receitas}.toList()..sort(),
+  };
 
-  Future<void> _escolherCategoria() async {
-    final lista = switch (_tipo) {
-      TipoMov.receita => Categorias.receitas,
-      TipoMov.despesa => Categorias.despesas,
-      null => {...Categorias.despesas, ...Categorias.receitas}.toList()..sort(),
-    };
-    final r = await escolherOpcao<String>(
+  Future<void> _filtrar() async {
+    final r = await abrirFiltros<(TipoMov?, String?)>(
       context,
-      titulo: 'Categoria',
-      opcoes: ['Todas', ...lista],
-      rotuloDe: (c) => c,
-      atual: _categoria ?? 'Todas',
+      inicial: (_tipo, _categoria),
+      limpo: (null, null),
+      textoAplicar: 'Mostrar movimentações',
+      construir: (ctx, v, mudar) => [
+        GrupoFiltro(
+          'Tipo',
+          child: Segmentado<TipoMov?>(
+            opcoes: const [null, TipoMov.receita, TipoMov.despesa],
+            valor: v.$1,
+            rotuloDe: (t) => switch (t) {
+              null => 'Todas',
+              TipoMov.receita => 'Receitas',
+              TipoMov.despesa => 'Despesas',
+            },
+            // Categoria de um tipo não vale para o outro.
+            aoMudar: (t) =>
+                mudar((t, _categoriasDe(t).contains(v.$2) ? v.$2 : null)),
+          ),
+        ),
+        GrupoFiltro(
+          'Categoria',
+          child: CampoSelecao<String>(
+            titulo: 'Categoria',
+            valor: v.$2 ?? 'Todas',
+            opcoes: ['Todas', ..._categoriasDe(v.$1)],
+            rotuloDe: (c) => c,
+            aoEscolher: (c) => mudar((v.$1, c == 'Todas' ? null : c)),
+          ),
+        ),
+      ],
     );
-    if (r == null) return;
-    setState(() => _categoria = r == 'Todas' ? null : r);
+    if (r == null || !mounted) return;
+    setState(() {
+      _tipo = r.$1;
+      _categoria = r.$2;
+    });
     _carregar();
   }
 
@@ -204,260 +223,134 @@ class _MovimentacoesScreenState extends State<MovimentacoesScreen> {
   @override
   Widget build(BuildContext context) {
     final filtrado = _filtro.filtrado;
+    final erro = _erro;
+    final semConexao = erro is ErroApp && erro.mensagem == mensagemSemConexao;
+    final ativos = [
+      if (_tipo != null)
+        FiltroAtivo(_tipo == TipoMov.receita ? 'Receitas' : 'Despesas', () {
+          setState(() => _tipo = null);
+          _carregar();
+        }),
+      if (_categoria != null)
+        FiltroAtivo(_categoria!, () {
+          setState(() => _categoria = null);
+          _carregar();
+        }),
+    ];
+    final palavra = _total == 1 ? 'movimentação' : 'movimentações';
     return Scaffold(
+      appBar: AppBar(
+        leading: const BotaoVoltar(),
+        title: Semantics(header: true, child: const Text('Movimentações')),
+      ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: Row(
-                children: [
-                  const BotaoVoltar(),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Movimentações', style: Txt.tituloForm),
-                        Text(
-                          Fmt.mesAno(widget.ano, widget.mes),
-                          style: Txt.rotulo,
-                        ),
-                      ],
+        top: false,
+        child: RefreshIndicator(
+          onRefresh: () => _carregar(preservar: true),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(
+              Espaco.tela,
+              Espaco.x8,
+              Espaco.tela,
+              Espaco.x24,
+            ),
+            children: [
+              Text(Fmt.mesAno(widget.ano, widget.mes), style: Tipo.titulo),
+              const SizedBox(height: Espaco.x12),
+              BuscaComFiltros(
+                busca: CampoTexto(
+                  dica: 'Buscar',
+                  icone: Icons.search,
+                  controller: _busca,
+                  alturaCampo: alturaAcao,
+                  acao: TextInputAction.search,
+                  onChanged: (t) {
+                    _debounce?.cancel();
+                    _debounce = Timer(const Duration(milliseconds: 300), () {
+                      if (!mounted) return;
+                      setState(() => _termo = t);
+                      _carregar();
+                    });
+                  },
+                ),
+                botao: BotaoFiltros(ativos: ativos.length, onTap: _filtrar),
+              ),
+              ResumoFiltros(filtros: ativos),
+              const SizedBox(height: Espaco.x12),
+              if (!_carregando && _total > 0)
+                Padding(
+                  padding: const EdgeInsets.only(
+                    left: Espaco.x4,
+                    bottom: Espaco.x8,
+                  ),
+                  child: Text(
+                    filtrado
+                        ? '$_total $palavra '
+                              '${_total == 1 ? 'encontrada' : 'encontradas'}'
+                        : '$_total $palavra no mês',
+                    style: Tipo.secundario.copyWith(
+                      color: context.cores.textoSecundario,
                     ),
                   ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: RefreshIndicator(
-                color: Cores.primaria,
-                backgroundColor: Cores.cartao,
-                onRefresh: _carregar,
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                ),
+              if (erro != null && _itens.isNotEmpty)
+                AvisoDesatualizado(
+                  semConexao: semConexao,
+                  onTentar: () => _carregar(preservar: true),
+                ),
+              if (_carregando)
+                const EstadoCarregando(altura: 200)
+              else if (erro != null && _itens.isEmpty)
+                EstadoErro(
+                  mensagem: 'Não foi possível carregar suas movimentações.',
+                  semConexao: semConexao,
+                  onTentar: _carregar,
+                )
+              else if (_itens.isEmpty)
+                filtrado
+                    ? EstadoVazio(
+                        mensagem: 'Nada encontrado',
+                        porque:
+                            'Nenhuma movimentação combina com a busca ou os '
+                            'filtros.',
+                        acao: 'Limpar filtros',
+                        onAcao: _limpar,
+                        icone: Icons.search_off,
+                      )
+                    : EstadoVazio(
+                        mensagem: 'Nenhuma movimentação neste mês',
+                        porque: 'Registre o que você recebeu ou pagou.',
+                        acao: 'Cadastrar receita',
+                        onAcao: () => abrirFormReceita(context),
+                        icone: Icons.receipt_long_outlined,
+                      )
+              else ...[
+                Secao(
                   children: [
-                    CaixaCampo(
-                      altura: 44,
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.search,
-                            size: 19,
-                            color: Cores.textoSuave,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: TextField(
-                              controller: _busca,
-                              onChanged: (t) {
-                                _debounce?.cancel();
-                                _debounce = Timer(
-                                  const Duration(milliseconds: 300),
-                                  () {
-                                    if (!mounted) return;
-                                    setState(() => _termo = t);
-                                    _carregar();
-                                  },
-                                );
-                              },
-                              style: Txt.corpo.copyWith(fontSize: 15),
-                              cursorColor: Cores.primaria,
-                              decoration: InputDecoration(
-                                hintText: 'Buscar movimentação',
-                                hintStyle: Txt.corpo.copyWith(
-                                  fontSize: 15,
-                                  color: Cores.dica,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                                border: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                filled: false,
-                                isDense: true,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 12,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        for (final (t, nome) in [
-                          (null, 'Todas'),
-                          (TipoMov.receita, 'Receitas'),
-                          (TipoMov.despesa, 'Despesas'),
-                        ]) ...[
-                          GestureDetector(
-                            onTap: () => _escolherTipo(t),
-                            child: Container(
-                              height: 36,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: _tipo == t
-                                    ? Cores.selecionado
-                                    : Cores.cartao,
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(
-                                  color: _tipo == t
-                                      ? Cores.primaria
-                                      : Colors.transparent,
-                                ),
-                              ),
-                              child: Text(
-                                nome,
-                                style: Txt.corpoNegrito.copyWith(
-                                  fontSize: 13.5,
-                                  color: _tipo == t
-                                      ? Cores.primaria
-                                      : Cores.textoSuave,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                        ],
-                        const Spacer(),
-                        GestureDetector(
-                          onTap: _escolherCategoria,
-                          child: Container(
-                            height: 36,
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              color: _categoria != null
-                                  ? Cores.selecionado
-                                  : Cores.cartao,
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(
-                                color: _categoria != null
-                                    ? Cores.primaria
-                                    : Colors.transparent,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.tune,
-                                  size: 16,
-                                  color: Cores.textoSuave,
-                                ),
-                                const SizedBox(width: 5),
-                                ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    maxWidth: 84,
-                                  ),
-                                  child: Text(
-                                    _categoria ?? 'Categoria',
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Txt.corpoNegrito.copyWith(
-                                      fontSize: 13,
-                                      color: _categoria != null
-                                          ? Cores.primaria
-                                          : Cores.textoSuave,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            filtrado
-                                ? '$_total encontrada(s) · com filtros'
-                                : '$_total no mês · sem filtros',
-                            style: Txt.rotulo.copyWith(fontSize: 13),
-                          ),
-                        ),
-                        if (filtrado)
-                          GestureDetector(
-                            onTap: _limpar,
-                            child: Text(
-                              'Limpar filtros',
-                              style: Txt.link.copyWith(fontSize: 13),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    if (_carregando)
-                      const EstadoCarregando(altura: 200)
-                    else if (_erro)
-                      EstadoErro(
-                        mensagem: 'Não foi possível carregar seus dados financeiros. Tente novamente',
-                        onTentar: _carregar,
-                      )
-                    else if (_itens.isEmpty)
-                      Cartao(
-                        child: EstadoVazio(
-                          mensagem: filtrado
-                              ? 'Nenhuma movimentação encontrada para os filtros selecionados'
-                              : 'Nenhuma movimentação cadastrada neste mês',
-                          acao: filtrado
-                              ? 'Limpar filtros'
-                              : 'Cadastrar receita',
-                          onAcao: filtrado
-                              ? _limpar
-                              : () => abrirFormReceita(context),
-                          icone: Icons.receipt_long_outlined,
-                        ),
-                      )
-                    else
-                      Cartao(
-                        raio: 22,
-                        padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
-                        child: Column(
-                          children: [
-                            for (var i = 0; i < _itens.length; i++) ...[
-                              if (i > 0) const DivisorFino(),
-                              LinhaMovimentacao(
-                                mov: _itens[i],
-                                detalhada: true,
-                                onTap: () => abrirDetalheMovimentacao(
-                                  context,
-                                  _itens[i].id,
-                                ),
-                                onMenu: (v) => v == 'editar'
-                                    ? abrirFormMovimentacao(context, _itens[i])
-                                    : _excluir(_itens[i]),
-                              ),
-                            ],
-                            if (_itens.length < _total)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 8,
-                                ),
-                                child: _carregandoMais
-                                    ? const EstadoCarregando(altura: 40)
-                                    : TextButton(
-                                        onPressed: _carregarMais,
-                                        child: Text(
-                                          'Carregar mais (${_total - _itens.length})',
-                                          style: Txt.link,
-                                        ),
-                                      ),
-                              ),
-                          ],
-                        ),
+                    for (final m in _itens)
+                      LinhaMovimentacao(
+                        mov: m,
+                        detalhada: true,
+                        onTap: () => abrirDetalheMovimentacao(context, m.id),
+                        onMenu: (v) => v == 'editar'
+                            ? abrirFormMovimentacao(context, m)
+                            : _excluir(m),
                       ),
                   ],
                 ),
-              ),
-            ),
-          ],
+                if (_itens.length < _total)
+                  _carregandoMais
+                      ? const EstadoCarregando(altura: 64)
+                      : TextButton(
+                          onPressed: _carregarMais,
+                          child: Text(
+                            'Carregar mais (${_total - _itens.length})',
+                          ),
+                        ),
+              ],
+            ],
+          ),
         ),
       ),
     );

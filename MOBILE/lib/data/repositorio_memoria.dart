@@ -949,8 +949,7 @@ class RepositorioMemoria implements Repositorio {
   // ========================================================== Assistente
   // A interpretação da fala acontece no servidor (Claude); sem API, avisa.
   static const _semAssistente = ErroApp(
-    'A assistente de voz precisa do servidor. '
-    'No modo demonstração, use o formulário.',
+    'A assistente de voz não funciona no modo demonstração. Use o formulário.',
     codigo: 'ASSISTENTE_INDISPONIVEL',
   );
 

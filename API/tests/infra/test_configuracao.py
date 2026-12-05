@@ -151,7 +151,7 @@ def test_guarda_recusa_banco_alheio(
 ) -> None:
     with pytest.raises(RuntimeError, match="banco descartável"):
         garantir_banco_descartavel(
-            "postgresql+psycopg://u:p@outro:5432/minhavida_teste",
+            "postgresql+psycopg://u:p@outro:5432/agefin_teste",
             container_postgres,
         )
 

@@ -10,7 +10,7 @@ from api_gestao_pessoal.settings import Settings
 
 from ..conftest import FabricaCliente
 
-URL_APK = "https://github.com/exemplo/minhavida/releases/download/v0.2.0/MinhaVida-0.2.0.apk"
+URL_APK = "https://github.com/exemplo/agefin/releases/download/v0.2.0/Agefin-0.2.0.apk"
 ROTA = "/api/v1/app/versao"
 
 

@@ -1,4 +1,4 @@
-# Plano de arquitetura da assistente de voz do MinhaVida
+# Plano de arquitetura da assistente de voz do Agefin
 
 Proposta registrada em 23 de novembro de 2026. A primeira entrega proposta é cadastrar uma atividade inteira por voz em um aparelho Android. O escopo completo inclui atividades, importâncias, receitas e despesas, com validação posterior em web e iOS.
 
@@ -62,13 +62,13 @@ As operações propostas para a API são **iniciar**, **responder** e **cancelar
 
 ## Infraestrutura, privacidade e custos
 
-Durante o desenvolvimento, usar FastAPI e PostgreSQL no computador local. A mesma arquitetura pode ser hospedada posteriormente no Fly.io. A chave da API da OpenAI fica apenas no servidor, em configuração local ou em segredo da hospedagem. Informar ao usuário, ao ativar o microfone, que a fala será enviada ao provedor para transcrição. Descartar o áudio no MinhaVida após processá-lo. Para acompanhar o piloto, medir duração, falhas, latência e custo por cadastro concluído, sem registrar o áudio ou o conteúdo financeiro nos logs técnicos.
+Durante o desenvolvimento, usar FastAPI e PostgreSQL no computador local. A mesma arquitetura pode ser hospedada posteriormente no Fly.io. A chave da API da OpenAI fica apenas no servidor, em configuração local ou em segredo da hospedagem. Informar ao usuário, ao ativar o microfone, que a fala será enviada ao provedor para transcrição. Descartar o áudio no Agefin após processá-lo. Para acompanhar o piloto, medir duração, falhas, latência e custo por cadastro concluído, sem registrar o áudio ou o conteúdo financeiro nos logs técnicos.
 
 A referência consultada para o planejamento foi **US$ 0,003 por minuto de áudio transcrito**. Mil cadastros com 30 segundos de fala capturada cada correspondem a 500 minutos, ou aproximadamente **US$ 1,50 apenas em transcrição**. Somar o consumo do modelo de texto e a hospedagem para estimar o total. A síntese de voz do aparelho evita a cobrança de uma chamada de síntese à OpenAI a cada pergunta. Revisar os preços antes de liberar o piloto. [Preços da API](https://developers.openai.com/api/docs/pricing)
 
 ## Treinamento e avaliação
 
-Começar com instruções em português, exemplos e esquema de saída estruturada. Usar o vocabulário do próprio MinhaVida. “Me lembra do aluguel dia dez”, “paguei o aluguel hoje” e “recebi o aluguel hoje” devem levar, respectivamente, à investigação de um compromisso, uma despesa e uma receita. Se a fala permitir mais de uma interpretação, fazer uma pergunta curta que distinga as opções.
+Começar com instruções em português, exemplos e esquema de saída estruturada. Usar o vocabulário do próprio Agefin. “Me lembra do aluguel dia dez”, “paguei o aluguel hoje” e “recebi o aluguel hoje” devem levar, respectivamente, à investigação de um compromisso, uma despesa e uma receita. Se a fala permitir mais de uma interpretação, fazer uma pergunta curta que distinga as opções.
 
 Montar uma bateria inicial de **80 conversas em português brasileiro** distribuídas entre os quatro cadastros. Incluir áudio de pessoas com sotaques variados, nomes próprios, valores com centavos, datas relativas, correção após o resumo, confirmação de categoria, cancelamento, ruído e perda de conexão. Registrar para cada caso a intenção esperada, os campos reconhecidos, a pergunta adequada e se houve gravação. Medir separadamente transcrição, interpretação e aplicação das regras. Reavaliar treinamento específico apenas se houver erros recorrentes de interpretação depois de ajustar os exemplos e as instruções.
 

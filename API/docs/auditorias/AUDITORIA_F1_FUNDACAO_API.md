@@ -1,4 +1,4 @@
-# Auditoria independente da F1 — Fundação técnica da API MinhaVida
+# Auditoria independente da F1 — Fundação técnica da API Agefin
 
 | Campo | Valor |
 | --- | --- |
@@ -19,7 +19,7 @@ A implementação segue o Prompt F1 em quase todos os pontos. Os 20 CTs passam c
 
 | Achado | Resumo | Origem demonstrada |
 | --- | --- | --- |
-| ACH-MV-F1-001 | O gate obrigatório `ruff format --check .` falha. A falha **já existia no baseline**: o Ruff 0.16 com `preview = true` formata blocos Python em `.md` e acusa `docs/arquitetura/arquitetura_api_minhavida.md`, que é protegido | Ferramenta/configuração e comandos normativos. **Não** é defeito da implementação |
+| ACH-MV-F1-001 | O gate obrigatório `ruff format --check .` falha. A falha **já existia no baseline**: o Ruff 0.16 com `preview = true` formata blocos Python em `.md` e acusa `docs/arquitetura/arquitetura_api_agefin.md`, que é protegido | Ferramenta/configuração e comandos normativos. **Não** é defeito da implementação |
 | ACH-MV-F1-002 | O log dos erros 500 de banco (`logger.exception`) grava valores de colunas. O `DETAIL` do PostgreSQL inclui `Key (col)=(valor)` e `Failing row contains (…)` com a linha inteira. Isso foi confirmado com dados sintéticos e contraria a arquitetura §3.4 (aceita) e §11 (F1+) | Contrato: o Prompt F1 §8.5, item 4, prescreveu `exception`. A implementação seguiu o prompt |
 | ACH-MV-F1-003 | A fixture `settings_teste` usa `Settings.model_validate(...)`. Na versão instalada, isso **lê o `.env` do diretório corrente e as variáveis de ambiente** em todos os campos não informados. O contrato pedia `_env_file=None`, e o relatório afirmou isolamento | Implementação (substituição sem verificação) somada a uma incompatibilidade latente do contrato (§11.1 × §9.5) |
 
@@ -37,7 +37,7 @@ O gate obrigatório falho não pode ser ignorado sob `APROVADO_COM_P3` (instruç
 | Branch | `main`, sincronizada com `origin/main` (`## main...origin/main`) |
 | HEAD | `bd2b2e0f1e4f2674b528175e535b0931badec34a`, igual ao baseline informado. Mensagem: “Baseline da F0: código inicial e documentação de arquitetura”, de 2026-10-11 19:13:38 -0300 |
 | `origin/main` | `bd2b2e0f…` (mesmo commit). O histórico tem um único commit |
-| Árvore do baseline | 22 caminhos, **idênticos por nome** à lista de `analise_projeto_minhavida.md` §3.5 (comparação por `diff`, não só pela contagem) |
+| Árvore do baseline | 22 caminhos, **idênticos por nome** à lista de `analise_projeto_agefin.md` §3.5 (comparação por `diff`, não só pela contagem) |
 | Índice do Git | Vazio (`git diff --cached` sem saída) |
 | Rastreados alterados | 7 (`.gitignore`, `pyproject.toml`, `uv.lock`, `settings.py`, `database.py`, `main.py`, `models/base.py`) |
 | Rastreados removidos | 1 (`schemas/message.py`) |
@@ -69,11 +69,11 @@ O SHA do baseline não identifica a implementação, porque a F1 não tem commit
 | --- | --- | --- |
 | `CLAUDE.md` | `565dc6b262d1bf0dfa54a712eb032606b49cb6a7aa77015a073fc682354ae473` | Vigente. Diretrizes §1–2 |
 | `docs/arquitetura/indice.md` | `0d100e6d7c95aed221878152c221b8a8dcb4dc95bb7572d41c00d5824f01777e` | Precedência §3, aprovações §4, gates §5 |
-| `docs/adr/0001_arquitetura_api_minhavida.md` | `756c944897a4ec8f990ec4bae6062cedb480c2488f4913168341c309e2b38fa2` | Parcialmente aceito: D-01–04, D-08, D-14 e D-09 só na convenção |
+| `docs/adr/0001_arquitetura_api_agefin.md` | `756c944897a4ec8f990ec4bae6062cedb480c2488f4913168341c309e2b38fa2` | Parcialmente aceito: D-01–04, D-08, D-14 e D-09 só na convenção |
 | `docs/adr/0002_identificadores_uuid.md` | `d710c7cc28685a138f615b1070976c12dd39607a2fe31af1b7b99d3035833ec8` | PROPOSTO (DEC-MV-06 pendente) |
-| `docs/arquitetura/arquitetura_api_minhavida.md` | `2a2f155e92af0fcbb06400234545974b0dff334677cea3c1c734528fc4e6b70b` | Aceita em §2, §3 (itens F1), §4.4, §5 e §10.1 (convenção) |
+| `docs/arquitetura/arquitetura_api_agefin.md` | `2a2f155e92af0fcbb06400234545974b0dff334677cea3c1c734528fc4e6b70b` | Aceita em §2, §3 (itens F1), §4.4, §5 e §10.1 (convenção) |
 | `docs/arquitetura/plano_validacao_auditoria.md` | `92d210fbcb833b19f21f8dc51d25bb000c5be8c8e861038bd2dd6eeac6ef92e5` | Aceito em §2, §3, §5 e no catálogo F1 (§4). §6–9 usados como protocolo |
-| `docs/arquitetura/analise_projeto_minhavida.md` | `44bb46f0c36437305c45c82d7c04a4fa0fe5320dd120c9f79d4d406f67b6364f` | Baseline §3.5, achados ARQ, decisões §9 |
+| `docs/arquitetura/analise_projeto_agefin.md` | `44bb46f0c36437305c45c82d7c04a4fa0fe5320dd120c9f79d4d406f67b6364f` | Baseline §3.5, achados ARQ, decisões §9 |
 | `docs/arquitetura/plano_fases_api.md` | `5f9048f750f7bbc232a68048daad2f8622f150f398d06399fa5010a2a7a26afe` | Fichas F1 e F2 |
 | `docs/arquitetura/matriz_requisitos_api.md` | `e0f9c1a485106204f5d64bf3250ef0a1239b36e672fc0f015a9339d2ef6ec09c` | Consulta |
 | `PROMPTS/PROMPT_MASTER_SONNET_5_F1_FUNDACAO_API.md` | `38386a4fdfd3ce1c4f05214cc7a327e94fe8fff6db4dcf97f7d5a354a9472785` | Prompt operacional da F1, lido integralmente |
@@ -109,7 +109,7 @@ Não encontrei aprovação posterior de DEC-MV-06 a 24: o `indice.md` está com 
 | Pyright com zero erros | `0 errors, 0 warnings, 0 informations` | Confirmada |
 | Alembic sem heads | `alembic heads`: saída vazia, rc 0 | Confirmada |
 | Compose validado | `docker compose config --quiet` com valores fictícios, rc 0. Arquivo **idêntico byte a byte** ao bloco de Prompt F1 §9.3 | Confirmada |
-| `ruff format --check .` falha por blocos Python do documento protegido | Único arquivo acusado: `docs/arquitetura/arquitetura_api_minhavida.md` (15 blocos). A falha **já existe no baseline** (§7.1) | Confirmada, com origem mais precisa |
+| `ruff format --check .` falha por blocos Python do documento protegido | Único arquivo acusado: `docs/arquitetura/arquitetura_api_agefin.md` (15 blocos). A falha **já existe no baseline** (§7.1) | Confirmada, com origem mais precisa |
 | `ruff format .` alterou o documento, que foi restaurado do HEAD com hash conferido | Bytes atuais iguais ao blob do baseline (`2a2f155e…`). O `mtime` (19:37:41) é posterior ao commit (19:13:38) e cai dentro da janela da implementação. O mecanismo foi reproduzido em cópia | Compatível. A cronologia intermediária não é verificável (ACH-MV-F1-004) |
 | `ruff format --check src tests` passa | `26 files already formatted`, rc 0. Não substitui o gate obrigatório | Confirmada |
 | Possíveis valores de colunas no `DETAIL` via `logger.exception` | Confirmado e **mais amplo** do que o relatado. Em violações de CHECK e NOT NULL, `Failing row contains (…)` grava a linha inteira (e-mail, nome e hash sintéticos) | Confirmada, agravada (ACH-MV-F1-002) |
@@ -167,14 +167,14 @@ Ambiente: uv 0.11.29, Python 3.14.6 (`.venv`), Docker Server 29.7.2. O prefixo `
 | 1 | Inventário Git (§3 da solicitação: `pwd`, `rev-parse`, `status`, `ls-tree`, `diff --stat`, `diff --name-status`, `diff --cached`, `ls-files --others`) | 0 | §2.1 | — |
 | 2 | `uv run --no-sync --frozen pytest tests/infra -q -p no:cacheprovider -rA --durations=0` | 0 | `26 passed in 11.08s`; 0 skip, 0 xfail | 15,4 s (parede) |
 | 3 | `uv run --no-sync --frozen ruff check --no-fix .` | 0 | `All checks passed!` | 0,18 s |
-| 4 | `uv run --no-sync --frozen ruff format --check .` | **1** | `1 file would be reformatted, 37 files already formatted` (o arquivo é `docs/arquitetura/arquitetura_api_minhavida.md`) | Não medida (falha na medição) |
+| 4 | `uv run --no-sync --frozen ruff format --check .` | **1** | `1 file would be reformatted, 37 files already formatted` (o arquivo é `docs/arquitetura/arquitetura_api_agefin.md`) | Não medida (falha na medição) |
 | 5 | `uv run --no-sync --frozen pyright` | 0 | `0 errors, 0 warnings, 0 informations` | 7,18 s |
 | 6 | `uv run --no-sync --frozen alembic heads` | 0 | Saída vazia (0 bytes) | 0,81 s |
 | 7 | `POSTGRES_USER=verificacao POSTGRES_PASSWORD=verificacao POSTGRES_DB=verificacao docker compose config --quiet` | 0 | Válido | — |
 | 8 | `docker image inspect --format '{{index .RepoDigests 0}}' postgres:15-alpine` | 0 | `postgres@sha256:fe0737ba566a2c5b2a28f34433c0a423261900ec17b9bf7ad115e1aae7e57f1b` (igual ao informado) | — |
 | 9 | `uv run --no-sync --frozen ruff format --check src tests` | 0 | `26 files already formatted` (complementar) | — |
 | 10 | `uv run --no-sync --frozen ruff format --check` nos outros 11 `.md` rastreados | 0 | `11 files already formatted`. Total: 26 + 11 + 1 = 38, o que confirma a composição do comando 4 | — |
-| 11 | `uv run --no-sync --frozen ruff format --diff docs/arquitetura/arquitetura_api_minhavida.md` | 1 | 15 trechos, 137 linhas removidas e 384 acrescentadas, em §3.2, §5.3, §6.1, §8.2–§8.8 e §10.1 | — |
+| 11 | `uv run --no-sync --frozen ruff format --diff docs/arquitetura/arquitetura_api_agefin.md` | 1 | 15 trechos, 137 linhas removidas e 384 acrescentadas, em §3.2, §5.3, §6.1, §8.2–§8.8 e §10.1 | — |
 | 12 | `ruff format --check --no-cache .` em cópia de `git archive bd2b2e0` (temporário) | 1 | `1 file would be reformatted, 17 files already formatted` (mesmo arquivo): a falha é **preexistente** | — |
 | 13 | `ruff check --no-fix --no-cache alembic/env.py` (diagnóstico explícito, fora do gate) | 1 | `PLC0415` em `env.py:28`, o import local exigido pelo Prompt F1 §8.7 | — |
 | 14 | `ruff format --check --no-cache alembic/env.py` e `pyright alembic/env.py` | 0 / 0 | Formatado; 0 erros | — |
@@ -194,7 +194,7 @@ Observações:
 ### 7.1. Formatação e documento protegido (ACH-MV-F1-001 e 004)
 
 1. **Configuração efetiva.** Com `[tool.ruff.format] preview = true`, o Ruff 0.16.10 formata blocos Python em Markdown. O formatador considerou 38 arquivos (26 `.py` e 12 `.md`). O lint considerou 27 (26 `.py` e `pyproject.toml`), nenhum `.md`.
-2. **Arquivos envolvidos.** Só `docs/arquitetura/arquitetura_api_minhavida.md`. Os outros 11 `.md` e os 26 `.py` já estão formatados.
+2. **Arquivos envolvidos.** Só `docs/arquitetura/arquitetura_api_agefin.md`. Os outros 11 `.md` e os 26 `.py` já estão formatados.
 3. **Proposta do formatador** (`--diff`). Reescreve 15 blocos de pseudocódigo: quebra de argumentos, linhas em branco e alinhamento de comentários. Não muda a semântica, mas muda 521 linhas e o hash de um documento canônico.
 4. **Identidade do documento.** O arquivo atual, o blob de `bd2b2e0` e o hash da Etapa A informado (`2a2f155e…`) coincidem.
 5. **Origem da falha.** A cópia do baseline falha da mesma forma, então a falha não decorre da F1. O comando normativo de implementação (`ruff format .`, Prompt F1 §14, passo 4, e `CLAUDE.md` §2) **reescreve** o documento protegido, o que foi reproduzido em cópia (hash resultante `16c9b835…`). A falha não é atribuível ao Sonnet.
@@ -323,7 +323,7 @@ Escala e estados conforme o plano de validação §7. IDs novos, sem colisão (`
 
 ### ACH-MV-F1-001 — P2 — Gate de formatação falha por Markdown protegido
 
-- **Fato:** `ruff format --check .` retorna rc 1 apenas por `docs/arquitetura/arquitetura_api_minhavida.md`. A falha é preexistente: a cópia de `bd2b2e0` também retorna rc 1.
+- **Fato:** `ruff format --check .` retorna rc 1 apenas por `docs/arquitetura/arquitetura_api_agefin.md`. A falha é preexistente: a cópia de `bd2b2e0` também retorna rc 1.
 - **Fonte normativa:** Prompt F1 §12 (aceite: Ruff limpo) e §14, passo 7; plano §5.1; `CLAUDE.md` §2; Prompt F1 §7.4 (documentos protegidos).
 - **Evidência:** comandos 4 e 9–12 (§6) e §7.1.
 - **Impacto:** o gate obrigatório não passa sem alterar documento ou configuração protegidos, e o comando de implementação reescreve o documento canônico a cada execução. Bloqueia a F1 e toda fase futura que use o mesmo gate.
@@ -365,7 +365,7 @@ Escala e estados conforme o plano de validação §7. IDs novos, sem colisão (`
 
 ### ACH-MV-F1-004 — P3 — Alteração temporária de documento protegido
 
-- **Fato:** `docs/arquitetura/arquitetura_api_minhavida.md` foi escrito durante a implementação (`mtime` de 19:37:41 -0300) e tem hoje os bytes do baseline.
+- **Fato:** `docs/arquitetura/arquitetura_api_agefin.md` foi escrito durante a implementação (`mtime` de 19:37:41 -0300) e tem hoje os bytes do baseline.
 - **Fonte normativa:** Prompt F1 §7.4 e §12. O comando prescrito no §14, passo 4, causa a escrita.
 - **Evidência:** §7.1, itens 5 e 6.
 - **Limite:** conteúdo intermediário e duração não verificáveis.
@@ -490,10 +490,10 @@ Condição em relação a `bd2b2e0`. A coluna “baseline” traz o SHA-256 do b
 | `alembic/script.py.mako` | criado | `—` | `b37123fcbbe9acb6a1890d253752bc7e4cebb2d787e6a0fb35387f99907eafba` |
 | `alembic/versions/.gitkeep` | criado | `—` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | `compose.yaml` | criado (não rastreado por decisão; substitui o arquivo de partida) | `—` | `bb1d211f5a498400c8ff4e0a4c54da2d6e6647e2c7069fdc3775558dfdcbf997` |
-| `docs/adr/0001_arquitetura_api_minhavida.md` | inalterado (protegido) | `756c944897a4ec8f990ec4bae6062cedb480c2488f4913168341c309e2b38fa2` | `756c944897a4ec8f990ec4bae6062cedb480c2488f4913168341c309e2b38fa2` |
+| `docs/adr/0001_arquitetura_api_agefin.md` | inalterado (protegido) | `756c944897a4ec8f990ec4bae6062cedb480c2488f4913168341c309e2b38fa2` | `756c944897a4ec8f990ec4bae6062cedb480c2488f4913168341c309e2b38fa2` |
 | `docs/adr/0002_identificadores_uuid.md` | inalterado (protegido) | `d710c7cc28685a138f615b1070976c12dd39607a2fe31af1b7b99d3035833ec8` | `d710c7cc28685a138f615b1070976c12dd39607a2fe31af1b7b99d3035833ec8` |
-| `docs/arquitetura/analise_projeto_minhavida.md` | inalterado (protegido) | `44bb46f0c36437305c45c82d7c04a4fa0fe5320dd120c9f79d4d406f67b6364f` | `44bb46f0c36437305c45c82d7c04a4fa0fe5320dd120c9f79d4d406f67b6364f` |
-| `docs/arquitetura/arquitetura_api_minhavida.md` | inalterado (protegido) | `2a2f155e92af0fcbb06400234545974b0dff334677cea3c1c734528fc4e6b70b` | `2a2f155e92af0fcbb06400234545974b0dff334677cea3c1c734528fc4e6b70b` |
+| `docs/arquitetura/analise_projeto_agefin.md` | inalterado (protegido) | `44bb46f0c36437305c45c82d7c04a4fa0fe5320dd120c9f79d4d406f67b6364f` | `44bb46f0c36437305c45c82d7c04a4fa0fe5320dd120c9f79d4d406f67b6364f` |
+| `docs/arquitetura/arquitetura_api_agefin.md` | inalterado (protegido) | `2a2f155e92af0fcbb06400234545974b0dff334677cea3c1c734528fc4e6b70b` | `2a2f155e92af0fcbb06400234545974b0dff334677cea3c1c734528fc4e6b70b` |
 | `docs/arquitetura/indice.md` | inalterado (protegido) | `0d100e6d7c95aed221878152c221b8a8dcb4dc95bb7572d41c00d5824f01777e` | `0d100e6d7c95aed221878152c221b8a8dcb4dc95bb7572d41c00d5824f01777e` |
 | `docs/arquitetura/matriz_requisitos_api.md` | inalterado (protegido) | `e0f9c1a485106204f5d64bf3250ef0a1239b36e672fc0f015a9339d2ef6ec09c` | `e0f9c1a485106204f5d64bf3250ef0a1239b36e672fc0f015a9339d2ef6ec09c` |
 | `docs/arquitetura/plano_fases_api.md` | inalterado (protegido) | `5f9048f750f7bbc232a68048daad2f8622f150f398d06399fa5010a2a7a26afe` | `5f9048f750f7bbc232a68048daad2f8622f150f398d06399fa5010a2a7a26afe` |

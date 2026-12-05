@@ -1,4 +1,4 @@
-# Plano de validação e auditoria — API MinhaVida
+# Plano de validação e auditoria — API Agefin
 
 | Campo | Valor |
 | --- | --- |
@@ -101,7 +101,7 @@ tests/
 ### 3.2. PostgreSQL real via Testcontainers
 
 - Importação: `from testcontainers.community.postgres import PostgresContainer`. O módulo `testcontainers.postgres` está deprecado na 4.15.
-- Container: `PostgresContainer("postgres:15-alpine", username="minhavida", password=<gerada com secrets.token_urlsafe(16) na fixture>, dbname="minhavida_teste", driver="psycopg")`. Parâmetros explícitos, porque o container leria `POSTGRES_USER`/`POSTGRES_DB` do ambiente se omitidos.
+- Container: `PostgresContainer("postgres:15-alpine", username="minhavida", password=<gerada com secrets.token_urlsafe(16) na fixture>, dbname="agefin_teste", driver="psycopg")`. Parâmetros explícitos, porque o container leria `POSTGRES_USER`/`POSTGRES_DB` do ambiente se omitidos.
 - A imagem é a mesma do `compose.yaml` (DEC-MV-23). O relatório registra o digest com `docker image inspect --format '{{index .RepoDigests 0}}' postgres:15-alpine`.
 - Escopo: **um container por sessão de pytest**, em fixture **síncrona** (`scope="session"`). Isso permite migrar com a API do Alembic sem loop ativo (o `asyncio.run` do `env.py`).
 - Engines de teste: por função, com `NullPool` (evita compartilhar conexões entre loops de eventos). A exceção é o teste de pool (CT-F1-14), com pool real.
@@ -112,7 +112,7 @@ tests/
 `tests/apoio/banco.py::garantir_banco_descartavel(url, container)` é chamada antes de qualquer `TRUNCATE`, `DROP`, `downgrade` ou limpeza. Exige:
 
 - host e porta iguais aos expostos pelo objeto do container;
-- `dbname == "minhavida_teste"`;
+- `dbname == "agefin_teste"`;
 - URL obtida do container, nunca de variável de ambiente.
 
 Um nome contendo “test” não é prova suficiente. A guarda é testada (CT-F1-20).

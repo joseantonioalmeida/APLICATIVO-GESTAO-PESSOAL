@@ -71,7 +71,7 @@ async def test_conversa_de_referencia_cadastra_apos_o_sim(
     interpretador: InterpretadorRoteiro,
 ) -> None:
     estado = await iniciar(cliente, usuario)
-    assert estado["mensagem"] == "Olá, como posso ajudar?"
+    assert estado["mensagem"] == "Seja bem-vindo à Agefin, o que você deseja?"
     assert estado["etapa"] == "COLETANDO"
     assert estado["versao"] == 1
 
@@ -113,7 +113,7 @@ async def test_interpretador_recebe_contexto_do_turno(
 ) -> None:
     await _ate_o_resumo(cliente, usuario, interpretador)
     primeiro, segundo = interpretador.pedidos
-    assert primeiro.pergunta == "Olá, como posso ajudar?"
+    assert primeiro.pergunta == "Seja bem-vindo à Agefin, o que você deseja?"
     assert primeiro.hoje == date(2026, 10, 13)
     assert primeiro.categorias["ATIVIDADE"][-1] == "Outros"
     assert "Estudo" in primeiro.categorias["ATIVIDADE"]

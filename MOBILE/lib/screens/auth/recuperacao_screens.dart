@@ -80,16 +80,16 @@ class _EsqueceuSenhaScreenState extends State<EsqueceuSenhaScreen> {
         onTap: () => Navigator.popUntil(context, (r) => r.isFirst),
       ),
       children: [
-        const Text('Esqueceu a senha?', style: Txt.titulo),
-        const SizedBox(height: 10),
+        const Text('Esqueceu a senha?', style: Tipo.tituloTela),
+        const SizedBox(height: Espaco.x8),
         Text(
-          'Informe o e-mail da sua conta e enviaremos um código de 8 dígitos para redefinir a senha.',
-          style: Txt.subtitulo.copyWith(fontSize: 17),
+          'Informe o e-mail da sua conta e enviaremos um código de 8 dígitos '
+          'para redefinir a senha.',
+          style: Tipo.corpo.copyWith(color: context.cores.textoSecundario),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: Espaco.x24),
         CampoTexto(
           rotulo: 'E-mail',
-          dica: 'voce@email.com',
           controller: _email,
           icone: Icons.mail_outline,
           teclado: TextInputType.emailAddress,
@@ -100,9 +100,10 @@ class _EsqueceuSenhaScreenState extends State<EsqueceuSenhaScreen> {
         ),
         if (_erro == null)
           const TextoAjuda('O código chega no e-mail cadastrado na sua conta.'),
-        const SizedBox(height: 18),
+        const SizedBox(height: Espaco.x24),
         BotaoPrimario(
-          texto: 'Enviar',
+          texto: 'Enviar código',
+          textoCarregando: 'Enviando código…',
           carregando: _enviando,
           onPressed: _enviar,
         ),
@@ -199,6 +200,27 @@ class _CodigoScreenState extends State<CodigoScreen> {
     });
   }
 
+  Widget _casa(BuildContext context, int i, String texto) {
+    final c = context.cores;
+    final atual = i == texto.length && _foco.hasFocus;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 56),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: c.superficie,
+        borderRadius: BorderRadius.circular(Raio.selo),
+        border: Border.all(
+          color: _erro != null ? c.erro : (atual ? c.acao : c.bordaControle),
+          width: _erro != null || atual ? 2 : 1,
+        ),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(i < texto.length ? texto[i] : '', style: Tipo.tituloTela),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final texto = _controller.text;
@@ -211,74 +233,60 @@ class _CodigoScreenState extends State<CodigoScreen> {
         onTap: _reenviar,
       ),
       children: [
-        const Text('Digite o código', style: Txt.titulo),
-        const SizedBox(height: 10),
-        RichText(
-          text: TextSpan(
-            style: Txt.subtitulo.copyWith(fontSize: 17),
+        const Text('Digite o código', style: Tipo.tituloTela),
+        const SizedBox(height: Espaco.x8),
+        Text.rich(
+          TextSpan(
             children: [
               const TextSpan(text: 'Enviamos um código de 8 dígitos para '),
               TextSpan(
                 text: widget.email,
-                style: const TextStyle(
-                  color: Cores.texto,
+                style: TextStyle(
+                  color: context.cores.texto,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               const TextSpan(text: '.'),
             ],
           ),
+          style: Tipo.corpo.copyWith(color: context.cores.textoSecundario),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: Espaco.x24),
         const Rotulo('Código de verificação'),
         GestureDetector(
           behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
           onTap: () => _foco.requestFocus(),
           child: Stack(
             children: [
-              Row(
-                children: [
-                  for (var i = 0; i < _digitos; i++) ...[
-                    Expanded(
-                      child: Container(
-                        height: 56,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: Cores.cartao,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: _erro != null
-                                ? Cores.perigo
-                                : (i == texto.length && _foco.hasFocus
-                                      ? Cores.primaria
-                                      : Colors.transparent),
-                            width: 1.4,
-                          ),
-                        ),
-                        child: Text(
-                          i < texto.length ? texto[i] : '',
-                          style: Txt.titulo.copyWith(fontSize: 22),
-                        ),
-                      ),
-                    ),
-                    if (i < _digitos - 1) const SizedBox(width: 6),
+              ExcludeSemantics(
+                child: Row(
+                  spacing: Espaco.x4,
+                  children: [
+                    for (var i = 0; i < _digitos; i++)
+                      Expanded(child: _casa(context, i, texto)),
                   ],
-                ],
+                ),
               ),
-              // Campo real, invisível, que recebe a digitação.
+              // Campo real, invisível, que recebe a digitação (e a colagem).
               Positioned.fill(
                 child: Opacity(
                   opacity: 0,
-                  child: TextField(
-                    controller: _controller,
-                    focusNode: _foco,
-                    keyboardType: TextInputType.number,
-                    autofocus: true,
-                    maxLength: _digitos,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    onChanged: (_) => setState(() => _erro = null),
-                    onSubmitted: (_) => _enviar(),
-                    decoration: const InputDecoration(counterText: ''),
+                  alwaysIncludeSemantics: true,
+                  child: Semantics(
+                    label: 'Código de verificação de 8 dígitos',
+                    child: TextField(
+                      controller: _controller,
+                      focusNode: _foco,
+                      keyboardType: TextInputType.number,
+                      autofillHints: const [AutofillHints.oneTimeCode],
+                      autofocus: true,
+                      maxLength: _digitos,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      onChanged: (_) => setState(() => _erro = null),
+                      onSubmitted: (_) => _enviar(),
+                      decoration: const InputDecoration(counterText: ''),
+                    ),
                   ),
                 ),
               ),
@@ -289,9 +297,10 @@ class _CodigoScreenState extends State<CodigoScreen> {
           TextoAjuda(_erro!, erro: true)
         else
           const TextoAjuda('O código vale por 10 minutos.'),
-        const SizedBox(height: 18),
+        const SizedBox(height: Espaco.x24),
         BotaoPrimario(
-          texto: 'Enviar',
+          texto: 'Confirmar código',
+          textoCarregando: 'Confirmando…',
           carregando: _enviando,
           onPressed: _enviar,
         ),
@@ -346,6 +355,7 @@ class _NovaSenhaScreenState extends State<NovaSenhaScreen> {
       navegador.popUntil((r) => r.isFirst);
       mensageiro.showSnackBar(
         const SnackBar(
+          persist: false,
           content: Text('Redefinição de senha concluída com sucesso'),
         ),
       );
@@ -363,40 +373,39 @@ class _NovaSenhaScreenState extends State<NovaSenhaScreen> {
       passo: 3,
       rodape: const SizedBox(height: 0),
       children: [
-        const Text('Crie uma nova senha', style: Txt.titulo),
-        const SizedBox(height: 10),
+        const Text('Crie uma nova senha', style: Tipo.tituloTela),
+        const SizedBox(height: Espaco.x8),
         Text(
           'Código confirmado. Agora escolha a nova senha da sua conta.',
-          style: Txt.subtitulo.copyWith(fontSize: 17),
+          style: Tipo.corpo.copyWith(color: context.cores.textoSecundario),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: Espaco.x24),
         CampoSenha(
           rotulo: 'Nova senha',
-          dica: 'Nova senha',
           controller: _senha,
           acao: TextInputAction.next,
           erro: _erroSenha,
           onChanged: (_) => setState(() => _erroSenha = null),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: Espaco.x16),
         CampoSenha(
           rotulo: 'Confirmar a nova senha',
-          dica: 'Repita a nova senha',
           controller: _confirmar,
           acao: TextInputAction.done,
           erro: _erroConfirmar,
           onSubmitted: (_) => _redefinir(),
           onChanged: (_) => setState(() => _erroConfirmar = null),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: Espaco.x16),
         Text(
           'A senha deve ter pelo menos 8 caracteres. Para torná-la mais forte, '
           'use letras maiúsculas e minúsculas, números e símbolos como ! @ # \$ % & * =',
-          style: Txt.pequeno.copyWith(fontSize: 13, height: 1.45),
+          style: Tipo.secundario.copyWith(color: context.cores.textoSecundario),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: Espaco.x24),
         BotaoPrimario(
           texto: 'Redefinir senha',
+          textoCarregando: 'Redefinindo…',
           carregando: _enviando,
           onPressed: _redefinir,
         ),

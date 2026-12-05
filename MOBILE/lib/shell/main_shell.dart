@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../avisos/avisos_aparelho.dart';
 import '../avisos/coordenador_avisos.dart';
@@ -104,27 +103,19 @@ class _MainShellState extends State<MainShell> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) nav.irPara(Aba.inicio);
       },
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light,
-        child: Scaffold(
-          body: IndexedStack(
-            index: nav.aba.index,
-            children: [
-              for (final aba in Aba.values)
-                _visitadas.contains(aba)
-                    ? _telas[aba]!
-                    : const SizedBox.shrink(),
-            ],
-          ),
-          // Assistente de voz em todas as abas, menos no Perfil.
-          floatingActionButton: nav.aba == Aba.perfil
-              ? null
-              : const BotaoAssistente(),
-          bottomNavigationBar: BarraNavegacao(
-            atual: nav.aba,
-            onTap: nav.irPara,
-          ),
+      child: Scaffold(
+        body: IndexedStack(
+          index: nav.aba.index,
+          children: [
+            for (final aba in Aba.values)
+              _visitadas.contains(aba) ? _telas[aba]! : const SizedBox.shrink(),
+          ],
         ),
+        // Assistente de voz em todas as abas, menos no Perfil.
+        floatingActionButton: nav.aba == Aba.perfil
+            ? null
+            : const BotaoAssistente(),
+        bottomNavigationBar: BarraNavegacao(atual: nav.aba, onTap: nav.irPara),
       ),
     );
   }

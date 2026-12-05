@@ -3,7 +3,7 @@
 Pública (sem login): o app consulta ao abrir, inclusive na tela de entrada.
 Publicar uma versão nova não exige novo deploy da imagem:
     fly secrets set APP_VERSAO_CODIGO=2 APP_VERSAO_NOME=0.2.0 \
-        APP_APK_URL=https://.../MinhaVida-0.2.0.apk -a minhavida-api
+        APP_APK_URL=https://.../Agefin-0.2.0.apk -a minhavida-api
 """
 
 from http import HTTPStatus

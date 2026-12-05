@@ -1,20 +1,20 @@
-# ADR-0001 — Arquitetura da API MinhaVida
+# ADR-0001 — Arquitetura da API Agefin
 
 | Campo | Valor |
 | --- | --- |
 | ID | ADR-0001 |
-| Título | Arquitetura da API MinhaVida: camadas, transações, concorrência, idempotência, autenticação, erros, recorrência, lembretes, leitura consistente e testes |
+| Título | Arquitetura da API Agefin: camadas, transações, concorrência, idempotência, autenticação, erros, recorrência, lembretes, leitura consistente e testes |
 | Estado | **PARCIALMENTE ACEITO.** D-01, D-02, D-03, D-04, D-08 e D-14 foram aceitas em 2026-10-11 (DEC-MV-01 a 04). D-09 foi aceita na convenção de nomes em 2026-10-11 (DEC-MV-25) e no restante em 2026-10-13 (DEC-MV-07). D-07 e D-13 (DEC-MV-09) e D-15 (DEC-MV-12) foram aceitas em 2026-10-13, e D-05 só nas travas de linha da recuperação (DEC-MV-14, escopo limitado da F3). Registro em `indice.md` §4. As demais decisões continuam PROPOSTAS. O ADR como um todo **não** está aceito |
 | Data | 2026-10-09. Atualizado em 2026-10-11 e em 2026-10-13 (D-09 aceita; depois, D-07, D-13 e D-15 aceitas e D-05 aceita em escopo limitado, com os diffs AD-1 a AD-3 do dossiê da F3) |
 | Autor | Claude Opus 5.5 |
-| Fontes | `CLAUDE.md` (diretrizes, telas 1–11 e contrato de tabelas), `docs/arquitetura/analise_projeto_minhavida.md`, `docs/arquitetura/arquitetura_api_minhavida.md` (detalhamento canônico), diretrizes de stack do usuário |
+| Fontes | `CLAUDE.md` (diretrizes, telas 1–11 e contrato de tabelas), `docs/arquitetura/analise_projeto_agefin.md`, `docs/arquitetura/arquitetura_api_agefin.md` (detalhamento canônico), diretrizes de stack do usuário |
 | Relacionados | ADR-0002 (identificadores UUID) |
 
-> Este ADR registra **as decisões e suas justificativas**. Os contratos detalhados (endpoints, algoritmos, sequências) têm uma única fonte canônica: `docs/arquitetura/arquitetura_api_minhavida.md`. Aqui eles são apenas referenciados, para não haver duplicação divergente.
+> Este ADR registra **as decisões e suas justificativas**. Os contratos detalhados (endpoints, algoritmos, sequências) têm uma única fonte canônica: `docs/arquitetura/arquitetura_api_agefin.md`. Aqui eles são apenas referenciados, para não haver duplicação divergente.
 
 ## 1. Contexto e problema
 
-A API MinhaVida atende um aplicativo pessoal de atividades, compromissos (“importâncias”) e finanças. O repositório está na fase inicial:
+A API Agefin atende um aplicativo pessoal de atividades, compromissos (“importâncias”) e finanças. O repositório está na fase inicial:
 
 - uma rota de exemplo;
 - engine criada na importação;
@@ -38,12 +38,12 @@ O workflow do projeto exige que o implementador (Sonnet) não tome decisões arq
 - Contrato de tabelas do `CLAUDE.md` (13 tabelas, 134 colunas), salvo a mudança de tipo de ID do ADR-0002.
 - Nomenclatura `snake_case`/`PascalCase` e PT-BR na documentação e nos comentários.
 - Nenhum serviço externo, biblioteca ou padrão sem necessidade demonstrada.
-- **Escopo financeiro (instrução do usuário, 2026-10-11):** receitas e despesas são cadastradas e editadas manualmente pelo usuário, e os totais são calculados a partir desses registros. Não há integração com bancos, Open Finance, gateways ou processadores de pagamento, nem importação de extratos ou conciliação, e nada é preparado “para uso futuro”. Detalhe em `arquitetura_api_minhavida.md` §1.1.
+- **Escopo financeiro (instrução do usuário, 2026-10-11):** receitas e despesas são cadastradas e editadas manualmente pelo usuário, e os totais são calculados a partir desses registros. Não há integração com bancos, Open Finance, gateways ou processadores de pagamento, nem importação de extratos ou conciliação, e nada é preparado “para uso futuro”. Detalhe em `arquitetura_api_agefin.md` §1.1.
 - Ambiente: WSL2, Docker Desktop, um único desenvolvedor e uso pessoal. Volume e SLAs não informados (metas são propostas a validar).
 
 ## 3. Decisões
 
-Cada decisão tem um ID estável `D-NN`. A coluna “Aprovação” indica a decisão do usuário correspondente, registrada em `analise_projeto_minhavida.md` §9. A coluna “Estado” vale por decisão. As aprovações estão registradas em `indice.md` §4.
+Cada decisão tem um ID estável `D-NN`. A coluna “Aprovação” indica a decisão do usuário correspondente, registrada em `analise_projeto_agefin.md` §9. A coluna “Estado” vale por decisão. As aprovações estão registradas em `indice.md` §4.
 
 | ID | Tema | Aprovação | Estado | Fases afetadas |
 | --- | --- | --- | --- | --- |

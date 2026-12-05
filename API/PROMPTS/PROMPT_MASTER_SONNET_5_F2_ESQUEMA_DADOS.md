@@ -1,4 +1,4 @@
-# Prompt Master — Sonnet 5 — F2: Esquema de dados da API MinhaVida
+# Prompt Master — Sonnet 5 — F2: Esquema de dados da API Agefin
 
 | Campo | Valor |
 | --- | --- |
@@ -95,10 +95,10 @@ Feitas pelo Opus, com autorização expressa do usuário (`indice.md` §4, M10).
 | Arquivo | Situação | SHA-256 esperado |
 | --- | --- | --- |
 | `CLAUDE.md` | Modificado | `35fda3df29e2ae1bd2172a35c430944f4b5fb7d08dd26e0c9bf2123da0405e7d` |
-| `docs/adr/0001_arquitetura_api_minhavida.md` | Modificado | `7f7c4745c204a026a3742617bc8525ece2d0b99a722e37ec87d94a0740e23760` |
+| `docs/adr/0001_arquitetura_api_agefin.md` | Modificado | `7f7c4745c204a026a3742617bc8525ece2d0b99a722e37ec87d94a0740e23760` |
 | `docs/adr/0002_identificadores_uuid.md` | Modificado | `951fb3936affa3eb1dcab67f89507eb9620630e938b2868b2f3ebf4b632b7593` |
-| `docs/arquitetura/analise_projeto_minhavida.md` | Modificado | `a61962f06274c2bed1775e425d3e1b55a0b0a41995a336b890e7fa83503c4303` |
-| `docs/arquitetura/arquitetura_api_minhavida.md` | Modificado | `c691fca0219a1b69674c8a2762d9c3be800ba6b6c081e5414a2b476eafe3db24` |
+| `docs/arquitetura/analise_projeto_agefin.md` | Modificado | `a61962f06274c2bed1775e425d3e1b55a0b0a41995a336b890e7fa83503c4303` |
+| `docs/arquitetura/arquitetura_api_agefin.md` | Modificado | `c691fca0219a1b69674c8a2762d9c3be800ba6b6c081e5414a2b476eafe3db24` |
 | `docs/arquitetura/indice.md` | Modificado | `28f2d37479aa02209ebdd23112032f7aa684cf5c067552426d6d8195db45ad0b` |
 | `docs/arquitetura/matriz_requisitos_api.md` | Modificado | `ed3b2accbc0ed565fbfe9283d4e56c694cecf72ae537e42414789ab06788330c` |
 | `docs/arquitetura/plano_fases_api.md` | Modificado | `05253430f13e462017ff9e0ad788c95692a9bd56b36a4dd9ef20ff02fa01a4ec` |
@@ -134,10 +134,10 @@ Leia integralmente, nesta ordem, e registre o SHA-256 de cada uma:
 
 1. `CLAUDE.md`: diretrizes (seções 1 e 2), contrato das 13 tabelas, restrições entre registros, regras de integridade, índices e mapeamento SQLAlchemy. **Atualizado em 2026-10-13**: identificadores UUID, enumerações, JSON, timestamps e CHECKs de nome.
 2. `docs/arquitetura/indice.md`: §3 (precedência), §4 (aprovações) e §5 (gates).
-3. `docs/adr/0002_identificadores_uuid.md` (ACEITO) e `docs/adr/0001_arquitetura_api_minhavida.md`: D-04, D-09 e D-14 (aceitas).
-4. `docs/arquitetura/arquitetura_api_minhavida.md`: §10 integral (aceito), §2.1 (árvore de `models/`) e §3.2 (`criar_fabrica_sessoes`).
+3. `docs/adr/0002_identificadores_uuid.md` (ACEITO) e `docs/adr/0001_arquitetura_api_agefin.md`: D-04, D-09 e D-14 (aceitas).
+4. `docs/arquitetura/arquitetura_api_agefin.md`: §10 integral (aceito), §2.1 (árvore de `models/`) e §3.2 (`criar_fabrica_sessoes`).
 5. `docs/arquitetura/plano_validacao_auditoria.md`: §2, §3 (em especial §3.4), §4 (CT-F1-02, CT-F1-17 a 19 e todo o catálogo da F2), §5 e §6.
-6. `docs/arquitetura/analise_projeto_minhavida.md`: §4 (REC-MV-001, 008, 014, 033 e 034) e §9 (DEC-MV-06 a 08).
+6. `docs/arquitetura/analise_projeto_agefin.md`: §4 (REC-MV-001, 008, 014, 033 e 034) e §9 (DEC-MV-06 a 08).
 7. Este prompt.
 
 Precedência: instruções explícitas do usuário na sessão > `CLAUDE.md` > ADRs **aceitos** > documentos de arquitetura > este prompt. O prompt `PROMPTS/PROMPT_MASTER_SONNET_5_IMPLEMENTACAO_BANCO_DADOS.md` está **SUSPENSO**: não o use.
@@ -825,7 +825,7 @@ Totais: 13 `PRIMARY KEY`, 17 `UNIQUE`, 19 `FOREIGN KEY`, 36 `CHECK` e 8 índices
 - Classes: `Usuario`, `RecuperacaoSenha`, `CategoriaAtividade`, `SerieAtividade`, `Atividade`, `CategoriaImportancia`, `SerieImportancia`, `Importancia`, `CategoriaFinanceira`, `MovimentacaoFinanceira`, `LembreteImportancia`, `Notificacao` e `RequisicaoIdempotente`.
 - Herança: `class X(CriadoAtualizadoMixin, Base)` nas 8 tabelas marcadas; `class X(Base)` nas demais.
 - Cada arquivo e cada classe têm docstring curta em PT-BR.
-- `models/__init__.py`: docstring `"""Modelos ORM da API MinhaVida (13 tabelas da F2)."""`, importa `Base`, `CriadoAtualizadoMixin`, as 7 enumerações e as 13 classes, e define `__all__` com esses 22 nomes em ordem alfabética. O `env.py` importa `api_gestao_pessoal.models`. Por isso, sem esse import, o `Base.metadata` ficaria incompleto e o autogenerate e o `alembic check` falhariam.
+- `models/__init__.py`: docstring `"""Modelos ORM da API Agefin (13 tabelas da F2)."""`, importa `Base`, `CriadoAtualizadoMixin`, as 7 enumerações e as 13 classes, e define `__all__` com esses 22 nomes em ordem alfabética. O `env.py` importa `api_gestao_pessoal.models`. Por isso, sem esse import, o `Base.metadata` ficaria incompleto e o autogenerate e o `alembic check` falhariam.
 
 ## 7. Arquivos permitidos, novos e protegidos
 
@@ -1281,7 +1281,7 @@ with PostgresContainer(
     "postgres:15-alpine",
     username="minhavida",
     password=secrets.token_urlsafe(16),
-    dbname="minhavida_teste",
+    dbname="agefin_teste",
     driver="psycopg",
 ) as pg:
     cfg = Config("alembic.ini")
