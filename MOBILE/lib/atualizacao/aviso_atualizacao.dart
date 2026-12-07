@@ -142,7 +142,16 @@ class CamadaAtualizacao extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        child,
+        // Com o aviso aberto, o vidro do app fica sólido: nada de vidro
+        // sobre vidro.
+        ListenableBuilder(
+          listenable: controle,
+          child: child,
+          builder: (context, app) => VidrosCobertos(
+            cobertos: controle.fase != FaseAtualizacao.nenhuma,
+            child: app!,
+          ),
+        ),
         ListenableBuilder(
           listenable: controle,
           builder: (context, _) {
@@ -152,7 +161,7 @@ class CamadaAtualizacao extends StatelessWidget {
             return Stack(
               fit: StackFit.expand,
               children: [
-                const ModalBarrier(color: Colors.black54, dismissible: false),
+                const ModalBarrier(color: veuDoVidro, dismissible: false),
                 Center(child: _Cartao(controle: controle)),
               ],
             );
@@ -174,10 +183,9 @@ class _Cartao extends StatelessWidget {
       case FaseAtualizacao.nenhuma:
         return const SizedBox.shrink();
       case FaseAtualizacao.oferta:
-        return AlertDialog(
-          scrollable: true,
-          title: const Text('Nova versão disponível'),
-          content: Column(
+        return AvisoDeVidro(
+          titulo: 'Nova versão disponível',
+          conteudo: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -193,7 +201,7 @@ class _Cartao extends StatelessWidget {
               ),
             ],
           ),
-          actions: acoesDeAviso([
+          botoes: [
             OutlinedButton(
               onPressed: controle.dispensar,
               child: const Text('Agora não'),
@@ -202,14 +210,13 @@ class _Cartao extends StatelessWidget {
               onPressed: controle.aceitar,
               child: const Text('Atualizar'),
             ),
-          ]),
+          ],
         );
       case FaseAtualizacao.baixando:
         final p = controle.progresso;
-        return AlertDialog(
-          scrollable: true,
-          title: const Text('Baixando atualização'),
-          content: Column(
+        return AvisoDeVidro(
+          titulo: 'Baixando atualização',
+          conteudo: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               LinearProgressIndicator(value: p),
@@ -217,16 +224,16 @@ class _Cartao extends StatelessWidget {
               Text(p == null ? 'Aguarde…' : '${(p * 100).round()}%'),
             ],
           ),
+          botoes: const [],
         );
       case FaseAtualizacao.permissao:
-        return AlertDialog(
-          scrollable: true,
-          title: const Text('Permita a instalação'),
-          content: const Text(
+        return AvisoDeVidro(
+          titulo: 'Permita a instalação',
+          conteudo: const Text(
             'Na tela que abriu, ative "Permitir desta fonte" para o '
             'Agefin e volte para cá. Depois toque em Instalar.',
           ),
-          actions: acoesDeAviso([
+          botoes: [
             OutlinedButton(
               onPressed: controle.dispensar,
               child: const Text('Cancelar'),
@@ -235,22 +242,21 @@ class _Cartao extends StatelessWidget {
               onPressed: controle.instalar,
               child: const Text('Instalar'),
             ),
-          ]),
+          ],
         );
       case FaseAtualizacao.falha:
-        return AlertDialog(
-          scrollable: true,
-          title: const Text('Não foi possível atualizar'),
-          content: const Text(
+        return AvisoDeVidro(
+          titulo: 'Não foi possível atualizar',
+          conteudo: const Text(
             'Não foi possível baixar a atualização. Verifique sua conexão e '
             'tente novamente na próxima abertura do aplicativo.',
           ),
-          actions: acoesDeAviso([
+          botoes: [
             FilledButton(
               onPressed: controle.dispensar,
               child: const Text('Fechar'),
             ),
-          ]),
+          ],
         );
     }
   }

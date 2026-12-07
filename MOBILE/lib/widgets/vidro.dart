@@ -130,6 +130,7 @@ class Vidro extends StatelessWidget {
     // Só quem está coberto: o que está se fechando continua de vidro.
     final solido =
         MediaQuery.highContrastOf(context) ||
+        VidrosCobertos.de(context) ||
         (!(ModalRoute.isCurrentOf(context) ?? true) &&
             rota?.animation?.status != AnimationStatus.reverse);
     final programa = _programa;
@@ -590,6 +591,24 @@ class _Luz extends CustomPainter {
   bool shouldRepaint(covariant _Luz old) => false;
 }
 
+/// Avisa os vidros de baixo que há uma camada por cima que não é uma rota (o
+/// aviso de atualização): ficam sólidos.
+class VidrosCobertos extends InheritedWidget {
+  const VidrosCobertos({
+    super.key,
+    required this.cobertos,
+    required super.child,
+  });
+  final bool cobertos;
+
+  static bool de(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<VidrosCobertos>()?.cobertos ??
+      false;
+
+  @override
+  bool updateShouldNotify(VidrosCobertos old) => cobertos != old.cobertos;
+}
+
 /// Escurecimento atrás de painéis e avisos: leve, para o vidro ter o que
 /// mostrar.
 const veuDoVidro = Color(0x61000000);
@@ -688,7 +707,7 @@ class AvisoDeVidro extends StatelessWidget {
                     child: conteudo!,
                   ),
                 ],
-                const SizedBox(height: Espaco.x24),
+                if (botoes.isNotEmpty) const SizedBox(height: Espaco.x24),
                 for (var i = 0; i < botoes.length; i++) ...[
                   if (i > 0) const SizedBox(height: Espaco.x12),
                   botoes[i],

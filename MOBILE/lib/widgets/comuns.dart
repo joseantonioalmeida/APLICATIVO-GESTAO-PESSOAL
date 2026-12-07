@@ -1209,20 +1209,6 @@ void mostrarMensagem(BuildContext context, String texto, {bool erro = false}) {
   );
 }
 
-/// Botões de um aviso: um embaixo do outro, na largura toda e com folga.
-/// O padrão do Flutter os empilha colados quando não cabem lado a lado.
-List<Widget> acoesDeAviso(List<Widget> botoes) => [
-  Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (var i = 0; i < botoes.length; i++) ...[
-        if (i > 0) const SizedBox(height: Espaco.x12),
-        botoes[i],
-      ],
-    ],
-  ),
-];
-
 /// Diálogo de confirmação. Devolve true se o usuário confirmou.
 Future<bool> confirmar(
   BuildContext context, {

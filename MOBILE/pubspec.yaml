@@ -1,7 +1,7 @@
 name: agefin
 description: "Agefin - aplicativo de agenda e finanças (cliente Flutter)."
 publish_to: 'none'
-version: 0.4.1+10
+version: 0.4.3+12
 
 environment:
   sdk: '>=3.13.0 <4.0.0'

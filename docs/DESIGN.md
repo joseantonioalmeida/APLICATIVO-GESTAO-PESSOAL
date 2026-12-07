@@ -435,3 +435,7 @@ Pedido pelo usuário, com imagem de referência.
 ## 20. Filtros e resumo por dia em dois tamanhos (07/12/2026)
 
 Pedido pelo usuário. Os painéis de filtros (Atividades, Importâncias, Movimentações) e "Ver valores por dia" abrem na altura do "Detalhes do saldo" (384) e, puxados pela alça, pelo título ou rolando, crescem até mostrar tudo. Quem já é baixo não cresce. "Mostrar …" e "Limpar filtros" ficam fixos embaixo (com letra grande, rolam junto). `abrirFolhaExpansivel`, em `widgets/blocos.dart`.
+
+## 21. Aviso de atualização em vidro (07/12/2026, 0.4.2)
+
+As quatro fases (oferta, baixando, permissão, falha) usam `AvisoDeVidro`. Como o aviso não é uma rota, `VidrosCobertos` deixa o vidro do app sólido enquanto ele está aberto.
