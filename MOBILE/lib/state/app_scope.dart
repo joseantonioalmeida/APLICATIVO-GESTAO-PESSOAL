@@ -6,7 +6,7 @@ import '../data/repositorio.dart';
 import '../models/modelos.dart';
 
 /// Abas da navegação inferior (ordem fixa exigida pelos requisitos).
-enum Aba { inicio, atividades, financeiro, importancias, perfil }
+enum Aba { inicio, atividades, financeiro, importancias }
 
 /// Intenção de navegação entre abas, com parâmetros opcionais.
 class IntencaoAba {
@@ -41,6 +41,9 @@ class IntencaoAba {
 class Navegacao extends ChangeNotifier {
   Aba _aba = Aba.inicio;
   Aba get aba => _aba;
+
+  /// Dia aberto em Atividades: o "+" sugere esse dia numa atividade nova.
+  DateTime? diaDasAtividades;
 
   IntencaoAba? _pendente;
 

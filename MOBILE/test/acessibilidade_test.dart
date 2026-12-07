@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:agefin/models/modelos.dart';
 import 'package:agefin/shell/rotas.dart';
 import 'package:agefin/state/app_scope.dart';
+import 'package:agefin/widgets/comuns.dart';
 
 import 'apoio/app_teste.dart';
 
@@ -23,7 +24,21 @@ Future<void> _tocar(WidgetTester t, String texto) async {
 
 final _logadas = <String, _Abrir>{
   'inicio': (t) async {},
-  'adicionar': (t) => _tocar(t, 'Adicionar'),
+  'adicionar': (t) async {
+    await t.tap(find.byTooltip(rotuloAdicionar));
+    await assentar(t);
+  },
+  'resumo do dia aberto': (t) async {
+    final titulo = find.text('Resumo financeiro do dia');
+    await t.scrollUntilVisible(
+      titulo,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.ensureVisible(titulo);
+    await assentar(t);
+    await _tocar(t, 'Resumo financeiro do dia');
+  },
   'atividades': (t) => _aba(t, Aba.atividades),
   'filtros de atividades': (t) async {
     await _aba(t, Aba.atividades);
@@ -31,7 +46,10 @@ final _logadas = <String, _Abrir>{
   },
   'financeiro': (t) => _aba(t, Aba.financeiro),
   'importancias': (t) => _aba(t, Aba.importancias),
-  'perfil': (t) => _aba(t, Aba.perfil),
+  'perfil': (t) async {
+    abrirPerfil(contexto(t));
+    await assentar(t);
+  },
   'notificacoes': (t) async {
     abrirNotificacoes(contexto(t));
     await assentar(t);
@@ -80,6 +98,57 @@ final _logadas = <String, _Abrir>{
     final c = await escopo(t).repositorio
         .consultarMovimentacoes(const FiltroMov(ano: 2025, mes: 9));
     confirmarExclusaoMovimentacao(contexto(t), c.itens.first);
+    await assentar(t);
+  },
+  'menu de atividade': (t) async {
+    await _aba(t, Aba.atividades);
+    await t.scrollUntilVisible(
+      find.byIcon(Icons.more_vert).first,
+      150,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+    // Para o botão sair de baixo da barra de vidro.
+    await t.drag(
+      find.byType(Scrollable).hitTestable().first,
+      const Offset(0, -150),
+    );
+    await assentar(t);
+    await t.tap(find.byIcon(Icons.more_vert).hitTestable().first);
+    await assentar(t);
+  },
+  'menu de lancamento': (t) async {
+    abrirMovimentacoes(contexto(t), ano: 2025, mes: 9);
+    await assentar(t);
+    await t.tap(find.byIcon(Icons.more_vert).hitTestable().first);
+    await assentar(t);
+  },
+  'sair da conta': (t) async {
+    abrirPerfil(contexto(t));
+    await assentar(t);
+    await t.scrollUntilVisible(
+      find.text('Sair da conta'),
+      200,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+    await t.ensureVisible(find.text('Sair da conta'));
+    await assentar(t);
+    await _tocar(t, 'Sair da conta');
+  },
+  'excluir atividade que se repete': (t) async {
+    final c = await escopo(t).repositorio.consultarAtividades(
+      FiltroAtividades(data: escopo(t).hoje.add(const Duration(days: 1))),
+    );
+    confirmarExclusaoAtividade(
+      contexto(t),
+      c.itens.firstWhere((a) => a.serieId != null && !a.concluida),
+    );
+    await assentar(t);
+  },
+  'descartar cadastro': (t) async {
+    abrirFormAtividade(contexto(t));
+    await assentar(t);
+    await t.enterText(find.byType(TextField).first, 'Rascunho');
+    await t.tap(find.byTooltip('Voltar').hitTestable().first);
     await assentar(t);
   },
   'detalhe de atividade': (t) async {
@@ -148,21 +217,61 @@ void main() {
         await encerrar(t);
       });
 
+      for (final escala in [1.0, 2.0]) {
+        testWidgets('$nome: botões e vidro nas regras (letra ${escala}x)', (
+          t,
+        ) async {
+          await _preparar(
+            t,
+            abrir,
+            logado: logado,
+            brilho: Brightness.light,
+            escala: escala,
+          );
+          await t.pump(const Duration(seconds: 1));
+          esperarBotoesSeparados(t);
+          esperarVidroNasRegras(t);
+          await encerrar(t);
+        });
+      }
+
       for (final brilho in Brightness.values) {
         testWidgets('$nome (${brilho.name}): alvos, nomes e contraste', (
           t,
         ) async {
           final semantica = t.ensureSemantics();
           await _preparar(t, abrir, logado: logado, brilho: brilho, escala: 1);
+          // No painel "Adicionar" o verificador confunde a mancha desfocada
+          // do botão de trás com o texto. Mede com o vidro sólido; a leitura
+          // sobre o vidro é conferida em tema_test.dart.
+          if (nome == 'adicionar') {
+            t.platformDispatcher.accessibilityFeaturesTestValue =
+                const FakeAccessibilityFeatures(
+                  disableAnimations: true,
+                  highContrast: true,
+                );
+          }
+          // Nesta altura "Ver atividades" fica atrás do menu, e o verificador
+          // mediria o texto coberto: rola até ele sair de baixo.
+          if (nome == 'inicio') {
+            await t.drag(
+              find.byType(Scrollable).hitTestable().first,
+              const Offset(0, -120),
+            );
+          }
           // Mede depois que as transições de tela terminam.
           await t.pump(const Duration(seconds: 1));
           await t.pump(const Duration(seconds: 1));
           await expectLater(t, meetsGuideline(androidTapTargetGuideline));
           await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
-          // Na tela do código o verificador amostra a imagem a 1x e mede o
-          // serrilhado do texto de ajuda. Os pixels reais são textoSecundario
-          // sobre fundo (6,1:1), par conferido em tema_test.dart.
-          if (nome != 'codigo de recuperacao') {
+          // Nestes dois casos o verificador amostra a imagem a 1x e mede o
+          // serrilhado: o texto de ajuda do código (textoSecundario sobre
+          // fundo, 6,1:1) e a legenda do gráfico no tema claro (texto sobre
+          // superficie). Os dois pares são conferidos em tema_test.dart.
+          final serrilhado =
+              nome == 'codigo de recuperacao' ||
+              (nome == 'financeiro' && brilho == Brightness.light);
+          if (!serrilhado) {
             await expectLater(t, meetsGuideline(textContrastGuideline));
           }
           semantica.dispose();

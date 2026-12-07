@@ -239,21 +239,25 @@ class _MovimentacoesScreenState extends State<MovimentacoesScreen> {
     ];
     final palavra = _total == 1 ? 'movimentação' : 'movimentações';
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: barraDoTopo(
+        context,
         leading: const BotaoVoltar(),
-        title: Semantics(header: true, child: const Text('Movimentações')),
+        titulo: Semantics(header: true, child: const Text('Movimentações')),
       ),
-      body: SafeArea(
-        top: false,
-        child: RefreshIndicator(
-          onRefresh: () => _carregar(preservar: true),
-          child: ListView(
+      body: PuxarParaAtualizar(
+        onRefresh: () => _carregar(preservar: true),
+        child: Builder(
+          builder: (ctx) => ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              Espaco.tela,
-              Espaco.x8,
-              Espaco.tela,
-              Espaco.x24,
+            padding: comBarras(
+              ctx,
+              const EdgeInsets.fromLTRB(
+                Espaco.tela,
+                Espaco.x8,
+                Espaco.tela,
+                Espaco.x24,
+              ),
             ),
             children: [
               Text(Fmt.mesAno(widget.ano, widget.mes), style: Tipo.titulo),

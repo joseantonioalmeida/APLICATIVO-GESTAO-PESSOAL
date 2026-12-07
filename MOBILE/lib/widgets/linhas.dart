@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../core/formatadores.dart';
 import '../core/theme.dart';
+import '../data/preferencia_valores.dart';
 import '../models/modelos.dart';
 import 'blocos.dart';
+import 'destaque.dart';
+import 'vidro.dart';
 
 /// Linha de movimentação (receita/despesa) usada na Início e no Financeiro.
 class LinhaMovimentacao extends StatelessWidget {
@@ -13,54 +16,66 @@ class LinhaMovimentacao extends StatelessWidget {
     required this.onTap,
     this.detalhada = false,
     this.destaque = false,
+    this.ocultavel = false,
     this.onMenu,
   });
   final Movimentacao mov;
   final VoidCallback onTap;
 
-  /// Financeiro: "Despesa · Alimentação · 28/09/2025". Início: "28/09/2025 · Despesa".
+  /// Início: "28/09/2025 · Despesa". Financeiro: categoria e data (o tipo já
+  /// está na seta, no sinal e na descrição para o leitor de tela).
   final bool detalhada;
   final bool destaque;
+
+  /// No Início o valor obedece ao botão do olho.
+  final bool ocultavel;
   final ValueChanged<String>? onMenu;
 
   @override
   Widget build(BuildContext context) {
     final c = context.cores;
-    final subtitulo = detalhada
-        ? '${mov.tipo.rotulo} · ${mov.categoria} · ${Fmt.data(mov.data)}'
-        : '${Fmt.data(mov.data)} · ${mov.tipo.rotulo}';
     final secundario = Tipo.secundario.copyWith(color: c.textoSecundario);
+    final valor = Fmt.moedaComSinal(mov.valor, entrada: mov.receita);
     return LinhaLista(
       titulo: mov.nome,
+      marca: detalhada
+          ? Semantics(
+              label: mov.tipo.rotulo,
+              child: SeloIcone.movimento(context, entrada: mov.receita),
+            )
+          : SeloIcone.movimento(context, entrada: mov.receita),
       destaque: destaque,
       onTap: onTap,
       detalhes: [
-        Text(subtitulo, style: secundario),
+        if (detalhada) Text(mov.categoria, style: secundario),
+        Text(
+          detalhada
+              ? Fmt.data(mov.data)
+              : '${Fmt.data(mov.data)} · ${mov.tipo.rotulo}',
+          style: secundario,
+        ),
         if (mov.importanciaId != null)
-          Text('Vinculada a uma importância', style: secundario),
+          const Situacao(
+            'Vinculada a uma importância',
+            Tom.neutro,
+            icone: Icons.repeat,
+          ),
       ],
       // O sinal diz se entrou ou saiu; a cor só reforça.
       valor: Text(
-        Fmt.moedaComSinal(mov.valor, entrada: mov.receita),
+        ocultavel ? context.dinheiro(valor) : valor,
         style: Tipo.corpoForte.copyWith(
           color: mov.receita ? c.sucesso : c.texto,
         ),
       ),
       fim: onMenu == null
           ? null
-          : PopupMenuButton<String>(
-              tooltip: 'Mais ações de ${mov.nome}',
-              icon: Icon(Icons.more_vert, color: c.textoSecundario),
-              onSelected: onMenu,
-              itemBuilder: (_) => const [
-                PopupMenuItem(
-                  value: 'editar',
-                  child: Text('Editar lançamento'),
-                ),
-                PopupMenuItem(
-                  value: 'excluir',
-                  child: Text('Excluir lançamento'),
-                ),
+          : MenuDeOpcoes(
+              dica: 'Mais ações de ${mov.nome}',
+              onSelected: onMenu!,
+              opcoes: const [
+                ('editar', 'Editar lançamento'),
+                ('excluir', 'Excluir lançamento'),
               ],
             ),
     );
@@ -126,6 +141,10 @@ class PrazoImportancia {
   const PrazoImportancia(this.texto, this.tom);
   final String texto;
   final Tom tom;
+
+  /// Prazo futuro mostra um calendário; hoje e atraso usam o ícone do tom.
+  IconData? get icone =>
+      tom == Tom.neutro ? Icons.calendar_today_outlined : null;
 
   static PrazoImportancia? de(Importancia i, DateTime hoje) {
     if (i.concluida) return null;

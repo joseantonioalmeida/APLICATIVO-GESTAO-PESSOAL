@@ -200,92 +200,92 @@ class _ImportanciasScreenState extends State<ImportanciasScreen> {
 
     return TelaAba(
       titulo: 'Importâncias',
-      acaoPrincipal: BotaoPrimario(
-        texto: 'Nova importância',
-        icone: Icons.add,
-        onPressed: () => abrirFormImportancia(context),
-      ),
-      child: RefreshIndicator(
+      child: PuxarParaAtualizar(
         onRefresh: _carregar,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(
-            Espaco.tela,
-            Espaco.x4,
-            Espaco.tela,
-            Espaco.x24,
+        child: Builder(
+          builder: (ctx) => ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: comBarras(
+              ctx,
+              const EdgeInsets.fromLTRB(
+                Espaco.tela,
+                Espaco.x12,
+                Espaco.tela,
+                Espaco.x24,
+              ),
+            ),
+            children: [
+              BuscaComFiltros(
+                busca: CampoTexto(
+                  dica: 'Buscar',
+                  icone: Icons.search,
+                  controller: _busca,
+                  alturaCampo: alturaAcao,
+                  acao: TextInputAction.search,
+                  onChanged: (t) {
+                    _debounce?.cancel();
+                    _debounce = Timer(const Duration(milliseconds: 300), () {
+                      if (!mounted) return;
+                      setState(() => _termo = t);
+                      _carregar();
+                    });
+                  },
+                ),
+                botao: BotaoFiltros(
+                  ativos: filtrado ? 1 : 0,
+                  onTap: () => _filtrar(mesAtual),
+                ),
+              ),
+              ResumoFiltros(
+                filtros: [
+                  if (filtrado)
+                    FiltroAtivo(
+                      _rotulo(_filtro, mesAtual),
+                      () => _mudarFiltro(FiltroImportancia.todos),
+                    ),
+                ],
+              ),
+              if (_filtro == FiltroImportancia.mes)
+                BarraPeriodo(
+                  texto: Fmt.mesAno(_ano, _mes),
+                  anterior: () => _mudarMes(-1),
+                  proximo: () => _mudarMes(1),
+                  dicaAnterior: 'Mês anterior',
+                  dicaProximo: 'Próximo mês',
+                ),
+              const SizedBox(height: Espaco.x16),
+              if (erro != null && itens != null)
+                AvisoDesatualizado(semConexao: semConexao, onTentar: _carregar),
+              if (_carregando)
+                const EstadoCarregando(altura: 200)
+              else if (erro != null && itens == null)
+                EstadoErro(
+                  mensagem: 'Não foi possível carregar suas importâncias.',
+                  semConexao: semConexao,
+                  onTentar: _carregar,
+                )
+              else if (itens != null && itens.isEmpty)
+                (_termo.trim().isEmpty && !filtrado)
+                    ? const EstadoVazio(
+                        mensagem: 'Nenhuma importância ainda',
+                        porque:
+                            'Cadastre contas e compromissos para ser '
+                            'avisado no dia.',
+                        icone: Icons.event_outlined,
+                      )
+                    : EstadoVazio(
+                        mensagem: 'Nada encontrado',
+                        porque:
+                            'Nenhuma importância combina com a busca ou os '
+                            'filtros.',
+                        acao: 'Limpar filtros',
+                        onAcao: _limparTudo,
+                        icone: Icons.search_off,
+                      )
+              else if (itens != null)
+                ..._grupos(itens, hoje),
+            ],
           ),
-          children: [
-            BuscaComFiltros(
-              busca: CampoTexto(
-                dica: 'Buscar',
-                icone: Icons.search,
-                controller: _busca,
-                alturaCampo: alturaAcao,
-                acao: TextInputAction.search,
-                onChanged: (t) {
-                  _debounce?.cancel();
-                  _debounce = Timer(const Duration(milliseconds: 300), () {
-                    if (!mounted) return;
-                    setState(() => _termo = t);
-                    _carregar();
-                  });
-                },
-              ),
-              botao: BotaoFiltros(
-                ativos: filtrado ? 1 : 0,
-                onTap: () => _filtrar(mesAtual),
-              ),
-            ),
-            ResumoFiltros(
-              filtros: [
-                if (filtrado)
-                  FiltroAtivo(
-                    _rotulo(_filtro, mesAtual),
-                    () => _mudarFiltro(FiltroImportancia.todos),
-                  ),
-              ],
-            ),
-            if (_filtro == FiltroImportancia.mes)
-              BarraPeriodo(
-                texto: Fmt.mesAno(_ano, _mes),
-                anterior: () => _mudarMes(-1),
-                proximo: () => _mudarMes(1),
-                dicaAnterior: 'Mês anterior',
-                dicaProximo: 'Próximo mês',
-              ),
-            const SizedBox(height: Espaco.x16),
-            if (erro != null && itens != null)
-              AvisoDesatualizado(semConexao: semConexao, onTentar: _carregar),
-            if (_carregando)
-              const EstadoCarregando(altura: 200)
-            else if (erro != null && itens == null)
-              EstadoErro(
-                mensagem: 'Não foi possível carregar suas importâncias.',
-                semConexao: semConexao,
-                onTentar: _carregar,
-              )
-            else if (itens != null && itens.isEmpty)
-              (_termo.trim().isEmpty && !filtrado)
-                  ? const EstadoVazio(
-                      mensagem: 'Nenhuma importância ainda',
-                      porque:
-                          'Cadastre contas e compromissos para ser '
-                          'avisado no dia.',
-                      icone: Icons.event_outlined,
-                    )
-                  : EstadoVazio(
-                      mensagem: 'Nada encontrado',
-                      porque:
-                          'Nenhuma importância combina com a busca ou os '
-                          'filtros.',
-                      acao: 'Limpar filtros',
-                      onAcao: _limparTudo,
-                      icone: Icons.search_off,
-                    )
-            else if (itens != null)
-              ..._grupos(itens, hoje),
-          ],
         ),
       ),
     );
@@ -373,7 +373,7 @@ class _ItemImportancia extends StatelessWidget {
         else if (imp.concluida)
           const Situacao('Concluída', Tom.sucesso)
         else if (prazo != null)
-          Situacao(prazo.texto, prazo.tom),
+          Situacao(prazo.texto, prazo.tom, icone: prazo.icone),
         if (destaque) const Situacao('Salva agora', Tom.informacao),
       ],
       valor: valor == null ? null : Text(valor, style: Tipo.corpoForte),

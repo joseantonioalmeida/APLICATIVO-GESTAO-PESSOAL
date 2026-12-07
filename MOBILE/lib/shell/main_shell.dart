@@ -3,18 +3,17 @@ import 'package:flutter/material.dart';
 import '../avisos/avisos_aparelho.dart';
 import '../avisos/coordenador_avisos.dart';
 
-import '../screens/assistente/painel_assistente.dart';
+import '../screens/adicionar.dart';
 import '../screens/atividades/atividades_screen.dart';
 import '../screens/detalhes.dart';
 import '../screens/financeiro/financeiro_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/importancias/importancias_screen.dart';
-import '../screens/perfil/perfil_screen.dart';
 import '../state/app_scope.dart';
 import '../widgets/comuns.dart';
 
-/// Estrutura principal: cinco abas com navegação inferior fixa
-/// (Início, Atividades, Financeiro, Importâncias e Perfil).
+/// Estrutura principal: quatro abas com navegação inferior fixa (Início,
+/// Atividades, Financeiro e Importâncias) e o botão "+" ao lado.
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
@@ -35,7 +34,6 @@ class _MainShellState extends State<MainShell> {
     Aba.atividades: AtividadesScreen(),
     Aba.financeiro: FinanceiroScreen(),
     Aba.importancias: ImportanciasScreen(),
-    Aba.perfil: PerfilScreen(),
   };
 
   @override
@@ -94,6 +92,17 @@ class _MainShellState extends State<MainShell> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _adicionar() {
+    final escopo = AppScope.of(context);
+    final nav = escopo.navegacao;
+    final dia = nav.aba == Aba.atividades ? nav.diaDasAtividades : null;
+    return painelAcoes(
+      context,
+      titulo: rotuloAdicionar,
+      acoes: acoesDeCadastro(context, data: dia ?? escopo.hoje),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final nav = AppScope.of(context).navegacao;
@@ -104,18 +113,23 @@ class _MainShellState extends State<MainShell> {
         if (!didPop) nav.irPara(Aba.inicio);
       },
       child: Scaffold(
+        // As abas vão até o fim da tela, por baixo da barra de vidro.
+        extendBody: true,
         body: IndexedStack(
           index: nav.aba.index,
           children: [
             for (final aba in Aba.values)
-              _visitadas.contains(aba) ? _telas[aba]! : const SizedBox.shrink(),
+              _visitadas.contains(aba)
+                  // Animações das abas escondidas ficam paradas.
+                  ? TickerMode(enabled: aba == nav.aba, child: _telas[aba]!)
+                  : const SizedBox.shrink(),
           ],
         ),
-        // Assistente de voz em todas as abas, menos no Perfil.
-        floatingActionButton: nav.aba == Aba.perfil
-            ? null
-            : const BotaoAssistente(),
-        bottomNavigationBar: BarraNavegacao(atual: nav.aba, onTap: nav.irPara),
+        bottomNavigationBar: BarraNavegacao(
+          atual: nav.aba,
+          onTap: nav.irPara,
+          aoAdicionar: _adicionar,
+        ),
       ),
     );
   }

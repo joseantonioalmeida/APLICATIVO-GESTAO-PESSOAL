@@ -6,6 +6,7 @@ import '../screens/financeiro/movimentacao_form_screen.dart';
 import '../screens/financeiro/movimentacoes_screen.dart';
 import '../screens/importancias/importancia_form_screen.dart';
 import '../screens/perfil/notificacoes_screen.dart';
+import '../screens/perfil/perfil_screen.dart';
 
 export '../screens/detalhes.dart';
 
@@ -22,6 +23,10 @@ Future<void> abrirFormAtividade(
     ),
   );
 }
+
+Future<void> abrirPerfil(BuildContext context) =>
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const PerfilScreen()));
 
 Future<void> abrirFormImportancia(BuildContext context, {Importancia? editar}) {
   return Navigator.of(context).push(

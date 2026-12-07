@@ -1,5 +1,4 @@
 // Confirmações pelo teclado (web e teclado físico): Tab, Enter e Esc.
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:agefin/widgets/comuns.dart';
@@ -30,7 +29,7 @@ void main() {
   testWidgets('Esc fecha sem confirmar', (t) async {
     final resposta = await abrir(t);
     await tecla(t, LogicalKeyboardKey.escape);
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(AvisoDeVidro), findsNothing);
     expect(await resposta, isFalse);
     await encerrar(t);
   });
@@ -42,7 +41,7 @@ void main() {
         await tecla(t, LogicalKeyboardKey.tab);
       }
       await tecla(t, LogicalKeyboardKey.enter);
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(AvisoDeVidro), findsNothing);
       expect(await resposta, esperado);
       await encerrar(t);
     });

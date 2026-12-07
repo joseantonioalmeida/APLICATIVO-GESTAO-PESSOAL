@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 
 import '../../core/formatadores.dart';
 import '../../core/theme.dart';
+import '../../data/preferencia_valores.dart';
 import '../../models/modelos.dart';
 import '../../shell/rotas.dart';
 import '../../state/app_scope.dart';
 import '../../widgets/comuns.dart';
 import '../../widgets/linhas.dart';
+import '../adicionar.dart';
 
 /// Tela 4 - Início.
 class HomeScreen extends StatefulWidget {
@@ -68,25 +70,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _adicionar(DateTime hoje) => painelAcoes(
-    context,
-    titulo: 'Adicionar',
-    acoes: [
-      Acao(
-        'Nova atividade',
-        Icons.format_list_bulleted,
-        () => abrirFormAtividade(context, data: hoje),
-      ),
-      Acao(
-        'Nova importância',
-        Icons.event_outlined,
-        () => abrirFormImportancia(context),
-      ),
-      Acao('Nova receita', Icons.south_west, () => abrirFormReceita(context)),
-      Acao('Nova despesa', Icons.north_east, () => abrirFormDespesa(context)),
-    ],
-  );
-
   @override
   Widget build(BuildContext context) {
     final escopo = AppScope.of(context);
@@ -98,16 +81,9 @@ class _HomeScreenState extends State<HomeScreen> {
     const entreSecoes = SizedBox(height: Espaco.x24);
 
     return Scaffold(
-      bottomNavigationBar: BarraAcao(
-        child: BotaoPrimario(
-          texto: 'Adicionar',
-          icone: Icons.add,
-          onPressed: () => _adicionar(hoje),
-        ),
-      ),
       body: SafeArea(
         bottom: false,
-        child: RefreshIndicator(
+        child: PuxarParaAtualizar(
           onRefresh: () async => escopo.dados.mudou(),
           child: RolagemDeBlocos(
             padding: const EdgeInsets.fromLTRB(
@@ -118,14 +94,20 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             children: [
               _Cabecalho(hoje: hoje, chave: chaveDia),
-              const SizedBox(height: Espaco.x12),
+              entreSecoes,
+              TituloSecao('Finanças', complemento: _Mes(hoje: hoje)),
+              const SizedBox(height: Espaco.x8),
               BlocoAsync<ResumoFinanceiro>(
                 chave: chaveDia,
+                alturaCarregando: 240,
                 carregar: () => repo.resumoMes(hoje.year, hoje.month),
                 mensagemErro:
                     'Não foi possível carregar seus dados financeiros.',
-                construir: (ctx, r) => _IndicadoresMes(resumo: r, hoje: hoje),
+                construir: (ctx, r) => _SaldoDoMes(resumo: r, hoje: hoje),
               ),
+              // Fora do bloco acima: continuam à mão mesmo sem o saldo.
+              const SizedBox(height: Espaco.x16),
+              AcoesRapidas(acoesDeCadastro(context, data: hoje)),
               BlocoAsync<int>(
                 chave: chaveDia,
                 alturaCarregando: 0,
@@ -137,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: _AvisoAtrasadas(quantidade: n),
                       ),
               ),
-              const SizedBox(height: Espaco.x16),
+              entreSecoes,
               BlocoAsync<_DadosHoje>(
                 chave: chaveDia,
                 mensagemErro: 'Não foi possível carregar suas atividades.',
@@ -159,9 +141,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   aoAlternar: _alternar,
                 ),
               ),
-              entreSecoes,
+              const SizedBox(height: Espaco.x16),
               BlocoAsync<ResumoDia>(
                 chave: chaveDia,
+                alturaCarregando: 88,
                 carregar: () => repo.resumoDia(hoje),
                 mensagemErro:
                     'Não foi possível carregar seus dados financeiros.',
@@ -239,7 +222,7 @@ class _Cabecalho extends StatelessWidget {
                 header: true,
                 child: Text(
                   'Olá, ${u?.primeiroNome ?? ''}!',
-                  style: Tipo.tituloTela,
+                  style: Tipo.saudacao,
                 ),
               ),
               const SizedBox(height: Espaco.x4),
@@ -262,7 +245,7 @@ class _Cabecalho extends StatelessWidget {
           button: true,
           label: 'Abrir perfil',
           child: InkResponse(
-            onTap: () => escopo.navegacao.irPara(Aba.perfil),
+            onTap: () => abrirPerfil(context),
             radius: alturaAcao / 2,
             child: Container(
               width: alturaAcao,
@@ -271,6 +254,7 @@ class _Cabecalho extends StatelessWidget {
               decoration: BoxDecoration(
                 color: c.selecionado,
                 shape: BoxShape.circle,
+                border: Border.all(color: c.destaqueBorda),
               ),
               child: ExcludeSemantics(
                 child: Text(
@@ -314,75 +298,70 @@ class _Sino extends StatelessWidget {
   }
 }
 
-// -------------------------------------------------------------- Indicadores
-class _IndicadoresMes extends StatelessWidget {
-  const _IndicadoresMes({required this.resumo, required this.hoje});
+// ----------------------------------------------------------------- Finanças
+class _Mes extends StatelessWidget {
+  const _Mes({required this.hoje});
+  final DateTime hoje;
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = context.cores.textoSecundario;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(
+          child: Icon(Icons.calendar_today_outlined, size: 18, color: cor),
+        ),
+        const SizedBox(width: Espaco.x8),
+        Flexible(
+          child: Text(
+            Fmt.mesAno(hoje.year, hoje.month),
+            style: Tipo.secundario.copyWith(
+              color: cor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SaldoDoMes extends StatelessWidget {
+  const _SaldoDoMes({required this.resumo, required this.hoje});
   final ResumoFinanceiro resumo;
   final DateTime hoje;
 
   @override
   Widget build(BuildContext context) {
     final nav = AppScope.of(context).navegacao;
-    final secundario = Tipo.secundario.copyWith(
-      color: context.cores.textoSecundario,
+    void ver([TipoMov? tipo]) => nav.ir(
+      IntencaoAba(
+        Aba.financeiro,
+        ano: hoje.year,
+        mes: hoje.month,
+        tipoMov: tipo,
+        abrirMovimentacoes: tipo != null,
+      ),
     );
-    return Secao(
-      titulo: Fmt.mesAno(hoje.year, hoje.month),
-      padding: EdgeInsets.zero,
-      children: [
-        MergeSemantics(
-          child: InkWell(
-            onTap: () => nav.ir(
-              IntencaoAba(Aba.financeiro, ano: hoje.year, mes: hoje.month),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(Espaco.x16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Saldo atual', style: secundario),
-                  ValorDestaque(
-                    Fmt.moeda(resumo.saldoAcumulado),
-                    negativo: resumo.saldoAcumulado < 0,
-                  ),
-                  const SizedBox(height: Espaco.x4),
-                  if (resumo.saldoAnterior != 0)
-                    Text(
-                      'Saldo anterior ${Fmt.moeda(resumo.saldoAnterior)}',
-                      style: secundario,
-                    ),
-                  Text(
-                    'Receitas ${Fmt.moeda(resumo.receitas)} – '
-                    'Despesas ${Fmt.moeda(resumo.despesas)}',
-                    style: secundario,
-                  ),
-                ],
-              ),
-            ),
-          ),
+    final saldo = resumo.saldoAcumulado;
+    return CartaoSaldo(
+      rotulo: 'Saldo atual',
+      valor: saldo < 0 ? '− ${Fmt.moeda(-saldo)}' : Fmt.moeda(saldo),
+      negativo: saldo < 0,
+      onTap: ver,
+      colunas: [
+        ColunaSaldo(
+          rotulo: 'Receitas do mês',
+          valor: Fmt.moeda(resumo.receitas),
+          entrada: true,
+          onTap: () => ver(TipoMov.receita),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Espaco.x16),
-          child: LinhaLista(
-            titulo: 'Despesas do mês',
-            detalhes: [
-              Text(
-                textoComparacao(resumo.compDespesas, gasto: true),
-                style: secundario,
-              ),
-            ],
-            valor: Text(Fmt.moeda(resumo.despesas), style: Tipo.corpoForte),
-            seta: true,
-            onTap: () => nav.ir(
-              IntencaoAba(
-                Aba.financeiro,
-                ano: hoje.year,
-                mes: hoje.month,
-                tipoMov: TipoMov.despesa,
-                abrirMovimentacoes: true,
-              ),
-            ),
-          ),
+        ColunaSaldo(
+          rotulo: 'Despesas do mês',
+          valor: Fmt.moeda(resumo.despesas),
+          entrada: false,
+          onTap: () => ver(TipoMov.despesa),
         ),
       ],
     );
@@ -409,14 +388,17 @@ class _AvisoAtrasadas extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nav = AppScope.of(context).navegacao;
-    final cor = context.cores.erro;
     return Bloco(
-      borda: cor,
       padding: const EdgeInsets.symmetric(horizontal: Espaco.x16),
       child: LinhaLista(
         titulo: quantidade == 1
             ? 'Você tem 1 importância atrasada'
             : 'Você tem $quantidade importâncias atrasadas',
+        marca: SeloIcone(
+          Icons.error_outline,
+          cor: context.cores.erro,
+          fundo: context.cores.neutro,
+        ),
         detalhes: const [Situacao('Ver atrasadas', Tom.erro)],
         seta: true,
         onTap: () => nav.ir(
@@ -479,16 +461,14 @@ class _SecaoHoje extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TituloSecao('Hoje', acao: 'Ver todas as atividades', onAcao: verTodas),
+        TituloSecao('Hoje', acao: 'Ver atividades', onAcao: verTodas),
+        const SizedBox(height: Espaco.x4),
         if (c.total == 0) ...[
-          EstadoVazio(
-            mensagem: 'Nenhuma atividade para hoje',
-            porque: 'O que você planejar para hoje aparece aqui.',
-            acao: 'Nova atividade',
-            onAcao: () => abrirFormAtividade(context, data: hoje),
-            icone: Icons.event_available_outlined,
-          ),
-          if (pendencias != null) Secao(children: [pendencias]),
+          _SemAtividade(aoCriar: () => abrirFormAtividade(context, data: hoje)),
+          if (pendencias != null) ...[
+            const SizedBox(height: Espaco.x8),
+            Secao(children: [pendencias]),
+          ],
         ] else
           Secao(
             children: [
@@ -505,9 +485,9 @@ class _SecaoHoje extends StatelessWidget {
                     ExcludeSemantics(
                       child: LinearProgressIndicator(
                         value: c.concluidas / c.total,
-                        minHeight: 4,
+                        minHeight: 6,
                         borderRadius: BorderRadius.circular(Raio.selo),
-                        backgroundColor: context.cores.linha,
+                        backgroundColor: context.cores.trilho,
                       ),
                     ),
                     if (c.pendentes == 0) ...[
@@ -530,7 +510,7 @@ class _SecaoHoje extends StatelessWidget {
                   ),
                   detalhes: [
                     Text(
-                      '${a.categoria} · ${Fmt.hora(a.inicio)} – '
+                      '${a.categoria} · ${Fmt.hora(a.inicio)}–'
                       '${Fmt.hora(a.fim)}',
                       style: Tipo.secundario.copyWith(
                         color: context.cores.textoSecundario,
@@ -551,37 +531,197 @@ class _SecaoHoje extends StatelessWidget {
   }
 }
 
+class _SemAtividade extends StatelessWidget {
+  const _SemAtividade({required this.aoCriar});
+  final VoidCallback aoCriar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Bloco(
+      padding: const EdgeInsets.fromLTRB(
+        Espaco.x16,
+        Espaco.x16,
+        Espaco.x16,
+        Espaco.x8,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SeloIcone(Icons.event_available_outlined),
+          const SizedBox(width: Espaco.x12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: Espaco.x8),
+                  child: Text(
+                    'Nenhuma atividade para hoje',
+                    style: Tipo.corpoForte,
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: aoCriar,
+                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                  icon: const Icon(Icons.add, size: 20),
+                  label: const Text('Nova atividade'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // ------------------------------------------------------------ Resumo do dia
-class _ResumoDia extends StatelessWidget {
+class _ResumoDia extends StatefulWidget {
   const _ResumoDia({required this.resumo});
   final ResumoDia resumo;
 
   @override
+  State<_ResumoDia> createState() => _ResumoDiaState();
+}
+
+class _ResumoDiaState extends State<_ResumoDia> {
+  bool _aberto = false;
+
+  @override
   Widget build(BuildContext context) {
-    final saldo = resumo.saldo;
+    final r = widget.resumo;
+    final c = context.cores;
+    // AnimatedSize não aceita duração zero: sem movimento, sem animação.
+    final semMovimento = MediaQuery.disableAnimationsOf(context);
+    final duracao = semMovimento
+        ? Duration.zero
+        : const Duration(milliseconds: 180);
+    final saldo = r.saldo;
+    final corpo = !_aberto
+        ? const SizedBox(width: double.infinity)
+        : Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Espaco.x16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Divider(),
+                LinhaDado(
+                  'Receitas de hoje',
+                  context.dinheiro('+ ${Fmt.moeda(r.receitas)}'),
+                  tom: Tom.sucesso,
+                ),
+                const Divider(),
+                LinhaDado(
+                  'Despesas de hoje',
+                  context.dinheiro(Fmt.moeda(r.despesas)),
+                ),
+                const Divider(),
+                LinhaDado(
+                  'Saldo do dia',
+                  context.dinheiro(
+                    saldo < 0 ? '− ${Fmt.moeda(-saldo)}' : Fmt.moeda(saldo),
+                  ),
+                  tom: saldo < 0 ? Tom.erro : null,
+                  forte: Tipo.secao,
+                ),
+              ],
+            ),
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Secao(
-          titulo: 'Resumo financeiro do dia',
-          children: [
-            LinhaDado(
-              'Receitas de hoje',
-              '+ ${Fmt.moeda(resumo.receitas)}',
-              tom: resumo.receitas > 0 ? Tom.sucesso : null,
-            ),
-            LinhaDado('Despesas de hoje', Fmt.moeda(resumo.despesas)),
-            LinhaDado(
-              'Saldo do dia',
-              saldo < 0 ? '− ${Fmt.moeda(-saldo)}' : Fmt.moeda(saldo),
-              tom: saldo < 0 ? Tom.erro : null,
-            ),
-          ],
+        Bloco(
+          padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MergeSemantics(
+                child: Semantics(
+                  button: true,
+                  expanded: _aberto,
+                  child: InkWell(
+                    onTap: () => setState(() => _aberto = !_aberto),
+                    child: Padding(
+                      padding: const EdgeInsets.all(Espaco.x16),
+                      child: Row(
+                        children: [
+                          const SeloIcone(
+                            Icons.account_balance_wallet_outlined,
+                          ),
+                          const SizedBox(width: Espaco.x12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Resumo financeiro do dia',
+                                  style: Tipo.corpoForte,
+                                ),
+                                Text(
+                                  'Receitas e despesas de hoje',
+                                  style: Tipo.secundario.copyWith(
+                                    color: c.textoSecundario,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          ExcludeSemantics(
+                            child: AnimatedRotation(
+                              turns: _aberto ? 0.25 : 0,
+                              duration: duracao,
+                              child: Icon(
+                                Icons.chevron_right,
+                                color: c.textoSecundario,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (semMovimento)
+                corpo
+              else
+                AnimatedSize(
+                  duration: duracao,
+                  alignment: Alignment.topCenter,
+                  child: corpo,
+                ),
+            ],
+          ),
         ),
-        const TextoAjuda(
-          'Importâncias que vencem hoje e ainda não foram pagas não entram '
-          'nas despesas.',
-        ),
+        if (_aberto)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Espaco.x4,
+              Espaco.x8,
+              Espaco.x4,
+              0,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExcludeSemantics(
+                  child: Icon(
+                    Icons.info_outline,
+                    size: 18,
+                    color: c.textoSecundario,
+                  ),
+                ),
+                const SizedBox(width: Espaco.x8),
+                Expanded(
+                  child: Text(
+                    'Importâncias que vencem hoje só entram nas despesas '
+                    'depois de pagas.',
+                    style: Tipo.secundario.copyWith(color: c.textoSecundario),
+                  ),
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -602,9 +742,11 @@ class _MovimentacoesRecentes extends StatelessWidget {
       children: [
         TituloSecao(
           'Movimentações recentes',
-          acao: 'Ver movimentações',
+          acao: 'Ver todas',
+          dica: 'Ver todas as movimentações',
           onAcao: verTodas,
         ),
+        const SizedBox(height: Espaco.x4),
         if (consulta.itens.isEmpty)
           const EstadoVazio(
             mensagem: 'Nenhuma movimentação neste mês',
@@ -617,6 +759,7 @@ class _MovimentacoesRecentes extends StatelessWidget {
               for (final m in consulta.itens)
                 LinhaMovimentacao(
                   mov: m,
+                  ocultavel: true,
                   onTap: () => abrirDetalheMovimentacao(context, m.id),
                 ),
             ],
@@ -644,9 +787,11 @@ class _ProximasImportancias extends StatelessWidget {
       children: [
         TituloSecao(
           'Próximas importâncias',
-          acao: 'Ver importâncias',
+          acao: 'Ver todas',
+          dica: 'Ver todas as importâncias',
           onAcao: verTodas,
         ),
+        const SizedBox(height: Espaco.x4),
         BlocoAsync<int>(
           chave: '${hoje.year}-${hoje.month}',
           alturaCarregando: 0,
@@ -660,16 +805,13 @@ class _ProximasImportancias extends StatelessWidget {
                 titulo: 'Importâncias pendentes',
                 detalhes: [
                   Text(
-                    'Neste mês, com as atrasadas',
+                    'Neste mês, incluindo as atrasadas',
                     style: Tipo.secundario.copyWith(
                       color: context.cores.textoSecundario,
                     ),
                   ),
                 ],
-                valor: Text(
-                  n == 1 ? '1 pendente' : '$n pendentes',
-                  style: Tipo.corpoForte,
-                ),
+                valor: _Contagem(n),
                 seta: true,
                 onTap: () => escopo.navegacao.ir(
                   const IntencaoAba(
@@ -705,12 +847,44 @@ class _ProximasImportancias extends StatelessWidget {
           imp.temDespesa ? quando : '$quando · Sem despesa',
           style: Tipo.secundario.copyWith(color: context.cores.textoSecundario),
         ),
-        Situacao(prazo.texto, prazo.tom),
+        Situacao(prazo.texto, prazo.tom, icone: prazo.icone),
       ],
       valor: imp.temDespesa
-          ? Text(Fmt.moeda(imp.valorPrevisto), style: Tipo.corpoForte)
+          ? Text(
+              context.dinheiro(Fmt.moeda(imp.valorPrevisto)),
+              style: Tipo.corpoForte,
+            )
           : null,
       onTap: () => abrirDetalheImportancia(context, imp.id),
+    );
+  }
+}
+
+/// Quantidade de importâncias pendentes, num selo.
+class _Contagem extends StatelessWidget {
+  const _Contagem(this.quantidade);
+  final int quantidade;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cores;
+    return Container(
+      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      padding: const EdgeInsets.symmetric(horizontal: Espaco.x8),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: quantidade == 0 ? c.neutro : c.atencaoFundo,
+        borderRadius: BorderRadius.circular(Raio.selo),
+      ),
+      child: Text(
+        '$quantidade',
+        semanticsLabel: quantidade == 1
+            ? '1 pendente'
+            : '$quantidade pendentes',
+        style: Tipo.corpoForte.copyWith(
+          color: quantidade == 0 ? c.texto : c.atencao,
+        ),
+      ),
     );
   }
 }

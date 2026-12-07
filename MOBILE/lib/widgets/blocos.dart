@@ -1,7 +1,11 @@
 // Componentes padrão das telas (docs/DESIGN.md, seção 5).
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../core/theme.dart';
+import 'vidro.dart';
 
 /// Estado mostrado ao usuário: sempre com palavra e ícone, nunca só cor.
 enum Tom { neutro, sucesso, atencao, erro, informacao }
@@ -107,10 +111,25 @@ class Secao extends StatelessWidget {
 }
 
 class TituloSecao extends StatelessWidget {
-  const TituloSecao(this.titulo, {super.key, this.acao, this.onAcao});
+  const TituloSecao(
+    this.titulo, {
+    super.key,
+    this.acao,
+    this.onAcao,
+    this.dica,
+    this.complemento,
+  });
   final String titulo;
+
+  /// Link com ">" ao lado do título.
   final String? acao;
   final VoidCallback? onAcao;
+
+  /// Como o leitor de tela diz o link, quando "Ver todas" não basta.
+  final String? dica;
+
+  /// Informação ao lado do título, no lugar do link (o mês, por exemplo).
+  final Widget? complemento;
 
   @override
   Widget build(BuildContext context) {
@@ -123,8 +142,25 @@ class TituloSecao extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: Espaco.x8,
           children: [
-            Semantics(header: true, child: Text(titulo, style: Tipo.titulo)),
-            if (acao != null) TextButton(onPressed: onAcao, child: Text(acao!)),
+            Semantics(header: true, child: Text(titulo, style: Tipo.secao)),
+            ?complemento,
+            if (acao != null)
+              TextButton(
+                onPressed: onAcao,
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.only(left: Espaco.x12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(child: Text(acao!, semanticsLabel: dica)),
+                    const SizedBox(width: Espaco.x2),
+                    const ExcludeSemantics(
+                      child: Icon(Icons.chevron_right, size: 20),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
@@ -172,6 +208,7 @@ class LinhaLista extends StatelessWidget {
     required this.titulo,
     this.detalhes = const [],
     this.inicio,
+    this.marca,
     this.valor,
     this.fim,
     this.onTap,
@@ -183,6 +220,9 @@ class LinhaLista extends StatelessWidget {
 
   /// Controle à esquerda (marcar conclusão).
   final Widget? inicio;
+
+  /// Selo decorativo à esquerda, que também abre o item.
+  final Widget? marca;
 
   /// Texto à direita (valor em reais).
   final Widget? valor;
@@ -222,6 +262,10 @@ class LinhaLista extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: Espaco.x12),
                   child: Row(
                     children: [
+                      if (marca != null) ...[
+                        marca!,
+                        const SizedBox(width: Espaco.x12),
+                      ],
                       Expanded(child: textos),
                       if (!grande && valor != null) ...[
                         const SizedBox(width: Espaco.x8),
@@ -388,53 +432,117 @@ class Segmentado<T> extends StatelessWidget {
   }
 }
 
-/// Folha inferior padrão: título, conteúdo rolável.
-Future<R?> abrirFolha<R>(
+/// Painel que sobe de baixo, numa placa de vidro solta das bordas.
+Future<R?> abrirPainel<R>(
   BuildContext context, {
-  String? titulo,
   required WidgetBuilder construir,
 }) {
-  // Sem isto, ao fechar a folha o foco volta ao campo e o teclado reabre.
+  // Sem isto, ao fechar o painel o foco volta ao campo e o teclado reabre.
   FocusManager.instance.primaryFocus?.unfocus();
   return showModalBottomSheet<R>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (ctx) => SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            Espaco.tela,
-            0,
-            Espaco.tela,
-            Espaco.x16,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (titulo != null) ...[
-                Semantics(
-                  header: true,
-                  child: Text(titulo, style: Tipo.titulo),
-                ),
-                const SizedBox(height: Espaco.x12),
-              ],
-              construir(ctx),
-            ],
-          ),
+    backgroundColor: Colors.transparent,
+    elevation: 0,
+    showDragHandle: false,
+    barrierColor: veuDoVidro,
+    builder: construir,
+  );
+}
+
+/// A placa de um painel, com a alça de arrastar. Fica acima do teclado.
+class CorpoDoPainel extends StatelessWidget {
+  const CorpoDoPainel({super.key, required this.child, this.topo});
+  final Widget child;
+
+  /// No lugar da alça simples.
+  final Widget? topo;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Padding(
+      padding:
+          const EdgeInsets.all(Espaco.x8) +
+          EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: PlacaDeVidro(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            topo ?? const _Alca(),
+            Flexible(child: child),
+          ],
         ),
       ),
     ),
   );
 }
 
+/// Folha inferior padrão: título, conteúdo rolável.
+Future<R?> abrirFolha<R>(
+  BuildContext context, {
+  String? titulo,
+  required WidgetBuilder construir,
+}) {
+  return abrirPainel<R>(
+    context,
+    construir: (ctx) => CorpoDoPainel(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          Espaco.tela,
+          0,
+          Espaco.tela,
+          Espaco.x16,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (titulo != null) ...[
+              Semantics(header: true, child: Text(titulo, style: Tipo.titulo)),
+              const SizedBox(height: Espaco.x12),
+            ],
+            construir(ctx),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _Alca extends StatelessWidget {
+  const _Alca();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 32,
+    height: 4,
+    margin: const EdgeInsets.symmetric(vertical: Espaco.x12),
+    decoration: BoxDecoration(
+      color: context.cores.bordaControle,
+      borderRadius: BorderRadius.circular(2),
+    ),
+  );
+}
+
 /// Opção de um painel de ações (verbo + objeto). Indisponível mostra o motivo.
 class Acao {
-  const Acao(this.texto, this.icone, this.onTap, {this.indisponivel});
+  const Acao(
+    this.texto,
+    this.icone,
+    this.onTap, {
+    this.indisponivel,
+    this.curto,
+    this.desenho,
+  });
   final String texto;
   final IconData icone;
+
+  /// Nome nas ações rápidas, quando [texto] é longo demais.
+  final String? curto;
+
+  /// Ícone próprio, no lugar de [icone].
+  final Widget? desenho;
   final VoidCallback onTap;
   final String? indisponivel;
 }
@@ -454,7 +562,7 @@ Future<void> painelAcoes(
           ListTile(
             contentPadding: EdgeInsets.zero,
             enabled: a.indisponivel == null,
-            leading: Icon(a.icone),
+            leading: a.desenho ?? Icon(a.icone),
             title: Text(a.texto, style: Tipo.corpo),
             subtitle: a.indisponivel == null ? null : Text(a.indisponivel!),
             onTap: () => Navigator.pop(ctx, a),
@@ -568,51 +676,18 @@ class BarraPeriodo extends StatelessWidget {
 /// Tela de uma aba: título centralizado numa barra que só muda de fundo
 /// quando o conteúdo passa por baixo.
 class TelaAba extends StatelessWidget {
-  const TelaAba({
-    super.key,
-    required this.titulo,
-    required this.child,
-    this.acoes,
-    this.acaoPrincipal,
-  });
-  final Widget? acaoPrincipal;
+  const TelaAba({super.key, required this.titulo, required this.child});
   final String titulo;
   final Widget child;
-  final List<Widget>? acoes;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      automaticallyImplyLeading: false,
-      title: Semantics(header: true, child: Text(titulo)),
-      actions: acoes,
+    extendBodyBehindAppBar: true,
+    appBar: barraDoTopo(
+      context,
+      titulo: Semantics(header: true, child: Text(titulo)),
     ),
-    bottomNavigationBar: acaoPrincipal == null
-        ? null
-        : BarraAcao(child: acaoPrincipal!),
     body: child,
-  );
-}
-
-/// Ação principal fixa no pé da tela de uma aba, ao lado do microfone (que
-/// assim deixa de cobrir o conteúdo).
-class BarraAcao extends StatelessWidget {
-  const BarraAcao({super.key, required this.child});
-  final Widget child;
-
-  /// Espaço do botão flutuante: margem (16) + botão (56) + folga (12).
-  static const _microfone = 84.0;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: context.cores.fundo,
-      border: Border(top: BorderSide(color: context.cores.linha)),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(Espaco.tela, 20, _microfone, 20),
-      child: SizedBox(width: double.infinity, child: child),
-    ),
   );
 }
 
@@ -643,29 +718,240 @@ Future<F?> abrirFiltros<F>(
   required String textoAplicar,
   required List<Widget> Function(BuildContext, F, ValueChanged<F>) construir,
 }) {
-  var atual = inicial;
-  return abrirFolha<F>(
+  final atual = ValueNotifier<F>(inicial);
+  return abrirFolhaExpansivel<F>(
     context,
     titulo: 'Filtros',
-    construir: (ctx) => StatefulBuilder(
-      builder: (ctx, redesenhar) => Column(
+    construir: (ctx) => ValueListenableBuilder<F>(
+      valueListenable: atual,
+      builder: (ctx, valor, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ...construir(ctx, atual, (f) => redesenhar(() => atual = f)),
-          const SizedBox(height: Espaco.x24),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, atual),
-            child: Text(textoAplicar),
-          ),
-          const SizedBox(height: Espaco.x8),
-          TextButton(
-            onPressed: () => redesenhar(() => atual = limpo),
-            child: const Text('Limpar filtros'),
-          ),
-        ],
+        children: construir(ctx, valor, (f) => atual.value = f),
       ),
     ),
+    rodape: (ctx) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx, atual.value),
+          child: Text(textoAplicar),
+        ),
+        const SizedBox(height: Espaco.x8),
+        TextButton(
+          onPressed: () => atual.value = limpo,
+          child: const Text('Limpar filtros'),
+        ),
+      ],
+    ),
   );
+}
+
+/// Painel longo que abre baixo, no tamanho do "Detalhes do saldo", e cresce
+/// até mostrar tudo quando é puxado para cima (pela alça, pelo título ou
+/// rolando o conteúdo). [rodape] fica sempre à vista.
+Future<R?> abrirFolhaExpansivel<R>(
+  BuildContext context, {
+  required String titulo,
+  required WidgetBuilder construir,
+  WidgetBuilder? rodape,
+}) => abrirPainel<R>(
+  context,
+  construir: (_) =>
+      _FolhaExpansivel(titulo: titulo, construir: construir, rodape: rodape),
+);
+
+/// Altura da placa ao abrir: a do painel "Detalhes do saldo".
+const alturaDoPainelBaixo = 384.0;
+
+class _FolhaExpansivel extends StatefulWidget {
+  const _FolhaExpansivel({
+    required this.titulo,
+    required this.construir,
+    this.rodape,
+  });
+  final String titulo;
+  final WidgetBuilder construir;
+  final WidgetBuilder? rodape;
+
+  @override
+  State<_FolhaExpansivel> createState() => _FolhaExpansivelState();
+}
+
+class _FolhaExpansivelState extends State<_FolhaExpansivel> {
+  final _controle = DraggableScrollableController();
+
+  /// Alturas medidas das três partes; sem todas, vale o tamanho baixo.
+  double? _topo, _conteudo, _pe;
+
+  @override
+  void dispose() {
+    _controle.dispose();
+    super.dispose();
+  }
+
+  void _medir(void Function() guardar) {
+    if (mounted) setState(guardar);
+  }
+
+  /// Puxar pela alça ou pelo título.
+  void _arrastar(DragUpdateDetails d, double disponivel, double menor) {
+    final novo = _controle.size - d.primaryDelta! / disponivel;
+    // Um fio acima do mínimo: fechar é decidido só ao soltar.
+    _controle.jumpTo(novo.clamp(menor + 0.001, 1.0));
+  }
+
+  void _soltar(DragEndDetails d, double baixo, double alto) {
+    final impulso = d.primaryVelocity ?? 0;
+    final tamanho = _controle.size;
+    if (tamanho < baixo * 0.8 || (impulso > 700 && tamanho <= baixo + 0.02)) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final alvo = impulso < -700
+        ? alto
+        : impulso > 700
+        ? baixo
+        : (tamanho - baixo).abs() < (alto - tamanho).abs()
+        ? baixo
+        : alto;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controle.jumpTo(alvo);
+    } else {
+      _controle.animateTo(
+        alvo,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, limites) {
+      final disponivel = limites.maxHeight;
+      // Folga em volta da placa e a alça do sistema (navegação por gestos).
+      final fora = 2 * Espaco.x8 + MediaQuery.paddingOf(context).bottom;
+      // Com letra grande o rodapé fixo tomaria o painel baixo: rola junto.
+      final fixo = MediaQuery.textScalerOf(context).scale(16) <= 20;
+      final rodape = widget.rodape == null
+          ? null
+          : _Mede(
+              aoMedir: (h) => _medir(() => _pe = h),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Espaco.tela,
+                  Espaco.x12,
+                  Espaco.tela,
+                  Espaco.x16,
+                ),
+                child: Builder(builder: widget.rodape!),
+              ),
+            );
+      final medido =
+          _topo != null && _conteudo != null && (rodape == null || _pe != null);
+      final natural = medido
+          ? (_topo! + _conteudo! + (rodape == null ? 0 : _pe!) + fora)
+          : alturaDoPainelBaixo + fora;
+      final alto = (natural / disponivel).clamp(0.1, 1.0);
+      final baixo = math.min(alto, (alturaDoPainelBaixo + fora) / disponivel);
+      final menor = baixo * 0.6;
+      return DraggableScrollableSheet(
+        controller: _controle,
+        expand: false,
+        initialChildSize: baixo,
+        minChildSize: menor,
+        maxChildSize: alto,
+        snap: true,
+        snapSizes: [baixo],
+        builder: (context, rolagem) => CorpoDoPainel(
+          topo: _Mede(
+            aoMedir: (h) => _medir(() => _topo = h),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onVerticalDragUpdate: (d) => _arrastar(d, disponivel, menor),
+              onVerticalDragEnd: (d) => _soltar(d, baixo, alto),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Center(child: _Alca()),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Espaco.tela,
+                      0,
+                      Espaco.tela,
+                      Espaco.x12,
+                    ),
+                    child: Semantics(
+                      header: true,
+                      child: Text(widget.titulo, style: Tipo.titulo),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: rolagem,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _Mede(
+                        aoMedir: (h) => _medir(() => _conteudo = h),
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            Espaco.tela,
+                            0,
+                            Espaco.tela,
+                            rodape == null ? Espaco.x16 : Espaco.x12,
+                          ),
+                          child: Builder(builder: widget.construir),
+                        ),
+                      ),
+                      if (!fixo) ?rodape,
+                    ],
+                  ),
+                ),
+              ),
+              if (fixo) ?rodape,
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// Avisa a altura do que está dentro, depois de desenhado.
+class _Mede extends SingleChildRenderObjectWidget {
+  const _Mede({required this.aoMedir, required super.child});
+  final ValueChanged<double> aoMedir;
+
+  @override
+  _MedeAltura createRenderObject(BuildContext context) => _MedeAltura(aoMedir);
+
+  @override
+  void updateRenderObject(BuildContext context, _MedeAltura render) =>
+      render.aoMedir = aoMedir;
+}
+
+class _MedeAltura extends RenderProxyBox {
+  _MedeAltura(this.aoMedir);
+  ValueChanged<double> aoMedir;
+  double? _anterior;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final altura = size.height;
+    if (altura == _anterior) return;
+    _anterior = altura;
+    WidgetsBinding.instance.addPostFrameCallback((_) => aoMedir(altura));
+  }
 }
 
 /// Grupo dentro da folha de filtros.

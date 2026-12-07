@@ -324,6 +324,7 @@ class _AtividadesScreenState extends State<AtividadesScreen> {
   Widget build(BuildContext context) {
     final escopo = AppScope.of(context);
     final f = _filtro;
+    escopo.navegacao.diaDasAtividades = f.data;
     final c = _consulta;
     final ehHoje = Fmt.mesmoDia(f.data, escopo.hoje);
     final ativos = _filtrosAtivos();
@@ -332,147 +333,147 @@ class _AtividadesScreenState extends State<AtividadesScreen> {
 
     return TelaAba(
       titulo: 'Atividades',
-      acaoPrincipal: BotaoPrimario(
-        texto: 'Nova atividade',
-        icone: Icons.add,
-        onPressed: () => abrirFormAtividade(context, data: f.data),
-      ),
-      child: RefreshIndicator(
+      child: PuxarParaAtualizar(
         onRefresh: () => _carregar(preservar: true),
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(
-            Espaco.tela,
-            Espaco.x4,
-            Espaco.tela,
-            Espaco.x24,
-          ),
-          children: [
-            BarraPeriodo(
-              texto: ehHoje
-                  ? 'Hoje, ${Fmt.dataExtensa(f.data)}'
-                  : '${Fmt.diaSemana(f.data)}, ${Fmt.dataExtensa(f.data)}',
-              anterior: () => _irParaData(
-                DateTime(f.data.year, f.data.month, f.data.day - 1),
+        child: Builder(
+          builder: (ctx) => ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: comBarras(
+              ctx,
+              const EdgeInsets.fromLTRB(
+                Espaco.tela,
+                Espaco.x4,
+                Espaco.tela,
+                Espaco.x24,
               ),
-              proximo: () => _irParaData(
-                DateTime(f.data.year, f.data.month, f.data.day + 1),
-              ),
-              escolher: _escolherData,
-              dicaAnterior: 'Dia anterior',
-              dicaProximo: 'Próximo dia',
-              dicaEscolher: 'Escolher data',
             ),
-            if (!ehHoje)
-              Center(
-                child: TextButton(
-                  onPressed: () => _mudar(
-                    _filtro.copiar(data: escopo.hoje),
-                    seguirHoje: true,
+            children: [
+              BarraPeriodo(
+                texto: ehHoje
+                    ? 'Hoje, ${Fmt.dataExtensa(f.data)}'
+                    : '${Fmt.diaSemana(f.data)}, ${Fmt.dataExtensa(f.data)}',
+                anterior: () => _irParaData(
+                  DateTime(f.data.year, f.data.month, f.data.day - 1),
+                ),
+                proximo: () => _irParaData(
+                  DateTime(f.data.year, f.data.month, f.data.day + 1),
+                ),
+                escolher: _escolherData,
+                dicaAnterior: 'Dia anterior',
+                dicaProximo: 'Próximo dia',
+                dicaEscolher: 'Escolher data',
+              ),
+              if (!ehHoje)
+                Center(
+                  child: TextButton(
+                    onPressed: () => _mudar(
+                      _filtro.copiar(data: escopo.hoje),
+                      seguirHoje: true,
+                    ),
+                    child: const Text('Voltar para hoje'),
                   ),
-                  child: const Text('Voltar para hoje'),
                 ),
-              ),
-            const SizedBox(height: Espaco.x8),
-            BuscaComFiltros(
-              busca: CampoTexto(
-                dica: 'Buscar',
-                icone: Icons.search,
-                controller: _busca,
-                alturaCampo: alturaAcao,
-                acao: TextInputAction.search,
-                onChanged: (t) {
-                  _debounce?.cancel();
-                  _debounce = Timer(const Duration(milliseconds: 300), () {
-                    if (mounted) _mudar(_filtro.copiar(busca: t));
-                  });
-                },
-              ),
-              botao: BotaoFiltros(ativos: ativos.length, onTap: _filtrar),
-            ),
-            ResumoFiltros(filtros: ativos),
-            const SizedBox(height: Espaco.x12),
-            if (c != null && c.total > 0)
-              Padding(
-                padding: const EdgeInsets.only(
-                  left: Espaco.x4,
-                  bottom: Espaco.x12,
-                ),
-                child: Text(
-                  '${c.concluidas} de ${c.total} '
-                  '${c.total == 1 ? 'concluída' : 'concluídas'} · '
-                  '${Fmt.duracaoCompacta(c.minutos)} planejadas',
-                  style: Tipo.corpoForte,
-                ),
-              ),
-            if (_pendencias.quantidade > 0) ...[
-              Bloco(
-                padding: const EdgeInsets.symmetric(horizontal: Espaco.x16),
-                child: LinhaLista(
-                  titulo: _pendencias.quantidade == 1
-                      ? '1 pendência de dias anteriores'
-                      : '${_pendencias.quantidade} pendências de dias '
-                            'anteriores',
-                  detalhes: const [Situacao('Ver pendências', Tom.atencao)],
-                  seta: true,
-                  onTap: () {
-                    _busca.clear();
-                    _mudar(
-                      FiltroAtividades(
-                        data: _pendencias.maisAntiga!,
-                        situacao: SituacaoFiltro.pendentes,
-                        ordem: f.ordem,
-                      ),
-                      seguirHoje: false,
-                    );
+              const SizedBox(height: Espaco.x8),
+              BuscaComFiltros(
+                busca: CampoTexto(
+                  dica: 'Buscar',
+                  icone: Icons.search,
+                  controller: _busca,
+                  alturaCampo: alturaAcao,
+                  acao: TextInputAction.search,
+                  onChanged: (t) {
+                    _debounce?.cancel();
+                    _debounce = Timer(const Duration(milliseconds: 300), () {
+                      if (mounted) _mudar(_filtro.copiar(busca: t));
+                    });
                   },
                 ),
+                botao: BotaoFiltros(ativos: ativos.length, onTap: _filtrar),
               ),
+              ResumoFiltros(filtros: ativos),
               const SizedBox(height: Espaco.x12),
-            ],
-            if (_erro != null && c != null)
-              AvisoDesatualizado(
-                semConexao: semConexao,
-                onTentar: () => _carregar(preservar: true),
-              ),
-            if (_carregando)
-              const EstadoCarregando(altura: 160)
-            else if (_erro != null && c == null)
-              EstadoErro(
-                mensagem: 'Não foi possível carregar suas atividades.',
-                semConexao: semConexao,
-                onTentar: _carregar,
-              )
-            else if (c != null && c.total == 0)
-              f.filtrado
-                  ? EstadoVazio(
-                      mensagem: 'Nada encontrado',
-                      porque:
-                          'Nenhuma atividade combina com a busca ou os '
-                          'filtros.',
-                      acao: 'Limpar filtros',
-                      onAcao: _limparFiltros,
-                      icone: Icons.search_off,
-                    )
-                  : const EstadoVazio(
-                      mensagem: 'Nenhuma atividade nesta data',
-                      porque: 'Use "Nova atividade" para planejar o dia.',
-                      icone: Icons.event_available_outlined,
-                    )
-            else if (c != null) ...[
-              Secao(children: [for (final a in _itens) _item(context, a)]),
-              if (c.temMais)
-                _carregandoMais
-                    ? const EstadoCarregando(altura: 64)
-                    : TextButton(
-                        onPressed: _carregarMais,
-                        child: Text(
-                          'Carregar mais atividades '
-                          '(${c.total - _itens.length})',
+              if (c != null && c.total > 0)
+                Padding(
+                  padding: const EdgeInsets.only(
+                    left: Espaco.x4,
+                    bottom: Espaco.x12,
+                  ),
+                  child: Text(
+                    '${c.concluidas} de ${c.total} '
+                    '${c.total == 1 ? 'concluída' : 'concluídas'} · '
+                    '${Fmt.duracaoCompacta(c.minutos)} planejadas',
+                    style: Tipo.corpoForte,
+                  ),
+                ),
+              if (_pendencias.quantidade > 0) ...[
+                Bloco(
+                  padding: const EdgeInsets.symmetric(horizontal: Espaco.x16),
+                  child: LinhaLista(
+                    titulo: _pendencias.quantidade == 1
+                        ? '1 pendência de dias anteriores'
+                        : '${_pendencias.quantidade} pendências de dias '
+                              'anteriores',
+                    detalhes: const [Situacao('Ver pendências', Tom.atencao)],
+                    seta: true,
+                    onTap: () {
+                      _busca.clear();
+                      _mudar(
+                        FiltroAtividades(
+                          data: _pendencias.maisAntiga!,
+                          situacao: SituacaoFiltro.pendentes,
+                          ordem: f.ordem,
                         ),
-                      ),
+                        seguirHoje: false,
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: Espaco.x12),
+              ],
+              if (_erro != null && c != null)
+                AvisoDesatualizado(
+                  semConexao: semConexao,
+                  onTentar: () => _carregar(preservar: true),
+                ),
+              if (_carregando)
+                const EstadoCarregando(altura: 160)
+              else if (_erro != null && c == null)
+                EstadoErro(
+                  mensagem: 'Não foi possível carregar suas atividades.',
+                  semConexao: semConexao,
+                  onTentar: _carregar,
+                )
+              else if (c != null && c.total == 0)
+                f.filtrado
+                    ? EstadoVazio(
+                        mensagem: 'Nada encontrado',
+                        porque:
+                            'Nenhuma atividade combina com a busca ou os '
+                            'filtros.',
+                        acao: 'Limpar filtros',
+                        onAcao: _limparFiltros,
+                        icone: Icons.search_off,
+                      )
+                    : const EstadoVazio(
+                        mensagem: 'Nenhuma atividade nesta data',
+                        porque: 'Toque em + para planejar o dia.',
+                        icone: Icons.event_available_outlined,
+                      )
+              else if (c != null) ...[
+                Secao(children: [for (final a in _itens) _item(context, a)]),
+                if (c.temMais)
+                  _carregandoMais
+                      ? const EstadoCarregando(altura: 64)
+                      : TextButton(
+                          onPressed: _carregarMais,
+                          child: Text(
+                            'Carregar mais atividades '
+                            '(${c.total - _itens.length})',
+                          ),
+                        ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -495,7 +496,7 @@ class _AtividadesScreenState extends State<AtividadesScreen> {
           style: secundario,
         ),
         Text(
-          '${Fmt.hora(a.inicio)} – ${Fmt.hora(a.fim)} · '
+          '${Fmt.hora(a.inicio)}–${Fmt.hora(a.fim)} · '
           'Prioridade ${a.prioridade.rotulo.toLowerCase()}',
           style: secundario,
         ),
@@ -507,15 +508,14 @@ class _AtividadesScreenState extends State<AtividadesScreen> {
           Text(a.periodicidade.textoRepete, style: secundario),
       ],
       onTap: () => abrirDetalheAtividade(context, a.id),
-      fim: PopupMenuButton<String>(
-        tooltip: 'Mais opções de ${a.nome}',
-        icon: Icon(Icons.more_vert, color: context.cores.textoSecundario),
+      fim: MenuDeOpcoes(
+        dica: 'Mais opções de ${a.nome}',
         onSelected: (v) => v == 'editar'
             ? abrirFormAtividade(context, editar: a)
             : _excluir(a),
-        itemBuilder: (_) => const [
-          PopupMenuItem(value: 'editar', child: Text('Editar atividade')),
-          PopupMenuItem(value: 'excluir', child: Text('Excluir atividade')),
+        opcoes: const [
+          ('editar', 'Editar atividade'),
+          ('excluir', 'Excluir atividade'),
         ],
       ),
     );

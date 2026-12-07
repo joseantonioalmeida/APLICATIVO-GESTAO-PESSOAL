@@ -31,14 +31,19 @@ Aprovada pelo usuário. **Onde divergir do texto das telas abaixo, vale este blo
 
 - Tema claro e escuro; padrão do sistema; troca no Perfil, em "Aparência" (Sistema, Claro, Escuro).
 - Filtros de Atividades, Importâncias e Movimentações ficam na folha "Filtros", com resumo removível.
-- Início: os atalhos viraram o botão "Adicionar" e links nas seções.
-- Cada aba tem um botão principal: "Adicionar", "Nova atividade", "Adicionar lançamento" (receita ou despesa) ou "Nova importância".
+- Início: ações rápidas (Assistente, Nova atividade, Nova importância, Nova receita, Nova despesa) e links nas seções.
+- Em todas as abas o "+" ao lado do menu cadastra; Perfil não é aba.
 - Campos opcionais dos cadastros ficam em "Mais detalhes".
 - Atividades: os quatro indicadores viraram uma linha ("4 de 6 concluídas · 10h30 planejadas"); concluída não é riscada.
 - Recuperação de senha: "Enviar código" e "Confirmar código" no lugar de "Enviar".
 - Categorias de despesas e linhas de lançamentos não têm ícone por categoria (nome e valor).
 - Exemplos e formatos aparecem abaixo do campo, não como texto cinza dentro dele; a busca mostra só "Buscar".
 - Falha ao atualizar mantém os dados anteriores com aviso; trocar de mês não mostra valores do mês anterior.
+- (07/12/2026) Início: o cartão mostra Saldo atual, Receitas do mês e Despesas do mês; o saldo anterior e a comparação ficam só no Financeiro (substitui o "Resultado do mês" de 4.1.2 e a comparação de 4.2.3).
+- (07/12/2026) Um botão de olho oculta os valores do Início e do cartão de saldo; "Resumo financeiro do dia" começa fechado.
+- (07/12/2026) Barras e menus em vidro fosco; nunca em conteúdo nem vidro sobre vidro.
+- (07/12/2026) Menu: 4 abas e um "+" à parte (assistente e cadastros). Perfil pelo avatar. Início com ações rápidas; nada na barra do topo. Vidro líquido por shader.
+- (07/12/2026) Linhas de lançamentos têm seta de entrada (↗) ou saída (↘); o cartão de saldo tem degradê com luz em movimento.
 
 ---
 

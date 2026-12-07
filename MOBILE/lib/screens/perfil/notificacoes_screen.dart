@@ -34,12 +34,15 @@ class NotificacoesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final escopo = AppScope.of(context);
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: barraDoTopo(
+        context,
         leading: const BotaoVoltar(),
-        title: Semantics(header: true, child: const Text('Notificações')),
+        titulo: Semantics(header: true, child: const Text('Notificações')),
       ),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: BlocoAsync<List<Notificacao>>(
           alturaCarregando: 300,
           mensagemErro: 'Não foi possível carregar suas notificações.',
@@ -61,7 +64,10 @@ class NotificacoesScreen extends StatelessWidget {
             return Material(
               color: ctx.cores.superficie,
               child: ListView.separated(
-                padding: const EdgeInsets.only(bottom: Espaco.x24),
+                padding: comBarras(
+                  ctx,
+                  const EdgeInsets.only(bottom: Espaco.x24),
+                ),
                 itemCount: lista.length,
                 separatorBuilder: (_, _) => const Divider(),
                 itemBuilder: (ctx, i) {

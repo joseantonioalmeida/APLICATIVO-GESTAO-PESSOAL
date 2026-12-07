@@ -2,5 +2,5 @@
 <!-- Cores da marca Agefin (lib/core/theme.dart). -->
 <resources>
     <color name="ic_launcher_background">#013212</color>
-    <color name="fundo_app">#F2F3F5</color>
+    <color name="fundo_app">#F3F7F5</color>
 </resources>

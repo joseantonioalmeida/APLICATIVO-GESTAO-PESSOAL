@@ -146,27 +146,30 @@ Sugeriu vidro, tema escuro, azul `#1E40AF` e fontes manuscritas: **descartado** 
 4. Identidade própria (verde Agefin), linguagem inspirada na Apple.
 5. Nada que custe quadros em listas.
 
-Onde as skills divergem das suas regras, valem as suas (sem azul `#0066cc`, sem degradê ou sombra, sem sucesso antecipado).
+Onde as skills divergem das suas regras, valem as suas (sem azul `#0066cc`, sem sombra, sem sucesso antecipado; degradê só no cartão de saldo).
 
 ## 4. Tokens
 
 ### Cores
 
-| Token | Claro | Contraste (superfície / fundo) | Escuro | Contraste (superfície / fundo) |
-|---|---|---|---|---|
-| fundo | `#F2F3F5` | — | `#101214` | — |
-| superfície | `#FFFFFF` | — | `#1A1D21` | — |
-| selecionado | `#E3EEE6` | — | `#203328` | — |
-| texto | `#16181C` | 17,77 / 16,01 | `#ECEEF1` | 14,55 / 16,15 |
-| textoSecundário | `#555B66` | 6,83 / 6,15 | `#A8AEB8` | 7,58 / 8,41 |
-| ação | `#0F4D25` | 9,96 / 8,97 | `#86D3A0` | 9,54 / 10,58 |
-| sobre a ação | `#FFFFFF` | 9,96 | `#06210F` | 9,61 |
-| sucesso | `#1B6E3A` | 6,29 / 5,67 | `#7FCF98` | 9,09 / 10,08 |
-| erro | `#B3261E` | 6,54 / 5,89 | `#FF9C92` | 8,39 / 9,32 |
-| atenção | `#8A5300` | 6,33 / 5,70 | `#E8B563` | 9,04 / 10,03 |
-| informação | `#1D5C99` | 6,90 / 6,22 | `#8FC1F2` | 8,92 / 9,90 |
-| bordaControle | `#868C96` | 3,38 / 3,05 | `#737B87` | ≥3 (teste automático) |
-| linha (só separador) | `#D9DCE1` | decorativa | `#2C3137` | decorativa |
+Paleta de 07/12/2026, tirada dos desenhos do usuário (tema claro derivado deles). Contraste conferido por `test/tema_test.dart`.
+
+| Token | Claro | Escuro |
+|---|---|---|
+| fundo | `#F3F7F5` | `#101513` |
+| superfície | `#FFFFFF` | `#18201D` |
+| selecionado | `#DCF1E5` | `#243C30` |
+| neutro (selo) | `#ECF1EE` | `#26332D` |
+| texto | `#101513` | `#F3F8F5` |
+| textoSecundário | `#47574F` | `#B3C2BA` |
+| ação e sucesso | `#155C39` | `#A5ECBE` |
+| sobre a ação | `#FFFFFF` | `#0B2416` |
+| erro | `#A5392C` | `#FAC1B4` |
+| atenção / fundo | `#7A5200` / `#F8ECD2` | `#EBC98E` / `#3C3121` |
+| informação | `#0F5F5A` | `#A9DCD6` |
+| bordaControle | `#74877D` | `#6D8379` |
+| linha / trilho | `#DAE5DF` / `#D3E2DA` | `#2C3B34` / `#33443B` |
+| degradê do saldo | `#CDEEDB` → `#EFF9F3` | `#2D4838` → `#1A2C23` |
 
 Marca e "sucesso" são verdes: sucesso sempre leva ícone e palavra; valores levam sinal (+/−).
 
@@ -176,9 +179,11 @@ Marca e "sucesso" são verdes: sucesso sempre leva ícone e palavra; valores lev
 
 | Uso | Tamanho / peso |
 |---|---|
-| valor principal | 32 / 700, espaçamento −0,5 |
+| saudação do Início | 30 / 700 |
+| valor principal | 34 / 700, espaçamento −0,5 |
+| título de seção | 20 / 700 |
 | título de tela | 24 / 700, −0,3 |
-| barra e título de seção | 17 / 600 |
+| barra e título de bloco | 17 / 600 |
 | corpo | 16 / 400 (destaque 600) |
 | secundário | 14 / 400 |
 | legenda (mínimo) | 12 / 400 |
@@ -186,7 +191,7 @@ Marca e "sucesso" são verdes: sucesso sempre leva ícone e palavra; valores lev
 ### Espaço, raio, altura
 
 - Espaço: 2, 4, 8, 12, 16, 24, 32. Margem de tela: 20.
-- Raio: 8 (selos), 12 (controles), 14 (blocos e diálogos). Botões em pílula.
+- Raio: 8 (selos), 12 (controles), 18 (blocos), 22 (cartão de saldo). Botões em pílula.
 - Ação: 48 de altura; alvo mínimo 48×48. Sem sombra.
 
 ## 5. Componentes padrão
@@ -204,7 +209,7 @@ Marca e "sucesso" são verdes: sucesso sempre leva ícone e palavra; valores lev
 | `EstadoVazio` / `EstadoErro` / `EstadoCarregando` / `AvisoDesatualizado` | Título, porquê, ação; "sem conexão" separado. |
 | `confirmar` | Cita o objeto e a consequência. |
 
-Movimento: até 200 ms, só para orientar, interrompível, respeitando "reduzir movimento". Nenhuma animação nova.
+Movimento: até 200 ms, só para orientar, interrompível, respeitando "reduzir movimento". Única exceção, pedida pelo usuário: a luz do cartão de saldo (seção 15).
 
 ## 6. As 18 leis
 
@@ -365,3 +370,68 @@ Financeiro                                 Financeiro
 - Capturas antes/depois em `docs/capturas/`.
 - Leis (seção 6) e tópicos (seção 7): aplicados como descrito. Pendentes: tempo de resposta e quadros p95 (aparelho), leitor de tela real, gestos e transições com "reduzir movimento" no aparelho.
 - Teclado no navegador real: não testado.
+
+## 15. Novo desenho do Início (07/12/2026)
+
+Pedido pelo usuário com imagens de referência. Onde divergir das seções anteriores, vale esta.
+
+- Paleta nova (seção 4) em todas as telas, nos dois temas.
+- `CartaoSaldo` com degradê e feixe de luz (`CartaoLuz`, 7 s por passagem) no Início e no Financeiro. A luz para com "reduzir movimento" e nas abas escondidas.
+- Botão do olho oculta os valores do Início e do cartão de saldo; a escolha fica guardada no aparelho.
+- Seções com "texto >"; selos de ícone; setas ↗ (receita) e ↘ (despesa) em todo o app.
+- "Resumo financeiro do dia" começa fechado.
+- Microfone de traço (`IconeMicrofone`).
+- Saíram do Início o saldo anterior e a comparação de despesas (continuam no Financeiro).
+- Capturas: `docs/capturas/telas/index.html`.
+
+Ajustes após o teste no aparelho: luz um pouco mais forte; botões de aviso empilhados com folga (`acoesDeAviso`), também em Salvar/Cancelar dos cadastros. Um teste exige 8 de distância entre botões.
+
+Verificado: `flutter analyze` sem problemas; `flutter test` com 237 aprovados e 2 pulados. Não verificado: aparelho físico (fluidez e bateria da luz), leitor de tela, iOS.
+
+## 16. Vidro nas barras (07/12/2026)
+
+Pedido pelo usuário. Substitui "vidro e blur: proibidos" (seção 7, tópico 12).
+
+- O `expo-glass-effect` não se aplica: é de React Native. O efeito é do próprio Flutter (`widgets/vidro.dart`).
+- Com vidro: barra de navegação (flutuante), barras do topo, rodapé dos cadastros, botão principal, microfone, menus "⋮" e painel "Adicionar".
+- Sem vidro: cartões, listas, formulários, detalhes, filtros, assistente e avisos.
+- Nunca vidro sobre vidro: com um menu ou painel aberto, os vidros de trás ficam sólidos. Alto contraste deixa tudo sólido.
+- Android com 3 botões: nada é desenhado sob eles (`shell/barra_do_android.dart`). Com gestos, a tela vai até a borda.
+- Testes: `vidro_test.dart` e as regras em `acessibilidade_test.dart`.
+- Não é o "liquid glass" do iOS 26: não há refração da imagem de trás.
+
+## 17. Sem botões flutuantes e menu ajustado (07/12/2026)
+
+Pedido pelo usuário. Substitui, na seção 16, o botão principal e o microfone em vidro.
+
+- Atividades, Financeiro e Importâncias: microfone e "+" na barra do topo, sólidos.
+- Início: linha "Adicionar" + microfone logo abaixo do saldo, rolando com o conteúdo.
+- Perfil: sem os dois.
+- Menu de baixo: a largura de cada aba segue o tamanho do nome; o realce tem canto 18 (não é mais oval). Teste `menu_test.dart` em 320 a 412 de largura.
+
+## 18. Liquid Glass, "+" no menu e ações rápidas (07/12/2026)
+
+Pedido pelo usuário. Substitui a seção 17 (botões) e o material da seção 16.
+
+- Menu de baixo, como no iOS 26: cápsula com 4 abas (Início, Atividades, Financeiro, Importâncias) e um "+" redondo à parte. O "+" abre: assistente de voz, nova atividade, importância, receita e despesa.
+- Perfil saiu do menu: abre pelo avatar no Início.
+- Início: ações rápidas em círculos, abaixo do saldo. Nenhum botão na barra do topo.
+- Cantos concêntricos: cápsula 26, folga 6, realce 20.
+- Vidro líquido (`shaders/vidro_liquido.frag`): lente na borda, leve separação de cores, ajuste de luminosidade, reflexo; brilho sob o dedo e realce que estica ao trocar de aba. Sem suporte ao shader (Impeller), vale o vidro fosco; com alto contraste, sólido.
+- Topo sem placa: o conteúdo se dissolve no fundo.
+
+Referências: WWDC25 "Meet Liquid Glass" (219) e "Get to know the new design system" (356); HIG, Materials e Tab bars. Divergência assumida: a Apple reserva o botão separado para busca; aqui é a ação principal.
+
+## 19. Liquid Glass reforçado, em todos os painéis e avisos (07/12/2026)
+
+Pedido pelo usuário, com imagem de referência.
+
+- Shader: miolo calmo e borda-lente, franjas quente/fria, contorno duplo, reflexos em arco e clarão.
+- Todos os painéis (adicionar, filtros, assistente, detalhes) e avisos (descartar, excluir, sair) e o menu "⋮" são de vidro. Um lugar só: `PlacaDeVidro`, `CorpoDoPainel`, `AvisoDeVidro`.
+- Regras mantidas: nunca em conteúdo; sem vidro sobre vidro (o de trás fica sólido). Dentro da placa, só preenchimentos translúcidos.
+- Painéis são o vidro mais denso, pela leitura (contraste testado). Avisos surgem encolhendo, sem esmaecer.
+- Ficam sólidos: aviso de nova versão, calendário e relógio do sistema.
+
+## 20. Filtros e resumo por dia em dois tamanhos (07/12/2026)
+
+Pedido pelo usuário. Os painéis de filtros (Atividades, Importâncias, Movimentações) e "Ver valores por dia" abrem na altura do "Detalhes do saldo" (384) e, puxados pela alça, pelo título ou rolando, crescem até mostrar tudo. Quem já é baixo não cresce. "Mostrar …" e "Limpar filtros" ficam fixos embaixo (com letra grande, rolam junto). `abrirFolhaExpansivel`, em `widgets/blocos.dart`.

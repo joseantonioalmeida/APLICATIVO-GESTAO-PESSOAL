@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../data/repositorio.dart';
 import 'atualizacao.dart';
+import '../widgets/comuns.dart';
 
 /// Em que ponto está o aviso de nova versão.
 enum FaseAtualizacao { nenhuma, oferta, baixando, permissao, falha }
@@ -175,7 +176,6 @@ class _Cartao extends StatelessWidget {
       case FaseAtualizacao.oferta:
         return AlertDialog(
           scrollable: true,
-          actionsAlignment: MainAxisAlignment.center,
           title: const Text('Nova versão disponível'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -193,7 +193,7 @@ class _Cartao extends StatelessWidget {
               ),
             ],
           ),
-          actions: [
+          actions: acoesDeAviso([
             OutlinedButton(
               onPressed: controle.dispensar,
               child: const Text('Agora não'),
@@ -202,13 +202,12 @@ class _Cartao extends StatelessWidget {
               onPressed: controle.aceitar,
               child: const Text('Atualizar'),
             ),
-          ],
+          ]),
         );
       case FaseAtualizacao.baixando:
         final p = controle.progresso;
         return AlertDialog(
           scrollable: true,
-          actionsAlignment: MainAxisAlignment.center,
           title: const Text('Baixando atualização'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -222,13 +221,12 @@ class _Cartao extends StatelessWidget {
       case FaseAtualizacao.permissao:
         return AlertDialog(
           scrollable: true,
-          actionsAlignment: MainAxisAlignment.center,
           title: const Text('Permita a instalação'),
           content: const Text(
             'Na tela que abriu, ative "Permitir desta fonte" para o '
             'Agefin e volte para cá. Depois toque em Instalar.',
           ),
-          actions: [
+          actions: acoesDeAviso([
             OutlinedButton(
               onPressed: controle.dispensar,
               child: const Text('Cancelar'),
@@ -237,23 +235,22 @@ class _Cartao extends StatelessWidget {
               onPressed: controle.instalar,
               child: const Text('Instalar'),
             ),
-          ],
+          ]),
         );
       case FaseAtualizacao.falha:
         return AlertDialog(
           scrollable: true,
-          actionsAlignment: MainAxisAlignment.center,
           title: const Text('Não foi possível atualizar'),
           content: const Text(
             'Não foi possível baixar a atualização. Verifique sua conexão e '
             'tente novamente na próxima abertura do aplicativo.',
           ),
-          actions: [
+          actions: acoesDeAviso([
             FilledButton(
               onPressed: controle.dispensar,
               child: const Text('Fechar'),
             ),
-          ],
+          ]),
         );
     }
   }

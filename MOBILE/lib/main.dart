@@ -7,9 +7,11 @@ import 'app.dart';
 import 'data/armazenamento_sessao.dart';
 import 'data/cliente_api.dart';
 import 'data/preferencia_tema.dart';
+import 'data/preferencia_valores.dart';
 import 'data/repositorio.dart';
 import 'data/repositorio_api.dart';
 import 'data/repositorio_memoria.dart';
+import 'widgets/vidro.dart';
 
 /// Modo demonstração, sem servidor (usuário julio@email.com / Senha@123):
 /// `flutter run --dart-define=USAR_MEMORIA=true`.
@@ -47,10 +49,12 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('pt_BR');
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  await Vidro.carregar();
   runApp(
     AgefinApp(
       repositorio: await _criarRepositorio(),
       tema: await ControleTema.doAparelho(),
+      valores: await ControleValores.doAparelho(),
     ),
   );
 }

@@ -15,6 +15,7 @@ import 'package:agefin/data/repositorio_memoria.dart';
 import 'package:agefin/models/modelos.dart';
 import 'package:agefin/screens/assistente/painel_assistente.dart';
 import 'package:agefin/state/app_scope.dart';
+import 'package:agefin/widgets/comuns.dart';
 import 'package:agefin/voz/voz.dart';
 
 import 'apoio/app_teste.dart';
@@ -116,28 +117,26 @@ Future<void> _abrir(WidgetTester t, RepositorioMemoria repo, Voz voz) async {
 }
 
 Future<void> _tocarMicrofone(WidgetTester t) async {
-  await t.tap(find.byTooltip(rotuloBotaoAssistente));
+  await t.tap(find.byTooltip(rotuloAdicionar));
+  await assentar(t);
+  await t.tap(find.text(rotuloAssistente).last);
   await assentar(t);
 }
 
 void main() {
   setUpAll(iniciarLocale);
 
-  testWidgets('botão aparece em todas as abas, menos no Perfil', (t) async {
+  testWidgets('o "+" de todas as abas oferece a assistente', (t) async {
     await _abrir(t, _RepoAssistente(), _VozFalsa());
-    for (final aba in [
-      Aba.inicio,
-      Aba.atividades,
-      Aba.financeiro,
-      Aba.importancias,
-    ]) {
+    for (final aba in Aba.values) {
       escopo(t).navegacao.irPara(aba);
       await assentar(t);
-      expect(find.byTooltip(rotuloBotaoAssistente), findsOneWidget);
+      await t.tap(find.byTooltip(rotuloAdicionar));
+      await assentar(t);
+      expect(find.text(rotuloAssistente), findsOneWidget, reason: aba.name);
+      await t.tapAt(const Offset(10, 10));
+      await assentar(t);
     }
-    escopo(t).navegacao.irPara(Aba.perfil);
-    await assentar(t);
-    expect(find.byTooltip(rotuloBotaoAssistente), findsNothing);
     await encerrar(t);
   });
 

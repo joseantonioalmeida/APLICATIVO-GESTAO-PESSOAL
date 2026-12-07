@@ -13,24 +13,24 @@ Future<void> _abrirFolha(
   BuildContext context,
   Widget Function(BuildContext) construir,
 ) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (ctx) => DraggableScrollableSheet(
+  return abrirPainel<void>(
+    context,
+    construir: (ctx) => DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.82,
       minChildSize: 0.4,
       maxChildSize: 0.95,
-      builder: (ctx, rolagem) => ListView(
-        controller: rolagem,
-        padding: const EdgeInsets.fromLTRB(
-          Espaco.tela,
-          0,
-          Espaco.tela,
-          Espaco.x24,
+      builder: (ctx, rolagem) => CorpoDoPainel(
+        child: ListView(
+          controller: rolagem,
+          padding: const EdgeInsets.fromLTRB(
+            Espaco.tela,
+            0,
+            Espaco.tela,
+            Espaco.x24,
+          ),
+          children: [construir(ctx)],
         ),
-        children: [construir(ctx)],
       ),
     ),
   );
@@ -204,7 +204,7 @@ class _DetalheAtividade extends StatelessWidget {
         LinhaDado('Categoria', a.categoria),
         LinhaDado('Prioridade', a.prioridade.rotulo),
         LinhaDado('Data', Fmt.dataCompleta(a.data)),
-        LinhaDado('Horário', '${Fmt.hora(a.inicio)} – ${Fmt.hora(a.fim)}'),
+        LinhaDado('Horário', '${Fmt.hora(a.inicio)}–${Fmt.hora(a.fim)}'),
         LinhaDado('Duração', Fmt.duracao(a.duracaoMin)),
         if (a.concluida)
           LinhaDado(
@@ -315,7 +315,7 @@ class _DetalheImportancia extends StatelessWidget {
       nome: i.nome,
       destaque: [
         Situacao(situacao, i.concluida ? Tom.sucesso : Tom.atencao),
-        if (prazo != null) Situacao(prazo.texto, prazo.tom),
+        if (prazo != null) Situacao(prazo.texto, prazo.tom, icone: prazo.icone),
       ],
       dados: [
         LinhaDado('Categoria', i.categoria),
@@ -517,14 +517,12 @@ Future<EscopoSerie?> perguntarEscopo(
   bool perigo = false,
 }) {
   var escolhido = EscopoSerie.somenteEsta;
-  return showDialog<EscopoSerie>(
-    context: context,
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setState) => AlertDialog(
-        title: Text(titulo),
-        scrollable: true,
-        actionsAlignment: MainAxisAlignment.center,
-        content: Column(
+  return mostrarAviso<EscopoSerie>(
+    context,
+    construir: (ctx) => StatefulBuilder(
+      builder: (ctx, setState) => AvisoDeVidro(
+        titulo: titulo,
+        conteudo: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -552,7 +550,7 @@ Future<EscopoSerie?> perguntarEscopo(
             ),
           ],
         ),
-        actions: [
+        botoes: [
           OutlinedButton(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Cancelar'),
@@ -562,7 +560,7 @@ Future<EscopoSerie?> perguntarEscopo(
                 ? FilledButton.styleFrom(backgroundColor: ctx.cores.erro)
                 : null,
             onPressed: () => Navigator.pop(ctx, escolhido),
-            child: Text(confirmar),
+            child: Text(confirmar, textAlign: TextAlign.center),
           ),
         ],
       ),

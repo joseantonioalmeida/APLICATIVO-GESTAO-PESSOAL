@@ -81,22 +81,22 @@ void main() {
     expect(t.testTextInput.isVisible, isFalse);
   });
 
-  // Mesmo defeito do BUG-03 nos botões "Nova …" do cabeçalho das listas.
-  testWidgets('botões Nova atividade e Nova importância são botões', (t) async {
+  // Mesmo defeito do BUG-03: os botões "Nova …" precisam ser botões para o
+  // leitor de tela.
+  testWidgets('as ações rápidas e o "+" são botões', (t) async {
     final semantica = t.ensureSemantics();
     await abrirApp(t);
-    for (final (aba, rotulo) in [
-      ('Atividades', 'Nova atividade'),
-      ('Importâncias', 'Nova importância'),
-    ]) {
-      await t.tap(find.text(aba).last);
-      await assentar(t);
-      expect(find.bySemanticsLabel(rotulo), findsOneWidget, reason: rotulo);
+    for (final rotulo in ['Nova atividade', 'Nova importância']) {
       expect(
         t.getSemantics(find.bySemanticsLabel(rotulo)),
         isSemantics(label: rotulo, isButton: true, hasTapAction: true),
+        reason: rotulo,
       );
     }
+    expect(
+      t.getSemantics(find.byTooltip('Adicionar')),
+      isSemantics(tooltip: 'Adicionar', isButton: true, hasTapAction: true),
+    );
     semantica.dispose();
   });
 }

@@ -7,39 +7,19 @@ import '../../voz/voz.dart';
 import '../../widgets/comuns.dart';
 import 'controlador_assistente.dart';
 
-const rotuloBotaoAssistente = 'Cadastrar por voz';
+const rotuloAssistente = 'Falar com a assistente';
 const avisoPrivacidade =
     'Sua fala é convertida em texto pelo próprio aparelho. Esse texto é '
     'enviado pela internet à Agefin e ao serviço de inteligência artificial '
     'que o interpreta; o áudio não é enviado.';
 
-/// Botão flutuante do microfone (canto inferior direito do Início).
-class BotaoAssistente extends StatelessWidget {
-  const BotaoAssistente({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return FloatingActionButton(
-      heroTag: 'assistente',
-      tooltip: rotuloBotaoAssistente,
-      onPressed: () => abrirAssistente(context),
-      child: const Icon(
-        Icons.mic_rounded,
-        semanticLabel: rotuloBotaoAssistente,
-      ),
-    );
-  }
-}
-
 /// Abre o painel da assistente. Ao concluir um cadastro, atualiza os dados
 /// e abre a mesma tela que o formulário manual abriria.
 Future<void> abrirAssistente(BuildContext context) async {
   final escopo = AppScope.of(context);
-  final resultado = await showModalBottomSheet<SessaoAssistente>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (_) => PainelAssistente(voz: criarVoz()),
+  final resultado = await abrirPainel<SessaoAssistente>(
+    context,
+    construir: (_) => CorpoDoPainel(child: PainelAssistente(voz: criarVoz())),
   );
   if (resultado == null || resultado.etapa != EtapaAssistente.concluida) {
     return;
@@ -114,59 +94,47 @@ class _PainelAssistenteState extends State<PainelAssistente> {
   @override
   Widget build(BuildContext context) {
     final c = _c!;
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: ListenableBuilder(
-        listenable: c,
-        builder: (context, _) => SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            Espaco.tela,
-            0,
-            Espaco.tela,
-            Espaco.tela,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: const Text(
-                        'Assistente de voz',
-                        style: Tipo.titulo,
-                      ),
-                    ),
+    return ListenableBuilder(
+      listenable: c,
+      builder: (context, _) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          Espaco.tela,
+          0,
+          Espaco.tela,
+          Espaco.tela,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: const Text('Assistente de voz', style: Tipo.titulo),
                   ),
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Encerrar'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: Espaco.x12),
-              _Pergunta(controlador: c),
-              const SizedBox(height: Espaco.x16),
-              _Situacao(controlador: c),
-              const SizedBox(height: Espaco.x16),
-              _Resposta(
-                controlador: c,
-                texto: _texto,
-                aoEnviar: _enviarDigitado,
-              ),
-              const SizedBox(height: Espaco.x12),
-              Text(
-                avisoPrivacidade,
-                style: Tipo.legenda.copyWith(
-                  color: context.cores.textoSecundario,
                 ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Encerrar'),
+                ),
+              ],
+            ),
+            const SizedBox(height: Espaco.x12),
+            _Pergunta(controlador: c),
+            const SizedBox(height: Espaco.x16),
+            _Situacao(controlador: c),
+            const SizedBox(height: Espaco.x16),
+            _Resposta(controlador: c, texto: _texto, aoEnviar: _enviarDigitado),
+            const SizedBox(height: Espaco.x12),
+            Text(
+              avisoPrivacidade,
+              style: Tipo.legenda.copyWith(
+                color: context.cores.textoSecundario,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -221,7 +189,7 @@ class _Situacao extends StatelessWidget {
       ),
       EstadoAssistente.ouvindo => (
         'Ouvindo…',
-        Icons.mic_rounded,
+        Icons.mic_none_rounded,
         Tom.informacao,
       ),
       EstadoAssistente.pensando => ('Pensando…', Icons.more_horiz, Tom.neutro),
@@ -293,7 +261,7 @@ class _Resposta extends StatelessWidget {
           IconButton.filled(
             tooltip: 'Falar resposta',
             onPressed: c.estado == EstadoAssistente.aguardando ? c.ouvir : null,
-            icon: const Icon(Icons.mic_rounded),
+            icon: const IconeMicrofone(),
           ),
       ],
     );

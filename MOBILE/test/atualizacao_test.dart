@@ -247,4 +247,13 @@ void main() {
       expect(find.text('Não foi possível atualizar'), findsNothing);
     });
   });
+
+  testWidgets('botões do aviso não ficam colados', (t) async {
+    t.view.physicalSize = const Size(320, 640);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    await _abrir(t, publicada: _v2, instalada: 1);
+    esperarBotoesSeparados(t);
+  });
 }

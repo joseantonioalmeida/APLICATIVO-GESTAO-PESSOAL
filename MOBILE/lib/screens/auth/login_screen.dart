@@ -105,7 +105,7 @@ class _LoginScreenState extends State<LoginScreen> {
           onSubmitted: (_) => _entrar(),
           onChanged: (_) => setState(() => _erroSenha = null),
         ),
-        const SizedBox(height: Espaco.x4),
+        const SizedBox(height: Espaco.x8),
         Align(
           alignment: Alignment.centerRight,
           child: TextButton(

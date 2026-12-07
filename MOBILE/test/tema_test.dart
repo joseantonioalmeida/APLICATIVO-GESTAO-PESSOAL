@@ -3,9 +3,10 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:agefin/widgets/vidro.dart';
 import 'package:agefin/core/theme.dart';
 import 'package:agefin/data/preferencia_tema.dart';
-import 'package:agefin/state/app_scope.dart';
+import 'package:agefin/shell/rotas.dart';
 import 'package:agefin/voz/voz.dart';
 
 import 'apoio/app_teste.dart';
@@ -49,6 +50,98 @@ void main() {
       for (final fundo in [c.fundo, c.superficie]) {
         expect(contraste(c.bordaControle, fundo), greaterThanOrEqualTo(3));
       }
+      // Ícones nos selos e o número de pendentes.
+      expect(contraste(c.erro, c.neutro), greaterThanOrEqualTo(4.5));
+      expect(contraste(c.atencao, c.atencaoFundo), greaterThanOrEqualTo(4.5));
+
+      // Vidro: legível com qualquer coisa passando por baixo, do preto ao
+      // branco.
+      for (final atras in [Colors.black, Colors.white]) {
+        final barra = Color.alphaBlend(
+          Vidro.tinta(c, TomVidro.superficie),
+          atras,
+        );
+        expect(contraste(c.texto, barra), greaterThanOrEqualTo(4.5));
+        final topo = Color.alphaBlend(Vidro.tinta(c, TomVidro.fundo), atras);
+        expect(contraste(c.texto, topo), greaterThanOrEqualTo(4.5));
+        final mais = Color.alphaBlend(Vidro.tinta(c, TomVidro.acao), atras);
+        expect(contraste(c.sobreAcao, mais), greaterThanOrEqualTo(4.5));
+        // Vidro líquido: o shader ajusta a luminosidade e só então tinge.
+        for (final tom in TomVidro.values) {
+          final r = Vidro.receita(c, tom);
+          double ajusta(double v) =>
+              (v * r.multiplica + r.soma).clamp(0.0, 1.0);
+          final fundo = Color.alphaBlend(
+            r.tinta,
+            Color.from(
+              alpha: 1,
+              red: ajusta(atras.r),
+              green: ajusta(atras.g),
+              blue: ajusta(atras.b),
+            ),
+          );
+          expect(
+            contraste(tom == TomVidro.acao ? c.sobreAcao : c.texto, fundo),
+            greaterThanOrEqualTo(4.5),
+            reason: 'vidro líquido ${tom.name} sobre $atras',
+          );
+        }
+      }
+
+      // Painéis e avisos têm texto corrido: todas as cores de texto, sobre o
+      // preto e o branco já escurecidos pelo véu de trás.
+      for (final atras in [Colors.black, Colors.white]) {
+        final sob = Color.alphaBlend(veuDoVidro, atras);
+        final r = Vidro.receita(c, TomVidro.superficie, espesso: true);
+        double ajusta(double v) => (v * r.multiplica + r.soma).clamp(0.0, 1.0);
+        final liquido = Color.alphaBlend(
+          r.tinta,
+          Color.from(
+            alpha: 1,
+            red: ajusta(sob.r),
+            green: ajusta(sob.g),
+            blue: ajusta(sob.b),
+          ),
+        );
+        final fosco = Color.alphaBlend(
+          Vidro.tinta(c, TomVidro.superficie, espesso: true),
+          sob,
+        );
+        for (final painel in [liquido, fosco]) {
+          for (final MapEntry(:key, :value) in {
+            'texto': c.texto,
+            'textoSecundario': c.textoSecundario,
+            'acao': c.acao,
+            'erro': c.erro,
+            'sucesso': c.sucesso,
+            'atencao': c.atencao,
+          }.entries) {
+            expect(
+              contraste(value, painel),
+              greaterThanOrEqualTo(4.5),
+              reason: '$key no painel sobre $atras',
+            );
+          }
+        }
+      }
+
+      // Cartão de saldo: no canto claro e com o feixe passando por cima.
+      final comFeixe = Color.alphaBlend(c.feixe, c.destaqueTopo);
+      final comBrilho = Color.alphaBlend(
+        c.feixe.withValues(alpha: c.feixe.a * 0.6),
+        comFeixe,
+      );
+      for (final fundo in [c.destaqueBase, c.destaqueTopo, comBrilho]) {
+        expect(
+          contraste(c.texto, fundo),
+          greaterThanOrEqualTo(4.5),
+          reason: 'texto sobre o cartão de saldo $fundo',
+        );
+        // Setas e ícones do cartão.
+        for (final cor in [c.sucesso, c.erro]) {
+          expect(contraste(cor, fundo), greaterThanOrEqualTo(3));
+        }
+      }
     });
   }
 
@@ -69,7 +162,7 @@ void main() {
     t.platformDispatcher.platformBrightnessTestValue = Brightness.light;
     addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
     await abrirApp(t);
-    escopo(t).navegacao.irPara(Aba.perfil);
+    abrirPerfil(contexto(t));
     await assentar(t);
     for (final (rotulo, esperado) in [
       ('Escuro', Brightness.dark),

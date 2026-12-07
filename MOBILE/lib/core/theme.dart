@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
-/// Cores do aplicativo (docs/DESIGN.md, seção 4). Uma só cor de ação; as
-/// demais são neutras ou de estado. Estado nunca depende só da cor.
+/// Cores do aplicativo (docs/DESIGN.md, seção 4). Verde-menta como cor de
+/// ação; coral para saída e erro; âmbar para pendência. Estado nunca depende
+/// só da cor.
 class Paleta extends ThemeExtension<Paleta> {
   const Paleta({
     required this.fundo,
     required this.superficie,
     required this.selecionado,
+    required this.neutro,
     required this.texto,
     required this.textoSecundario,
     required this.acao,
@@ -14,14 +16,25 @@ class Paleta extends ThemeExtension<Paleta> {
     required this.sucesso,
     required this.erro,
     required this.atencao,
+    required this.atencaoFundo,
     required this.informacao,
     required this.bordaControle,
     required this.linha,
+    required this.trilho,
+    required this.destaqueTopo,
+    required this.destaqueBase,
+    required this.destaqueBorda,
+    required this.feixe,
   });
 
   final Color fundo;
   final Color superficie;
+
+  /// Fundo de item marcado, avatar e ícone de entrada.
   final Color selecionado;
+
+  /// Fundo do ícone de saída.
+  final Color neutro;
   final Color texto;
   final Color textoSecundario;
   final Color acao;
@@ -29,48 +42,97 @@ class Paleta extends ThemeExtension<Paleta> {
   final Color sucesso;
   final Color erro;
   final Color atencao;
+  final Color atencaoFundo;
   final Color informacao;
 
   /// Borda de campos e controles (contraste mínimo de 3:1).
   final Color bordaControle;
 
-  /// Separador decorativo.
+  /// Separador decorativo e borda dos blocos.
   final Color linha;
 
+  /// Fundo das barras de progresso.
+  final Color trilho;
+
+  /// Degradê do cartão de saldo: canto claro e base.
+  final Color destaqueTopo;
+  final Color destaqueBase;
+  final Color destaqueBorda;
+
+  /// Luz que atravessa o cartão de saldo (já com transparência).
+  final Color feixe;
+
   static const clara = Paleta(
-    fundo: Color(0xFFF2F3F5),
+    fundo: Color(0xFFF3F7F5),
     superficie: Color(0xFFFFFFFF),
-    selecionado: Color(0xFFE3EEE6),
-    texto: Color(0xFF16181C),
-    textoSecundario: Color(0xFF555B66),
-    acao: Color(0xFF0F4D25),
+    selecionado: Color(0xFFDCF1E5),
+    neutro: Color(0xFFECF1EE),
+    texto: Color(0xFF101513),
+    textoSecundario: Color(0xFF47574F),
+    acao: Color(0xFF155C39),
     sobreAcao: Color(0xFFFFFFFF),
-    sucesso: Color(0xFF1B6E3A),
-    erro: Color(0xFFB3261E),
-    atencao: Color(0xFF8A5300),
-    informacao: Color(0xFF1D5C99),
-    bordaControle: Color(0xFF868C96),
-    linha: Color(0xFFD9DCE1),
+    sucesso: Color(0xFF155C39),
+    erro: Color(0xFFA5392C),
+    atencao: Color(0xFF7A5200),
+    atencaoFundo: Color(0xFFF8ECD2),
+    informacao: Color(0xFF0F5F5A),
+    bordaControle: Color(0xFF74877D),
+    linha: Color(0xFFDAE5DF),
+    trilho: Color(0xFFD3E2DA),
+    destaqueTopo: Color(0xFFCDEEDB),
+    destaqueBase: Color(0xFFEFF9F3),
+    destaqueBorda: Color(0xFFB4DBC4),
+    feixe: Color(0xE6FFFFFF),
   );
 
   static const escura = Paleta(
-    fundo: Color(0xFF101214),
-    superficie: Color(0xFF1A1D21),
-    selecionado: Color(0xFF203328),
-    texto: Color(0xFFECEEF1),
-    textoSecundario: Color(0xFFA8AEB8),
-    acao: Color(0xFF86D3A0),
-    sobreAcao: Color(0xFF06210F),
-    sucesso: Color(0xFF7FCF98),
-    erro: Color(0xFFFF9C92),
-    atencao: Color(0xFFE8B563),
-    informacao: Color(0xFF8FC1F2),
-    bordaControle: Color(0xFF737B87),
-    linha: Color(0xFF2C3137),
+    fundo: Color(0xFF101513),
+    superficie: Color(0xFF18201D),
+    selecionado: Color(0xFF243C30),
+    neutro: Color(0xFF26332D),
+    texto: Color(0xFFF3F8F5),
+    textoSecundario: Color(0xFFB3C2BA),
+    acao: Color(0xFFA5ECBE),
+    sobreAcao: Color(0xFF0B2416),
+    sucesso: Color(0xFFA5ECBE),
+    erro: Color(0xFFFAC1B4),
+    atencao: Color(0xFFEBC98E),
+    atencaoFundo: Color(0xFF3C3121),
+    informacao: Color(0xFFA9DCD6),
+    bordaControle: Color(0xFF6D8379),
+    linha: Color(0xFF2C3B34),
+    trilho: Color(0xFF33443B),
+    destaqueTopo: Color(0xFF2D4838),
+    destaqueBase: Color(0xFF1A2C23),
+    destaqueBorda: Color(0xFF3C5A48),
+    feixe: Color(0x21A5ECBE),
   );
 
   @override
-  Paleta copyWith() => this;
+  Paleta copyWith({Color? superficie}) => superficie == null
+      ? this
+      : Paleta(
+          superficie: superficie,
+          fundo: fundo,
+          selecionado: selecionado,
+          neutro: neutro,
+          texto: texto,
+          textoSecundario: textoSecundario,
+          acao: acao,
+          sobreAcao: sobreAcao,
+          sucesso: sucesso,
+          erro: erro,
+          atencao: atencao,
+          atencaoFundo: atencaoFundo,
+          informacao: informacao,
+          bordaControle: bordaControle,
+          linha: linha,
+          trilho: trilho,
+          destaqueTopo: destaqueTopo,
+          destaqueBase: destaqueBase,
+          destaqueBorda: destaqueBorda,
+          feixe: feixe,
+        );
 
   @override
   Paleta lerp(Paleta? other, double t) =>
@@ -84,8 +146,23 @@ extension CoresDoTema on BuildContext {
 /// Escala de texto. Sem cor: o texto herda a do tema (claro ou escuro).
 /// Pesos usados: 400, 600 e 700.
 class Tipo {
+  /// "Olá, José!" no Início.
+  static const saudacao = TextStyle(
+    fontSize: 30,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.5,
+    height: 1.15,
+  );
+
+  /// Título de cada seção ("Hoje", "Próximas importâncias").
+  static const secao = TextStyle(
+    fontSize: 20,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.2,
+    height: 1.25,
+  );
   static const valor = TextStyle(
-    fontSize: 32,
+    fontSize: 34,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.5,
     height: 1.15,
@@ -146,7 +223,10 @@ class Espaco {
 class Raio {
   static const selo = 8.0;
   static const controle = 12.0;
-  static const bloco = 14.0;
+  static const bloco = 18.0;
+
+  /// Cartão de saldo com degradê.
+  static const destaque = 22.0;
 }
 
 /// Altura das ações e menor alvo de toque.
@@ -258,15 +338,6 @@ class AppTema {
       iconButtonTheme: IconButtonThemeData(
         style: ButtonStyle(minimumSize: alvo, side: borda(null)),
       ),
-      floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: c.superficie,
-        foregroundColor: c.acao,
-        elevation: 0,
-        focusElevation: 0,
-        hoverElevation: 0,
-        highlightElevation: 0,
-        shape: CircleBorder(side: BorderSide(color: c.bordaControle)),
-      ),
       inputDecorationTheme: InputDecorationThemeData(
         hintStyle: fonte(Tipo.corpo.copyWith(color: c.textoSecundario)),
       ),
@@ -275,18 +346,12 @@ class AppTema {
         selectionColor: c.acao.withValues(alpha: 0.3),
         selectionHandleColor: c.acao,
       ),
+      // Só os estilos de ícone e nome: o menu é desenhado pelo app.
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: c.superficie,
-        elevation: 0,
-        height: 68,
-        indicatorColor: c.selecionado,
-        labelPadding: const EdgeInsets.only(top: Espaco.x4),
         iconTheme: WidgetStateProperty.resolveWith(
           (e) => IconThemeData(
             size: 24,
-            color: e.contains(WidgetState.selected)
-                ? c.acao
-                : c.textoSecundario,
+            color: e.contains(WidgetState.selected) ? c.acao : c.texto,
           ),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
@@ -296,9 +361,7 @@ class AppTema {
               fontWeight: e.contains(WidgetState.selected)
                   ? FontWeight.w700
                   : FontWeight.w400,
-              color: e.contains(WidgetState.selected)
-                  ? c.acao
-                  : c.textoSecundario,
+              color: e.contains(WidgetState.selected) ? c.acao : c.texto,
             ),
           ),
         ),
@@ -330,6 +393,7 @@ class AppTema {
         elevation: 0,
         showDragHandle: true,
         dragHandleColor: c.bordaControle,
+        modalBarrierColor: const Color(0x61000000),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(Raio.bloco)),
         ),

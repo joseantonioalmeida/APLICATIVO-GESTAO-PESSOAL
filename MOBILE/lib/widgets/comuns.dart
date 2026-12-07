@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,8 +10,11 @@ import '../data/cliente_api.dart' show mensagemSemConexao;
 import '../models/modelos.dart';
 import '../state/app_scope.dart';
 import 'blocos.dart';
+import 'vidro.dart';
 
 export 'blocos.dart';
+export 'destaque.dart';
+export 'vidro.dart';
 
 // ---------------------------------------------------------------------------
 // Campos de formulário
@@ -1013,7 +1017,7 @@ class RolagemDeBlocos extends StatelessWidget {
     return SingleChildScrollView(
       // Permite "puxar para atualizar" mesmo com pouco conteúdo.
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: padding,
+      padding: comBarras(context, padding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: children,
@@ -1205,6 +1209,20 @@ void mostrarMensagem(BuildContext context, String texto, {bool erro = false}) {
   );
 }
 
+/// Botões de um aviso: um embaixo do outro, na largura toda e com folga.
+/// O padrão do Flutter os empilha colados quando não cabem lado a lado.
+List<Widget> acoesDeAviso(List<Widget> botoes) => [
+  Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (var i = 0; i < botoes.length; i++) ...[
+        if (i > 0) const SizedBox(height: Espaco.x12),
+        botoes[i],
+      ],
+    ],
+  ),
+];
+
 /// Diálogo de confirmação. Devolve true se o usuário confirmou.
 Future<bool> confirmar(
   BuildContext context, {
@@ -1215,24 +1233,22 @@ Future<bool> confirmar(
   bool perigo = false,
 }) async {
   FocusManager.instance.primaryFocus?.unfocus();
-  final r = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(titulo),
-      content: mensagem == null ? null : Text(mensagem),
-      scrollable: true,
-      actionsAlignment: MainAxisAlignment.center,
-      actions: [
+  final r = await mostrarAviso<bool>(
+    context,
+    construir: (ctx) => AvisoDeVidro(
+      titulo: titulo,
+      conteudo: mensagem == null ? null : Text(mensagem),
+      botoes: [
         OutlinedButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: Text(cancelarTexto),
+          child: Text(cancelarTexto, textAlign: TextAlign.center),
         ),
         FilledButton(
           style: perigo
               ? FilledButton.styleFrom(backgroundColor: ctx.cores.erro)
               : null,
           onPressed: () => Navigator.pop(ctx, true),
-          child: Text(confirmarTexto),
+          child: Text(confirmarTexto, textAlign: TextAlign.center),
         ),
       ],
     ),
@@ -1308,10 +1324,21 @@ class ProtecaoSaidaState extends State<ProtecaoSaida> {
 // Navegação inferior
 // ---------------------------------------------------------------------------
 
-class BarraNavegacao extends StatelessWidget {
-  const BarraNavegacao({super.key, required this.atual, required this.onTap});
+/// Nome do botão "+" e título do painel que ele abre.
+const rotuloAdicionar = 'Adicionar';
+
+/// Menu de baixo, como no iOS: uma cápsula de vidro com as abas e, à parte, o
+/// botão principal.
+class BarraNavegacao extends StatefulWidget {
+  const BarraNavegacao({
+    super.key,
+    required this.atual,
+    required this.onTap,
+    required this.aoAdicionar,
+  });
   final Aba atual;
   final ValueChanged<Aba> onTap;
+  final VoidCallback aoAdicionar;
 
   static const _itens = [
     (Aba.inicio, 'Início', Icons.home_outlined, Icons.home_rounded),
@@ -1327,53 +1354,272 @@ class BarraNavegacao extends StatelessWidget {
       Icons.account_balance_wallet_outlined,
       Icons.account_balance_wallet,
     ),
-    (
-      Aba.importancias,
-      'Importâncias',
-      Icons.calendar_today_outlined,
-      Icons.calendar_today,
-    ),
-    (Aba.perfil, 'Perfil', Icons.person_outline, Icons.person),
+    (Aba.importancias, 'Importâncias', Icons.event_outlined, Icons.event),
   ];
 
-  /// Maior ampliação da letra em que o rótulo mais longo ainda cabe inteiro,
-  /// sem partir a palavra ao meio.
-  double _ampliacaoMaxima(BuildContext context) {
-    final estilo = Theme.of(context).navigationBarTheme.labelTextStyle
-        ?.resolve({WidgetState.selected});
-    var maior = 0.0;
-    for (final (_, nome, _, _) in _itens) {
-      final medida = TextPainter(
-        text: TextSpan(text: nome, style: estilo),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      maior = math.max(maior, medida.width);
-      medida.dispose();
+  /// Cantos concêntricos: o de dentro é o de fora menos a folga. Assim o
+  /// realce acompanha a curva da cápsula, sem encostar nela nas pontas.
+  static const raioDaCapsula = 26.0;
+  static const folga = 6.0;
+  static const raioDoRealce = raioDaCapsula - folga;
+
+  static const altura = 64.0;
+
+  static const chaveDoRealce = Key('realce-da-aba');
+  static const chaveDaCapsula = Key('capsula-das-abas');
+
+  @override
+  State<BarraNavegacao> createState() => _BarraNavegacaoState();
+}
+
+class _BarraNavegacaoState extends State<BarraNavegacao>
+    with SingleTickerProviderStateMixin {
+  late final _passo = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+    value: 1,
+  );
+  late int _de = widget.atual.index;
+
+  /// Menor folga somada ao nome para formar a largura de uma aba.
+  static const _folgaMinima = 14.0;
+
+  @override
+  void didUpdateWidget(BarraNavegacao old) {
+    super.didUpdateWidget(old);
+    if (old.atual == widget.atual) return;
+    _de = old.atual.index;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _passo.value = 1;
+    } else {
+      _passo.forward(from: 0);
     }
-    final vaga = MediaQuery.sizeOf(context).width / _itens.length;
-    return math.max(1, (vaga - Espaco.x2) / maior);
+  }
+
+  @override
+  void dispose() {
+    _passo.dispose();
+    super.dispose();
+  }
+
+  /// Largura de cada nome em negrito (o mais largo), sem ampliação.
+  List<double> _larguras(TextStyle estilo) => [
+    for (final (_, nome, _, _) in BarraNavegacao._itens)
+      () {
+        final medida = TextPainter(
+          text: TextSpan(text: nome, style: estilo),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        final largura = medida.width;
+        medida.dispose();
+        return largura;
+      }(),
+  ];
+
+  /// Divide [total] entre as abas: cada uma recebe o seu nome mais uma folga
+  /// igual, e nenhuma fica menor que o alvo de toque.
+  static List<double> _vagas(List<double> nomes, double total) {
+    final folga = (total - nomes.fold(0.0, (a, b) => a + b)) / nomes.length;
+    final vagas = [for (final n in nomes) n + folga];
+    final falta = vagas.fold(
+      0.0,
+      (soma, v) => soma + math.max(0, kMinInteractiveDimension - v),
+    );
+    if (falta == 0) return vagas;
+    final maiores = vagas.where((v) => v >= kMinInteractiveDimension).length;
+    return [
+      for (final v in vagas)
+        v < kMinInteractiveDimension
+            ? kMinInteractiveDimension
+            : v - falta / maiores,
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: context.cores.linha)),
+    final c = context.cores;
+    // Em tela estreita o "+" e as margens encolhem para os nomes caberem.
+    final estreita = MediaQuery.sizeOf(context).width < 340;
+    final margem = estreita ? 6.0 : 8.0;
+    final botao = estreita ? 56.0 : BarraNavegacao.altura;
+    // Navegação por gestos: a barra sobe acima da alça do sistema.
+    final base = math.max(8.0, MediaQuery.paddingOf(context).bottom);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(margem, 0, margem, base),
+      child: Row(
+        children: [
+          Expanded(
+            child: Vidro(
+              key: BarraNavegacao.chaveDaCapsula,
+              raio: BorderRadius.circular(BarraNavegacao.raioDaCapsula),
+              flutuante: true,
+              child: BrilhoDoToque(
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Padding(
+                    padding: const EdgeInsets.all(BarraNavegacao.folga),
+                    child: LayoutBuilder(builder: _abas),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          SizedBox(width: margem),
+          // Peça separada: vidro tingido, só para a ação principal.
+          Vidro(
+            raio: BorderRadius.circular(botao / 2),
+            tom: TomVidro.acao,
+            flutuante: true,
+            child: BrilhoDoToque(
+              child: Material(
+                type: MaterialType.transparency,
+                child: IconButton(
+                  tooltip: rotuloAdicionar,
+                  onPressed: widget.aoAdicionar,
+                  style: IconButton.styleFrom(
+                    fixedSize: Size.square(botao),
+                    foregroundColor: c.sobreAcao,
+                  ),
+                  icon: const Icon(Icons.add, size: 30),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
-      child: MediaQuery.withClampedTextScaling(
-        maxScaleFactor: _ampliacaoMaxima(context),
-        child: NavigationBar(
-          selectedIndex: atual.index,
-          onDestinationSelected: (i) => onTap(_itens[i].$1),
-          destinations: [
-            for (final (_, nome, icone, iconeSel) in _itens)
-              NavigationDestination(
-                icon: Icon(icone),
-                selectedIcon: Icon(iconeSel),
-                label: nome,
-                tooltip: '',
+    );
+  }
+
+  Widget _abas(BuildContext context, BoxConstraints limites) {
+    final c = context.cores;
+    final tema = Theme.of(context);
+    final rotulo = tema.textTheme.bodyMedium!.merge(
+      tema.navigationBarTheme.labelTextStyle?.resolve({WidgetState.selected}),
+    );
+    final nomes = _larguras(rotulo);
+    final total = limites.maxWidth;
+    // A letra cresce com a do aparelho só até onde todos os nomes ainda cabem
+    // inteiros; em tela muito estreita, encolhe um pouco.
+    double ocupado(double fator) => nomes.fold(
+      0.0,
+      (soma, n) =>
+          soma + math.max(kMinInteractiveDimension, n * fator + _folgaMinima),
+    );
+    var maximo = 2.0;
+    while (maximo > 0.5 && ocupado(maximo) > total) {
+      maximo -= 0.01;
+    }
+    final escala = MediaQuery.textScalerOf(context)
+        .clamp(maxScaleFactor: maximo);
+    final vagas = _vagas([for (final n in nomes) escala.scale(n)], total);
+    double inicio(int i) => vagas.take(i).fold(0.0, (a, b) => a + b);
+    final para = widget.atual.index;
+    return Stack(
+      children: [
+        // Realce da aba atual. A borda da frente chega antes da de trás: ele
+        // estica e se recolhe, como uma gota. É só cor, não é outro vidro.
+        Positioned.fill(
+          child: AnimatedBuilder(
+            animation: _passo,
+            builder: (context, _) {
+              final frente = Curves.easeOutCubic.transform(_passo.value);
+              final atras = Curves.easeInOutCubic.transform(_passo.value);
+              final direita = para >= _de;
+              final esquerdaX = ui.lerpDouble(
+                inicio(_de),
+                inicio(para),
+                direita ? atras : frente,
+              )!;
+              final direitaX = ui.lerpDouble(
+                inicio(_de) + vagas[_de],
+                inicio(para) + vagas[para],
+                direita ? frente : atras,
+              )!;
+              return Stack(
+                children: [
+                  Positioned(
+                    left: esquerdaX,
+                    width: direitaX - esquerdaX,
+                    top: 0,
+                    bottom: 0,
+                    child: DecoratedBox(
+                      key: BarraNavegacao.chaveDoRealce,
+                      decoration: BoxDecoration(
+                        color: c.selecionado.withValues(alpha: 0.92),
+                        borderRadius: BorderRadius.circular(
+                          BarraNavegacao.raioDoRealce,
+                        ),
+                        border: Border.all(color: c.destaqueBorda),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+        Row(
+          children: [
+            for (var i = 0; i < BarraNavegacao._itens.length; i++)
+              SizedBox(
+                width: vagas[i],
+                child: _aba(context, i, escala, rotulo),
               ),
           ],
+        ),
+      ],
+    );
+  }
+
+  Widget _aba(BuildContext context, int i, TextScaler escala, TextStyle base) {
+    final (aba, nome, icone, iconeSel) = BarraNavegacao._itens[i];
+    final estilos = Theme.of(context).navigationBarTheme;
+    final marcada = aba == widget.atual;
+    final estado = {if (marcada) WidgetState.selected};
+    final desenho = estilos.iconTheme?.resolve(estado);
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        selected: marcada,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(BarraNavegacao.raioDoRealce),
+          onTap: () => widget.onTap(aba),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: BarraNavegacao.altura - 2 * BarraNavegacao.folga,
+            ),
+            // Folga embaixo do nome: ali o canto do realce é curvo.
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Column(
+                // Do tamanho do conteúdo: sem isto a barra toma a tela toda.
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    marcada ? iconeSel : icone,
+                    size: desenho?.size,
+                    color: desenho?.color,
+                  ),
+                  const SizedBox(height: Espaco.x2),
+                  Text(
+                    nome,
+                    maxLines: 1,
+                    softWrap: false,
+                    textScaler: escala,
+                    style: base.merge(estilos.labelTextStyle?.resolve(estado)),
+                  ),
+                  // Para o leitor de tela: "Guia 1 de 4", como num menu padrão.
+                  Semantics(
+                    label: MaterialLocalizations.of(context).tabLabel(
+                      tabIndex: i + 1,
+                      tabCount: BarraNavegacao._itens.length,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

@@ -10,9 +10,11 @@ import 'avisos/avisos_aparelho.dart';
 import 'avisos/coordenador_avisos.dart';
 import 'core/theme.dart';
 import 'data/preferencia_tema.dart';
+import 'data/preferencia_valores.dart';
 import 'data/repositorio.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/restauracao_screen.dart';
+import 'shell/barra_do_android.dart';
 import 'shell/main_shell.dart';
 import 'state/app_scope.dart';
 
@@ -25,7 +27,11 @@ class AgefinApp extends StatefulWidget {
     this.avisosAparelho,
     this.atualizador,
     this.tema,
+    this.valores,
   });
+
+  /// Mostrar ou ocultar valores (padrão: mostra, sem guardar).
+  final ControleValores? valores;
 
   /// Escolha de tema (padrão: segue o sistema, sem guardar).
   final ControleTema? tema;
@@ -50,6 +56,7 @@ class _AgefinAppState extends State<AgefinApp> {
   final _navegacao = Navegacao();
   final _dados = BarramentoDados();
   late final _tema = widget.tema ?? ControleTema();
+  late final _valores = widget.valores ?? ControleValores();
   late bool _logado = widget.repositorio.usuario != null;
 
   /// Há uma sessão guardada no aparelho esperando o servidor confirmá-la.
@@ -139,6 +146,19 @@ class _AgefinAppState extends State<AgefinApp> {
     _avisos.sair();
   }
 
+  static SystemUiOverlayStyle _barrasDoSistema(Brightness tema) {
+    final escuro = tema == Brightness.dark;
+    return (escuro ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+        .copyWith(
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarDividerColor: Colors.transparent,
+          systemNavigationBarContrastEnforced: false,
+          systemNavigationBarIconBrightness: escuro
+              ? Brightness.light
+              : Brightness.dark,
+        );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppScope(
@@ -168,12 +188,15 @@ class _AgefinAppState extends State<AgefinApp> {
           ],
           builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
             // Ícones das barras do sistema legíveis no tema em uso.
-            value: Theme.of(context).brightness == Brightness.dark
-                ? SystemUiOverlayStyle.light
-                : SystemUiOverlayStyle.dark,
-            child: CamadaAtualizacao(
-              controle: _atualizacao,
-              child: child ?? const SizedBox.shrink(),
+            value: _barrasDoSistema(Theme.of(context).brightness),
+            child: AreaDosBotoesDoAndroid(
+              child: EscopoValores(
+                controle: _valores,
+                child: CamadaAtualizacao(
+                  controle: _atualizacao,
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              ),
             ),
           ),
           home: _restaurando

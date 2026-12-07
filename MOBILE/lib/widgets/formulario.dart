@@ -30,53 +30,31 @@ class FormularioScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     void sair() =>
         ProtecaoSaida.de(context)?.tentarSair() ?? Navigator.maybePop(context);
+    // Com o teclado aberto o conteúdo termina acima do rodapé, para o campo
+    // em uso nunca ficar escondido atrás dele.
+    final teclado = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: barraDoTopo(
+        context,
         leading: BotaoVoltar(onTap: sair),
-        title: Semantics(header: true, child: Text(titulo)),
+        titulo: Semantics(header: true, child: Text(titulo)),
       ),
-      body: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(
-                  Espaco.tela,
-                  Espaco.x8,
-                  Espaco.tela,
-                  Espaco.x24,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (subtitulo != null) ...[
-                      Text(
-                        subtitulo!,
-                        style: Tipo.secundario.copyWith(
-                          color: context.cores.textoSecundario,
-                        ),
-                      ),
-                      const SizedBox(height: Espaco.x16),
-                    ],
-                    if (cabecalho != null) ...[
-                      cabecalho!,
-                      const SizedBox(height: Espaco.x16),
-                    ],
-                    ...children,
-                  ],
-                ),
-              ),
-            ),
-            const Divider(),
-            Padding(
+      body: Scaffold(
+        extendBody: !teclado,
+        resizeToAvoidBottomInset: false,
+        backgroundColor: Colors.transparent,
+        bottomNavigationBar: Vidro(
+          tom: TomVidro.fundo,
+          filete: FileteVidro.topo,
+          child: SafeArea(
+            top: false,
+            child: Padding(
               padding: const EdgeInsets.fromLTRB(
                 Espaco.tela,
-                Espaco.x12,
+                Espaco.x8,
                 Espaco.tela,
-                Espaco.x4,
+                0,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -92,6 +70,7 @@ class FormularioScaffold extends StatelessWidget {
                     onPressed: onSalvar,
                     carregando: salvando,
                   ),
+                  const SizedBox(height: Espaco.x8),
                   TextButton(
                     onPressed: salvando ? null : sair,
                     child: const Text('Cancelar'),
@@ -99,7 +78,40 @@ class FormularioScaffold extends StatelessWidget {
                 ],
               ),
             ),
-          ],
+          ),
+        ),
+        body: Builder(
+          builder: (ctx) => SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: comBarras(
+              ctx,
+              const EdgeInsets.fromLTRB(
+                Espaco.tela,
+                Espaco.x8,
+                Espaco.tela,
+                Espaco.x24,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (subtitulo != null) ...[
+                  Text(
+                    subtitulo!,
+                    style: Tipo.secundario.copyWith(
+                      color: context.cores.textoSecundario,
+                    ),
+                  ),
+                  const SizedBox(height: Espaco.x16),
+                ],
+                if (cabecalho != null) ...[
+                  cabecalho!,
+                  const SizedBox(height: Espaco.x16),
+                ],
+                ...children,
+              ],
+            ),
+          ),
         ),
       ),
     );

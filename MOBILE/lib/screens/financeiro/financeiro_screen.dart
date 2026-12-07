@@ -80,15 +80,6 @@ class _FinanceiroScreenState extends State<FinanceiroScreen> {
     });
   }
 
-  Future<void> _adicionar() => painelAcoes(
-    context,
-    titulo: 'Adicionar lançamento',
-    acoes: [
-      Acao('Nova receita', Icons.south_west, () => abrirFormReceita(context)),
-      Acao('Nova despesa', Icons.north_east, () => abrirFormDespesa(context)),
-    ],
-  );
-
   @override
   Widget build(BuildContext context) {
     final escopo = AppScope.of(context);
@@ -97,12 +88,7 @@ class _FinanceiroScreenState extends State<FinanceiroScreen> {
 
     return TelaAba(
       titulo: 'Financeiro',
-      acaoPrincipal: BotaoPrimario(
-        texto: 'Adicionar lançamento',
-        icone: Icons.add,
-        onPressed: _adicionar,
-      ),
-      child: RefreshIndicator(
+      child: PuxarParaAtualizar(
         onRefresh: () async => escopo.dados.mudou(),
         child: RolagemDeBlocos(
           padding: const EdgeInsets.fromLTRB(
@@ -158,7 +144,7 @@ class _FinanceiroScreenState extends State<FinanceiroScreen> {
               construir: (ctx, c) => c.itens.isEmpty
                   ? const EstadoVazio(
                       mensagem: 'Nenhuma movimentação neste mês',
-                      porque: 'Use "Adicionar lançamento" para registrar.',
+                      porque: 'Toque em + para registrar.',
                       icone: Icons.receipt_long_outlined,
                     )
                   : Secao(
@@ -196,57 +182,48 @@ class _Saldo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final secundario = Tipo.secundario.copyWith(
-      color: context.cores.textoSecundario,
+    ColunaSaldo coluna(
+      String rotulo,
+      int valor,
+      Comparacao comparacao,
+      TipoMov tipo,
+    ) => ColunaSaldo(
+      rotulo: rotulo,
+      valor: Fmt.moeda(valor),
+      entrada: tipo == TipoMov.receita,
+      detalhe: textoComparacao(comparacao, gasto: tipo == TipoMov.despesa),
+      onTap: () => abrirMovimentacoes(
+        context,
+        ano: resumo.ano,
+        mes: resumo.mes,
+        tipo: tipo,
+      ),
     );
-    Widget linha(String titulo, String valor, Comparacao c, bool gasto) =>
-        LinhaLista(
-          titulo: titulo,
-          detalhes: [Text(textoComparacao(c, gasto: gasto), style: secundario)],
-          valor: Text(
-            valor,
-            style: Tipo.corpoForte.copyWith(
-              color: gasto ? null : context.cores.sucesso,
-            ),
-          ),
-        );
-    return Secao(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: Espaco.x12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Saldo acumulado', style: secundario),
-              ValorDestaque(
-                _comSinal(resumo.saldoAcumulado),
-                negativo: resumo.saldoAcumulado < 0,
-              ),
-              if (resumo.saldoAnterior != 0)
-                Text(
-                  'Saldo anterior ${_comSinal(resumo.saldoAnterior)}',
-                  style: secundario,
-                ),
-            ],
-          ),
-        ),
-        linha(
+    return CartaoSaldo(
+      rotulo: 'Saldo acumulado',
+      valor: _comSinal(resumo.saldoAcumulado),
+      negativo: resumo.saldoAcumulado < 0,
+      complemento: resumo.saldoAnterior == 0
+          ? null
+          : 'Saldo anterior ${_comSinal(resumo.saldoAnterior)}',
+      colunas: [
+        coluna(
           'Receitas',
-          '+ ${Fmt.moeda(resumo.receitas)}',
+          resumo.receitas,
           resumo.compReceitas,
-          false,
+          TipoMov.receita,
         ),
-        linha(
+        coluna(
           'Despesas',
-          '− ${Fmt.moeda(resumo.despesas)}',
+          resumo.despesas,
           resumo.compDespesas,
-          true,
-        ),
-        TextButton(
-          onPressed: () => _detalhes(context),
-          child: const Text('Ver detalhes do saldo'),
+          TipoMov.despesa,
         ),
       ],
+      rodape: TextButton(
+        onPressed: () => _detalhes(context),
+        child: const Text('Ver detalhes do saldo'),
+      ),
     );
   }
 
@@ -336,7 +313,7 @@ class _Grafico extends StatelessWidget {
   }
 
   void _valoresEmTexto(BuildContext context) {
-    abrirFolha<void>(
+    abrirFolhaExpansivel<void>(
       context,
       titulo: 'Resumo do mês · ${Fmt.mesAno(resumo.ano, resumo.mes)}',
       construir: (ctx) => Column(

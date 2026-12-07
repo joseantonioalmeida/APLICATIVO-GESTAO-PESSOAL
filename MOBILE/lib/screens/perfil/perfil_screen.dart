@@ -5,7 +5,7 @@ import '../../core/theme.dart';
 import '../../state/app_scope.dart';
 import '../../widgets/comuns.dart';
 
-/// Área de Perfil (destino do avatar e da navegação inferior).
+/// Área de Perfil (aberta pelo avatar do Início).
 class PerfilScreen extends StatelessWidget {
   const PerfilScreen({super.key});
 
@@ -35,46 +35,56 @@ class PerfilScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final escopo = AppScope.of(context);
     final u = escopo.repositorio.usuario;
-    return TelaAba(
-      titulo: 'Perfil',
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          Espaco.tela,
-          Espaco.x8,
-          Espaco.tela,
-          Espaco.x24,
-        ),
-        children: [
-          Secao(
-            titulo: 'Sua conta',
-            children: [
-              LinhaDado('Nome completo', u?.nome ?? '-'),
-              LinhaDado('E-mail', u?.email ?? '-'),
-              LinhaDado(
-                'Data de nascimento',
-                u == null ? '-' : Fmt.data(u.nascimento),
-              ),
-            ],
-          ),
-          const SizedBox(height: Espaco.x24),
-          const TituloSecao('Aparência'),
-          ValueListenableBuilder<ThemeMode>(
-            valueListenable: escopo.tema,
-            builder: (context, modo, _) => Segmentado<ThemeMode>(
-              opcoes: _temas.keys.toList(),
-              valor: modo,
-              rotuloDe: (m) => _temas[m]!,
-              aoMudar: escopo.tema.escolher,
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: barraDoTopo(
+        context,
+        leading: const BotaoVoltar(),
+        titulo: Semantics(header: true, child: const Text('Perfil')),
+      ),
+      body: Builder(
+        builder: (ctx) => ListView(
+          padding: comBarras(
+            ctx,
+            const EdgeInsets.fromLTRB(
+              Espaco.tela,
+              Espaco.x8,
+              Espaco.tela,
+              Espaco.x24,
             ),
           ),
-          const TextoAjuda('Em "Sistema", o app acompanha o seu aparelho.'),
-          const SizedBox(height: Espaco.x32),
-          BotaoDestrutivo(
-            texto: 'Sair da conta',
-            icone: Icons.logout,
-            onPressed: () => _sair(context),
-          ),
-        ],
+          children: [
+            Secao(
+              titulo: 'Sua conta',
+              children: [
+                LinhaDado('Nome completo', u?.nome ?? '-'),
+                LinhaDado('E-mail', u?.email ?? '-'),
+                LinhaDado(
+                  'Data de nascimento',
+                  u == null ? '-' : Fmt.data(u.nascimento),
+                ),
+              ],
+            ),
+            const SizedBox(height: Espaco.x24),
+            const TituloSecao('Aparência'),
+            ValueListenableBuilder<ThemeMode>(
+              valueListenable: escopo.tema,
+              builder: (context, modo, _) => Segmentado<ThemeMode>(
+                opcoes: _temas.keys.toList(),
+                valor: modo,
+                rotuloDe: (m) => _temas[m]!,
+                aoMudar: escopo.tema.escolher,
+              ),
+            ),
+            const TextoAjuda('Em "Sistema", o app acompanha o seu aparelho.'),
+            const SizedBox(height: Espaco.x32),
+            BotaoDestrutivo(
+              texto: 'Sair da conta',
+              icone: Icons.logout,
+              onPressed: () => _sair(context),
+            ),
+          ],
+        ),
       ),
     );
   }
